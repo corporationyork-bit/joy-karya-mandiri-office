@@ -54,6 +54,9 @@ textarea,input{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-ra
 <div id="set" hidden><div class="card">
 <label>Kunci API Gemini<input type="password" id="key" autocomplete="off"></label>
 <label>Model<input id="model"></label>
+<label>Kunci API Groq<input type="password" id="gkey" autocomplete="off"></label>
+<label>Model Groq<input id="gmodel"></label>
+<label>Dipakai lebih dulu<select id="first" style="width:100%;font:16px system-ui;padding:10px;margin:6px 0"><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
 <label>Catatan kantor (diingat semua pekerja)<textarea id="memo" rows="5" placeholder="Contoh: harga, target, aturan kerja"></textarea></label>
 <label><input type="checkbox" id="auto" style="width:auto"> Optimalisasi otomatis tiap 1 jam (memakai kuota API)</label><br><button id="save">Simpan</button> <button class="alt" id="ping">Tes koneksi</button> <span id="saved"></span>
 <p style="margin-top:10px;font-size:.85rem">Kunci hanya disimpan di HP ini. Jangan tulis PIN atau kata sandi di catatan atau chat.</p>
@@ -101,17 +104,36 @@ const r=el("div","row");r.append(s,d);
 c.append(el("b","",t.name+": "+t.title),el("p","",t.date),el("div","msg",t.result),r);return c
 }):[el("div","card","Belum ada tugas. Buka ruang pekerja, lalu tekan Beri tugas.")]));
 }
-async function call(body){
+async function gemini(body){
 let err;
-for(const [i,m] of [cfg.model,cfg.model,"gemini-flash-lite-latest"].entries()){
+for(const [i,m] of [cfg.model,"gemini-flash-lite-latest","gemini-flash-lite-latest"].entries()){
 if(i)await new Promise(ok=>setTimeout(ok,i*2000));
-const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key},body});
-const d=await r.json();
+let r,d;
+try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key},body,signal:AbortSignal.timeout(30000)});
+d=await r.json();}catch(e){err=e.name==="TimeoutError"?"Google tidak membalas dalam 30 detik. Coba lagi nanti.":"Tidak bisa menghubungi Google. Cek internet.";continue}
 if(r.ok)return {d,m};
 err=r.status===503?"Server Google sedang penuh. Coba lagi beberapa menit.":r.status===429?"Kuota API habis atau terlalu cepat. Coba lagi nanti.":d.error?.message||"HTTP "+r.status;
 if(r.status!==503&&r.status!==429&&r.status!==500)break;
 }
 throw Error(err);
+}
+async function groq(body){
+const b=JSON.parse(body),messages=[];
+if(b.systemInstruction)messages.push({role:"system",content:b.systemInstruction.parts[0].text});
+b.contents.forEach(c=>messages.push({role:c.role==="model"?"assistant":"user",content:c.parts[0].text}));
+const m=cfg.gmodel||"openai/gpt-oss-120b";
+let r,d;
+try{r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+cfg.gkey},body:JSON.stringify({model:m,messages}),signal:AbortSignal.timeout(30000)});d=await r.json()}
+catch(e){throw Error(e.name==="TimeoutError"?"Groq tidak membalas dalam 30 detik.":"Tidak bisa menghubungi Groq. Cek internet.")}
+if(!r.ok)throw Error(r.status===429?"Kuota Groq habis atau terlalu cepat.":r.status===401?"Kunci Groq salah.":d.error?.message||"HTTP "+r.status);
+return {d:{candidates:[{content:{parts:[{text:d.choices?.[0]?.message?.content||""}]}}]},m};
+}
+async function call(body){
+const engines=[["Gemini",cfg.key,gemini],["Groq",cfg.gkey,groq]];
+if(cfg.first==="groq")engines.reverse();
+const errs=[];
+for(const [name,key,fn] of engines){if(!key)continue;try{return await fn(body)}catch(e){errs.push(name+": "+e.message)}}
+throw Error(errs.join(" | ")||"Kunci API belum diisi");
 }
 async function ask(worker,history){
 const sys=`Anda ${worker[2]} di Joy Karya Mandiri, usaha jasa digital di Jakarta Barat. Tugas Anda: ${worker[3]}. Owner: Ade Kurnia Sandy.
@@ -126,7 +148,7 @@ if(!t)throw Error("Jawaban kosong, coba lagi");return t;
 async function send(isTask){
 const q=$("text").value.trim(),w=now;
 if(!q||busy)return;
-if(!cfg.key){alert("Isi kunci API dulu di Setelan");return go("set")}
+if(!(cfg.key||cfg.gkey)){alert("Isi kunci API dulu di Setelan");return go("set")}
 busy=true;$("send").disabled=$("task").disabled=true;
 const h=chats[w[0]]||(chats[w[0]]=[]);
 const msg={role:"user",text:(isTask?"TUGAS: ":"")+q};
@@ -143,7 +165,7 @@ $("send").onclick=()=>send(false);
 $("task").onclick=()=>send(true);
 $("clear").onclick=()=>{if(!busy&&confirm("Hapus chat ini?")){delete chats[now[0]];store("chats",chats);drawChat()}};
 ["key","model","memo"].forEach(k=>$(k).value=cfg[k]);
-$("save").onclick=()=>{cfg={...cfg,auto:$("auto").checked,key:$("key").value.trim(),model:$("model").value.trim()||"gemini-flash-latest",memo:$("memo").value.trim()};store("cfg",cfg);$("saved").textContent="Tersimpan"};
+$("save").onclick=()=>{cfg={...cfg,auto:$("auto").checked,gkey:$("gkey").value.trim(),gmodel:$("gmodel").value.trim()||"openai/gpt-oss-120b",first:$("first").value,key:$("key").value.trim(),model:$("model").value.trim()||"gemini-flash-latest",memo:$("memo").value.trim()};store("cfg",cfg);$("saved").textContent="Tersimpan"};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open("kantor_aset",1);r.onupgradeneeded=()=>r.result.createObjectStore("a",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function db(mode,fn){const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
@@ -195,18 +217,20 @@ const MEMO=`PERATURAN KANTOR
 8. Keputusan harga, pembayaran, dan pengiriman ada di Owner.`;
 if(!cfg.memo){cfg.memo=MEMO;$("memo").value=MEMO;store("cfg",cfg)}
 $("auto").checked=cfg.auto!==false;
+$("gkey").value=cfg.gkey||"";$("gmodel").value=cfg.gmodel||"openai/gpt-oss-120b";$("first").value=cfg.first||"gemini";
 async function optimize(){
-if(!opened||busy||document.hidden||!cfg.key||cfg.auto===false||!tasks.length||Date.now()-load("last",0)<3600000)return;
+if(!opened||busy||document.hidden||!(cfg.key||cfg.gkey)||cfg.auto===false||!tasks.length||Date.now()-load("last",0)<3600000)return;
 store("last",Date.now());
 try{const recent=tasks.filter(t=>t.to!=="auto").slice(0,5).map(t=>t.name+": "+t.title+"\n"+t.result.slice(0,500)).join("\n\n");
 const a=await ask(TEAM[0],[{role:"user",text:"Tinjau pekerjaan berikut. Tulis maksimal 5 pelajaran singkat agar tim bekerja lebih baik dan lebih aman. Jangan menghapus apa pun.\n\n"+recent}]);
 cfg.learn=a.slice(0,1500);store("cfg",cfg);tasks.unshift({to:"auto",name:"Direktur",title:"Optimalisasi otomatis",result:a,date:new Date().toLocaleString("id-ID")});store("tasks",tasks)}catch{}
 }
 setInterval(optimize,60000);
-$("ping").onclick=async()=>{$("save").click();if(!cfg.key){$("saved").textContent="Kunci API belum diisi";return}
-$("saved").textContent="Menguji...";
-try{const {m}=await call(JSON.stringify({contents:[{role:"user",parts:[{text:"Balas: ok"}]}]}));$("saved").textContent="✅ Terhubung ("+m+")"}
-catch(e){$("saved").textContent="❌ "+e.message}};
+$("ping").onclick=async()=>{$("save").click();if(!(cfg.key||cfg.gkey)){$("saved").textContent="Kunci API belum diisi";return}
+$("saved").textContent="Menguji...";const out=[],body=JSON.stringify({contents:[{role:"user",parts:[{text:"Balas: ok"}]}]});
+for(const [n,k,fn] of [["Gemini",cfg.key,gemini],["Groq",cfg.gkey,groq]]){if(!k){out.push("➖ "+n+": belum diisi");continue}
+try{const {m}=await fn(body);out.push("✅ "+n+" terhubung ("+m+")")}catch(e){out.push("❌ "+n+": "+e.message)}}
+$("saved").style.cssText="display:block;white-space:pre-line";$("saved").textContent=out.join("\n")};
 show("office");
 unlock(true).then(()=>{opened=true;optimize()});
 </script>
