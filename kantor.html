@@ -74,6 +74,68 @@ const $=id=>document.getElementById(id);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem("kantor_"+k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem("kantor_"+k,JSON.stringify(v))}catch{alert("Penyimpanan penuh")}};
 let chats=load("chats",{}),tasks=load("tasks",[]),cfg=load("cfg",{key:"",model:"gemini-flash-latest",memo:""}),now=null,busy=false;
+
+// ===== SHARED MEMORY (Multi-Agent) =====
+let shared = load("shared", {
+  goals: [],
+  pending: [],
+  knowledge: [],
+  status: {},
+  blackboard: []
+});
+
+function saveShared() {
+  store("shared", shared);
+}
+
+function addToBlackboard(from, to, text) {
+  shared.blackboard.unshift({
+    from,
+    to,
+    text: String(text).slice(0, 800),
+    time: new Date().toLocaleString("id-ID")
+  });
+  if (shared.blackboard.length > 30) shared.blackboard.length = 30;
+  saveShared();
+}
+
+function updateAgentStatus(id, status) {
+  shared.status[id] = status;
+  saveShared();
+}
+
+function addGoal(text) {
+  shared.goals.unshift({
+    id: Date.now(),
+    text: String(text).slice(0, 200),
+    status: "aktif",
+    created: new Date().toLocaleString("id-ID")
+  });
+  if (shared.goals.length > 10) shared.goals.length = 10;
+  saveShared();
+}
+
+function addPending(title, assignedTo = null, from = "owner") {
+  shared.pending.unshift({
+    id: Date.now(),
+    title: String(title).slice(0, 180),
+    assignedTo,
+    from,
+    status: "pending",
+    created: new Date().toLocaleString("id-ID")
+  });
+  if (shared.pending.length > 25) shared.pending.length = 25;
+  saveShared();
+}
+
+function completePending(id) {
+  const item = shared.pending.find(p => p.id === id);
+  if (item) {
+    item.status = "done";
+    saveShared();
+  }
+}
+
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||"";e.textContent=text||"";return e};
 
 function show(v){
@@ -135,15 +197,58 @@ const errs=[];
 for(const [name,key,fn] of engines){if(!key)continue;try{return await fn(body)}catch(e){errs.push(name+": "+e.message)}}
 throw Error(errs.join(" | ")||"Kunci API belum diisi");
 }
-async function ask(worker,history){
-const sys=`Anda ${worker[2]} di Joy Karya Mandiri, usaha jasa digital di Jakarta Barat. Tugas Anda: ${worker[3]}. Owner: Ade Kurnia Sandy.
-Aturan: bahasa Indonesia sederhana; proaktif; jujur sesuai fakta; solusi konkret dan efisien; jangan menebak, tanyakan jika data kurang; tetap tenang saat dikritik.
-Anda hanya bisa menulis teks di sini. Jangan mengaku sudah mengirim, memasang, membayar, atau mencari di internet.
+async function ask(worker,history,isInternal=false){
+  // Bangun konteks Shared Memory
+  const goalsText = shared.goals.length
+    ? shared.goals.map(g => `- ${g.text} (${g.status||"aktif"})`).join("\n")
+    : "(belum ada tujuan)";
+
+  const pendingText = shared.pending
+    .filter(p => p.status !== "done")
+    .slice(0, 8)
+    .map(p => `- [${p.assignedTo||"belum assign"}] ${p.title}`)
+    .join("\n") || "(tidak ada tugas pending)";
+
+  const knowledgeText = shared.knowledge.slice(0, 6)
+    .map(k => `- ${k.text}`)
+    .join("\n") || "(belum ada pelajaran)";
+
+  const blackboardText = shared.blackboard.slice(0, 5)
+    .map(b => `[${b.from} → ${b.to}] ${b.text}`)
+    .join("\n") || "(kosong)";
+
+  const sys=`Anda ${worker[2]} di Joy Karya Mandiri, usaha jasa digital di Jakarta Barat.
+Tugas utama Anda: ${worker[3]}.
+Owner: Ade Kurnia Sandy.
+
+=== MEMORI BERSAMA KANTOR (Shared Memory) ===
+Tujuan saat ini:
+${goalsText}
+
+Tugas Pending:
+${pendingText}
+
+Pelajaran Tim:
+${knowledgeText}
+
+Papan Tulis (komunikasi antar agen):
+${blackboardText}
+
+=== ATURAN KERJA ===
+1. Bahasa Indonesia sederhana, proaktif, jujur sesuai fakta.
+2. Solusi konkret dan efisien. Jangan menebak, tanyakan jika data kurang.
+3. Anda hanya bisa menulis teks di sini. Jangan mengaku sudah mengirim, memasang, membayar, atau mencari di internet.
+4. Jika Anda adalah Direktur: Anda boleh memecah tugas besar dan mengusulkan assignment ke agen lain (Marketing, Web, CS, Keuangan, Riset).
+5. Jika tugas lebih cocok dikerjakan agen lain, sampaikan dengan jelas siapa yang sebaiknya mengerjakan.
+6. Setelah selesai mengerjakan sesuatu yang penting, sebutkan ringkasannya agar bisa dicatat di memori bersama.
+
 Catatan kantor: ${cfg.memo||"(kosong)"}
-Pelajaran kerja: ${cfg.learn||"(belum ada)"}`;
-const {d}=await call(JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:history.map(m=>({role:m.role,parts:[{text:m.text}]}))}));
-const t=d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
-if(!t)throw Error("Jawaban kosong, coba lagi");return t;
+Pelajaran kerja sebelumnya: ${cfg.learn||"(belum ada)"}`;
+
+  const {d}=await call(JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:history.map(m=>({role:m.role,parts:[{text:m.text}]}))}));
+  const t=d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
+  if(!t)throw Error("Jawaban kosong, coba lagi");
+  return t;
 }
 async function send(isTask){
 const q=$("text").value.trim(),w=now;
@@ -219,11 +324,34 @@ if(!cfg.memo){cfg.memo=MEMO;$("memo").value=MEMO;store("cfg",cfg)}
 $("auto").checked=cfg.auto!==false;
 $("gkey").value=cfg.gkey||"";$("gmodel").value=cfg.gmodel||"openai/gpt-oss-120b";$("first").value=cfg.first||"gemini";
 async function optimize(){
-if(!opened||busy||document.hidden||!(cfg.key||cfg.gkey)||cfg.auto===false||!tasks.length||Date.now()-load("last",0)<3600000)return;
+if(!opened||busy||document.hidden||!(cfg.key||cfg.gkey)||cfg.auto===false)return;
+if(Date.now()-load("last",0)<3600000)return;
 store("last",Date.now());
-try{const recent=tasks.filter(t=>t.to!=="auto").slice(0,5).map(t=>t.name+": "+t.title+"\n"+t.result.slice(0,500)).join("\n\n");
-const a=await ask(TEAM[0],[{role:"user",text:"Tinjau pekerjaan berikut. Tulis maksimal 5 pelajaran singkat agar tim bekerja lebih baik dan lebih aman. Jangan menghapus apa pun.\n\n"+recent}]);
-cfg.learn=a.slice(0,1500);store("cfg",cfg);tasks.unshift({to:"auto",name:"Direktur",title:"Optimalisasi otomatis",result:a,date:new Date().toLocaleString("id-ID")});store("tasks",tasks)}catch{}
+updateAgentStatus("dir","optimizing");
+try{
+const recent=tasks.filter(t=>t.to!=="auto").slice(0,6).map(t=>t.name+": "+t.title+"\n"+t.result.slice(0,450)).join("\n\n");
+const prompt=`Tinjau pekerjaan tim berikut.
+Tuliskan maksimal 5 pelajaran singkat yang sangat praktis agar tim bekerja lebih baik, lebih aman, dan lebih efisien.
+Format: satu pelajaran per baris, langsung ke inti.
+
+Pekerjaan:
+${recent||"(belum ada pekerjaan tercatat)"}`;
+const a=await ask(TEAM[0],[{role:"user",text:prompt}],true);
+
+// Simpan ke Shared Memory knowledge
+const lessons=a.split("\n").map(l=>l.replace(/^[-•\d.]+\s*/,"").trim()).filter(l=>l.length>15).slice(0,5);
+lessons.forEach(text=>{
+  shared.knowledge.unshift({text,date:new Date().toLocaleString("id-ID")});
+});
+if(shared.knowledge.length>20)shared.knowledge.length=20;
+cfg.learn=lessons.join("\n");
+store("cfg",cfg);
+saveShared();
+
+tasks.unshift({to:"auto",name:"Direktur",title:"Optimalisasi otomatis",result:a,date:new Date().toLocaleString("id-ID")});
+store("tasks",tasks);
+}catch(e){console.warn("Optimize gagal:",e.message)}
+finally{updateAgentStatus("dir","idle")}
 }
 setInterval(optimize,60000);
 $("ping").onclick=async()=>{$("save").click();if(!(cfg.key||cfg.gkey)){$("saved").textContent="Kunci API belum diisi";return}
