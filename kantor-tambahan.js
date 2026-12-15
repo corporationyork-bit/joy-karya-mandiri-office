@@ -1,4 +1,4 @@
-// Tambahan Kantor Joy Karya Mandiri: kotak Website + hasil otomatis di menu Tugas
+p// Tambahan Kantor Joy Karya Mandiri: kotak Website + hasil otomatis di menu Tugas
 (() => {
   const API = "https://qqqkvnzrzfwkqktwwxar.supabase.co/functions/v1/kantor-baca";
   const q = s => document.querySelector(s);
@@ -60,6 +60,57 @@
       awan.replaceChildren(card);
     }
   }
+
+  // Kotak Fokus hari ini
+  const fokusBtn = make("button");
+  fokusBtn.append("🎯", make("br"), "Fokus hari ini");
+  fokusBtn.style.gridColumn = "1 / -1";
+  q(".boxes").append(fokusBtn);
+
+  const panel = make("div");
+  panel.hidden = true;
+  awan.after(panel);
+  const VIEWS = ["office", "chat", "tasks", "asset", "katalog", "cust", "set"];
+  const sembunyiLain = () => {
+    VIEWS.forEach(i => { const e = document.getElementById(i); if (e) e.hidden = true; });
+    awan.hidden = true;
+    document.querySelectorAll("nav button").forEach(b => { if (b.dataset.v) b.className = "alt"; });
+  };
+  ["nav button", "[data-go]", "#rooms"].forEach(s => document.addEventListener("click", e => {
+    if (e.target.closest(s)) panel.hidden = true;
+  }, true));
+
+  async function bukaFokus() {
+    if (!getKode()) { alert("Buka menu Tugas dulu dan tempel Kode Kantor."); return; }
+    sembunyiLain();
+    panel.hidden = false;
+    const kartu = make("div", "card");
+    const isi = make("textarea");
+    isi.rows = 4;
+    isi.maxLength = 300;
+    isi.placeholder = "Contoh: Mulai besok fokus promosi katalog online untuk warung makan.";
+    const simpan = make("button", "", "Simpan fokus");
+    const kabar = make("p");
+    kartu.append(make("b", "", "Fokus hari ini"), make("p", "", "Arah kerja Direktur dan tim. Berlaku mulai jadwal otomatis berikutnya (jam 08.00 WIB)."), isi, simpan, kabar);
+    panel.replaceChildren(kartu);
+    try {
+      const r = await fetch(API + "?fokus=1", { headers: { "x-kantor": getKode() }, signal: AbortSignal.timeout(20000) });
+      if (r.ok) isi.value = (await r.json()).isi || "";
+    } catch {}
+    simpan.onclick = async () => {
+      const teks = isi.value.trim();
+      if (teks.length < 5) { kabar.textContent = "Tulis minimal 5 huruf."; return; }
+      simpan.disabled = true;
+      kabar.textContent = "Menyimpan...";
+      try {
+        const r = await fetch(API, { method: "POST", headers: { "x-kantor": getKode(), "Content-Type": "application/json" }, body: JSON.stringify({ fokus: teks }), signal: AbortSignal.timeout(20000) });
+        kabar.textContent = r.ok ? "Tersimpan. Dipakai mulai jadwal berikutnya." : "Gagal menyimpan. Cek Kode Kantor.";
+        if (r.ok) muatLog();
+      } catch { kabar.textContent = "Gagal menyimpan. Cek internet."; }
+      simpan.disabled = false;
+    };
+  }
+  fokusBtn.onclick = bukaFokus;
 
   // Titik status di kanan menu: hijau berkedip hanya kalau ada hasil hari ini atau kemarin (WIB)
   const gaya = make("style");
