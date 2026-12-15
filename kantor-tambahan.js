@@ -61,6 +61,41 @@
     }
   }
 
+  // Titik status di kanan menu: hijau berkedip hanya kalau ada hasil hari ini atau kemarin (WIB)
+  const gaya = make("style");
+  gaya.textContent = "#titik{margin-left:auto;align-self:center;width:18px;height:18px;padding:0;border-radius:50%;background:#9ca3af;flex:none}#titik.aktif{background:#16a34a;animation:kedip 1.2s infinite}#titik.mati{background:#dc2626}@keyframes kedip{50%{opacity:.25}}";
+  document.head.append(gaya);
+  const titik = make("button");
+  titik.id = "titik";
+  q("nav").append(titik);
+
+  let info = "Belum terhubung. Buka Tugas lalu tempel Kode Kantor.";
+  function tandai(kelas, teks) {
+    titik.className = kelas;
+    info = teks;
+    titik.title = teks;
+    titik.setAttribute("aria-label", teks);
+  }
+  titik.onclick = () => alert(info);
+
+  const hari = ms => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(ms);
+  async function cek() {
+    if (!getKode()) return tandai("", "Belum terhubung. Buka Tugas lalu tempel Kode Kantor.");
+    try {
+      const r = await fetch(API, { headers: { "x-kantor": getKode() }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw Error();
+      const terakhir = (await r.json())[0]?.tanggal;
+      if (terakhir && terakhir >= hari(Date.now() - 86400000)) tandai("aktif", "Otomatisasi aktif. Hasil terakhir: " + terakhir);
+      else tandai("mati", "Tidak ada hasil baru. Hasil terakhir: " + (terakhir || "belum ada"));
+    } catch {
+      tandai("", "Status tidak bisa dicek. Periksa internet atau Kode Kantor.");
+    }
+  }
+  cek();
+  setInterval(() => { if (!document.hidden) cek(); }, 600000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) cek(); });
+  awan.addEventListener("click", e => { if (e.target.textContent === "Hubungkan") cek(); });
+
   new MutationObserver(() => {
     if (awan.hidden !== tasks.hidden) {
       awan.hidden = tasks.hidden;
