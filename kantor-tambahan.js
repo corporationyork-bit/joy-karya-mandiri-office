@@ -78,13 +78,30 @@
   }
   titik.onclick = () => alert(info);
 
+  // Log pergerakan: 5 baris terakhir di bawah kotak para pekerja
+  const log = make("div", "card");
+  log.style.cssText = "margin:10px 0 0;font-size:.85rem";
+  q("#rooms").after(log);
+  function catat(data) {
+    const baris = (data || []).slice(0, 5).map(t => {
+      const jam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(t.dibuat));
+      const b = make("div", "", jam + " · " + t.pekerja + ": " + t.judul);
+      b.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 0";
+      return b;
+    });
+    log.replaceChildren(make("b", "", "Log pergerakan"), ...(baris.length ? baris : [make("div", "", "Belum ada data.")]));
+  }
+  catat();
+
   const hari = ms => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(ms);
   async function cek() {
     if (!getKode()) return tandai("", "Belum terhubung. Buka Tugas lalu tempel Kode Kantor.");
     try {
       const r = await fetch(API, { headers: { "x-kantor": getKode() }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw Error();
-      const terakhir = (await r.json())[0]?.tanggal;
+      const data = await r.json();
+      catat(data);
+      const terakhir = data[0]?.tanggal;
       if (terakhir && terakhir >= hari(Date.now() - 86400000)) tandai("aktif", "Otomatisasi aktif. Hasil terakhir: " + terakhir);
       else tandai("mati", "Tidak ada hasil baru. Hasil terakhir: " + (terakhir || "belum ada"));
     } catch {
