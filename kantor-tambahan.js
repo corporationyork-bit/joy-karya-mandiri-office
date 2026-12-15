@@ -93,8 +93,29 @@
   }
   catat();
 
+  // Log pergerakan (6 baris terakhir) di halaman Kantor
+  const kartuLog = make("div", "card");
+  kartuLog.hidden = true;
+  q(".profile").before(kartuLog);
+  async function muatLog() {
+    if (!getKode()) { kartuLog.hidden = true; return; }
+    try {
+      const r = await fetch(API + "?log=1", { headers: { "x-kantor": getKode() }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw Error();
+      const baris = await r.json();
+      const waktu = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+      kartuLog.replaceChildren(make("b", "", "Log kantor"), ...baris.map(b => {
+        const p = make("p", "", waktu.format(new Date(b.waktu)) + " · " + b.pesan);
+        p.style.cssText = "font-size:.85rem;margin-top:4px;word-break:break-word";
+        return p;
+      }));
+      kartuLog.hidden = false;
+    } catch { kartuLog.hidden = true; }
+  }
+
   const hari = ms => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(ms);
   async function cek() {
+    muatLog();
     if (!getKode()) return tandai("", "Belum terhubung. Buka Tugas lalu tempel Kode Kantor.");
     try {
       const r = await fetch(API, { headers: { "x-kantor": getKode() }, signal: AbortSignal.timeout(20000) });
