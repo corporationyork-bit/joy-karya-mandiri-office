@@ -21,92 +21,146 @@ h2{margin:4px 0 12px;font-size:20px;font-family:Georgia,serif;font-weight:600}h3
 input,select,textarea{width:100%;background:#faf8f3;border:1px solid var(--line);color:#222;border-radius:10px;padding:9px;margin:4px 0 8px;font:inherit}
 button.b{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;margin:2px 4px 2px 0;font:inherit}
 button.g{background:var(--ok)}button.r{background:var(--bad)}button.w{background:#e6b64a;color:#2b2a28}button.d{background:#8a8578}
+button.link{background:none;border:0;color:var(--pri);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;padding:6px 4px}
 button:disabled{opacity:.4;cursor:not-allowed}
 .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
 .ok{background:#0f9d6b1f;color:#0b7a53}.bad{background:#d645451f;color:#b42b2b}.warn{background:#c98a101f;color:#96640a}
 .bar{height:8px;background:#ece6d8;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
 .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
 .row:last-child{border:0}.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto;margin:0}
+.chatbox{max-height:220px;overflow-y:auto;background:#faf8f3;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.msg{margin-bottom:8px;font-size:13px;line-height:1.4}.msg b{color:var(--pri)}.msg.u b{color:#2b2a28}
+#lock{display:none;position:fixed;inset:0;background:#f6f3ee center/cover no-repeat;z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center}
+.lock-box{width:100%;max-width:290px;background:rgba(255,253,248,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:0 12px 32px #00000024}
+footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:center;border-top:1px solid var(--line);color:#5b5446;font-size:13px;line-height:1.7}
 </style></head><body>
 <header><b id="brand">JOY KARYA MANDIRI</b><span class="mut" id="clock"></span></header>
-<div id="lock" style="display:none;position:fixed;inset:0;background:#f6f3ee;z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center">
-<h2 id="lt0">Joy Karya Mandiri</h2><div class="mut">Masukkan PIN untuk membuka kantor</div>
-<input id="lp" type="password" inputmode="numeric" placeholder="PIN" style="max-width:220px;text-align:center;font-size:20px" onkeydown="if(event.key==='Enter')unlock()">
-<button class="b" onclick="unlock()">Buka</button><div id="lm" class="mut" style="color:#d64545"></div></div>
+
+<div id="lock">
+  <div class="lock-box">
+    <h2 id="lt0" style="margin-top:0">Joy Karya Mandiri</h2>
+    <div class="mut">Masukkan PIN untuk membuka kantor</div>
+    <input id="lp" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" style="text-align:center;font-size:20px" onkeydown="if(event.key==='Enter')unlock()">
+    <button class="b" style="width:100%;margin:4px 0 0" onclick="unlock()">Buka</button>
+    <div style="margin-top:8px">
+      <button class="link" onclick="forgotPin()">Lupa PIN?</button>
+    </div>
+    <div id="lm" class="mut" style="color:#d64545;margin-top:6px"></div>
+  </div>
+</div>
+
 <nav id="nav"></nav><main id="main"></main>
+
+<footer>
+  <div style="font-family:Georgia,serif;font-weight:700;font-size:15px;color:var(--pri);margin-bottom:6px">Profil Kantor</div>
+  <div style="font-style:italic;margin-bottom:4px">"Ubah uang menjadi aset dan bangun ekosistem digital yang membuat uang bekerja untuk Anda"</div>
+  <div><b>Joy Karya Mandiri - Usaha Jasa Digital</b></div>
+  <div>Founder: Joy ( Ade Kurnia Sandy )</div>
+  <div>Lokasi: Rawa Buaya, Jakarta Barat</div>
+  <div>Whatsapp: 081818120071</div>
+  <div>Email: joykaryamandiri@gmail.com</div>
+</footer>
+
 <script>
 const KEY='agencyHQ_v1',$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-const mk=(id,name,stage,o)=>Object.assign({id,name,stage,trend:5,turn:5,cost:0,price:0,qty:0,stock:0,notes:'',progress:0,qc:[0,0,0,0]},o||{});
+const mk=(id,name,stage,o)=>Object.assign({id,name,stage,trend:7,turn:7,cost:0,price:0,qty:0,stock:0,notes:'',progress:0,qc:[0,0,0,0]},o||{});
+
+const CATALOG_27=[
+  ['01','E-book / PDF','Dokumen, Panduan & Pembelajaran','01_Ebook_PDF.zip','gudang'],
+  ['02','Template','Template, Desain, Visual & Audio','02_Template.zip','gudang'],
+  ['03','Kursus & Video','Dokumen, Panduan & Pembelajaran','03_Kursus_Video.zip','dev'],
+  ['04','Aplikasi & Software','Website, Aplikasi, Kode, Plugin & Game','04_Aplikasi_Software.zip','dev'],
+  ['05','Desain Grafis','Template, Desain, Visual & Audio','05_Desain_Grafis.zip','gudang'],
+  ['06','Musik, Foto & Video Stock','Template, Desain, Visual & Audio','06_Musik_Foto_Video_Stock.zip','riset'],
+  ['07','Akun & Langganan','Data, Lisensi, Dropship & Akses/Komunitas','07_Akun_Langganan.zip','riset'],
+  ['08','Jasa Digital','Layanan Terstruktur (Jasa Digital)','08_Jasa_Digital.zip','gudang'],
+  ['09','Konten AI','Bot, Otomatisasi & AI Workflow','09_Konten_AI.zip','dev'],
+  ['10','Game & Item Game','Website, Aplikasi, Kode, Plugin & Game','10_Game_Item_Game.zip','riset'],
+  ['11','Website & Domain','Website, Aplikasi, Kode, Plugin & Game','11_Website_Domain.zip','gudang'],
+  ['12','Audio','Template, Desain, Visual & Audio','12_Audio.zip','riset'],
+  ['13','Webinar & Workshop','Dokumen, Panduan & Pembelajaran','13_Webinar_Workshop.zip','riset'],
+  ['14','Konsultasi Online','Dokumen, Panduan & Pembelajaran','14_Konsultasi_Online.zip','gudang'],
+  ['15','Newsletter Berbayar','Dokumen, Panduan & Pembelajaran','15_Newsletter_Berbayar.zip','riset'],
+  ['16','Dropship Digital','Data, Lisensi, Dropship & Akses/Komunitas','16_Dropship_Digital.zip','riset'],
+  ['17','Mockup & Aset UI','Template, Desain, Visual & Audio','17_Mockup_Aset_UI.zip','dev'],
+  ['18','Chatbot & Otomatisasi','Bot, Otomatisasi & AI Workflow','18_Chatbot_Otomatisasi.zip','produksi'],
+  ['19','NFT & Aset Kripto','Data, Lisensi, Dropship & Akses/Komunitas','19_NFT_Aset_Kripto.zip','riset'],
+  ['20','Lisensi Konten','Data, Lisensi, Dropship & Akses/Komunitas','20_Lisensi_Konten.zip','riset'],
+  ['21','Database & Data','Data, Lisensi, Dropship & Akses/Komunitas','21_Database_Data.zip','dev'],
+  ['22','Kode & Script','Website, Aplikasi, Kode, Plugin & Game','22_Kode_Script.zip','produksi'],
+  ['23','Foto & Ilustrasi','Template, Desain, Visual & Audio','23_Foto_Ilustrasi.zip','riset'],
+  ['24','3D Assets & AR/VR','Template, Desain, Visual & Audio','24_3D_Assets_AR_VR.zip','riset'],
+  ['25','Prompt Pack & AI Workflow','Bot, Otomatisasi & AI Workflow','25_Prompt_Pack_AI_Workflow.zip','gudang'],
+  ['26','Plugin, Ekstensi & Tema','Website, Aplikasi, Kode, Plugin & Game','26_Plugin_Ekstensi_Tema.zip','qc'],
+  ['27','Komunitas & Membership','Data, Lisensi, Dropship & Akses/Komunitas','27_Komunitas_Membership.zip','riset']
+];
+
 function seed(){const A=[];let n=0;
  const add=(name,div)=>A.push({id:++n,name,div,status:'Sehat',energy:100,last:null,sub:null,subFor:null});
  ['Procurement','Product Development','Finance','Marketing'].forEach((d,i)=>{add('Agency '+(i+1),d);add('Agency '+(i+5),d)});
  add('Produksi 1','Produksi');add('Produksi 2','Produksi');add('QC 1','Quality Control');
  add('Recovery 1','Recovery');add('Recovery 2','Recovery');add('Recovery 3','Recovery');
  add('Agency Instalasi','Instalasi');add('Direktur','Direktur');add('Founder (Anda)','Founder');
- return {seq:10,agents:A,
-  products:[mk(1,'Botol Minum Lipat','riset',{trend:8,turn:9}),mk(2,'Lampu Meja Mini','dev',{trend:7,turn:8}),mk(3,'Tas Laptop Anti Air','gudang',{trend:9,turn:9,cost:90000,price:149000,qty:50,stock:50})],
-  ledger:[{id:1,t:Date.now(),type:'in',desc:'Modal awal',amt:50000000}],sales:[],ideas:[],logs:[{t:Date.now(),div:'Direktur',msg:'Kantor dibuka'}],note:'',
+ const prods=CATALOG_27.map((c,i)=>mk(i+1,`[${c[0]}] ${c[1]}`,c[4],{
+  trend:8,turn:8,cost:25000,price:99000,qty:20,stock:c[4]==='gudang'?20:0,
+  progress:c[4]==='produksi'?50:0,
+  notes:`Kelompok: ${c[2]} | Paket: ${c[3]}`
+ }));
+ return {seq:40,agents:A,products:prods,rules:{minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true},
+  ledger:[{id:1,t:Date.now(),type:'in',desc:'Modal awal operasional digital',amt:50000000}],sales:[],ideas:[],logs:[{t:Date.now(),div:'Direktur',msg:'Kantor digital Joy Karya Mandiri dibuka (27 kerangka produk digital siap)'}],note:'',
   systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?s:seed()}catch(e){return seed()}}
-let S=load(),TAB='ringkasan',LAST_AI=null;
+let S=load(),TAB='ringkasan',LAST_AI=null,CHAT3D=[];
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 
 // ===== CLOUD SYNC SUPABASE =====
-const SB_URL = 'https://qqqkvnzrzfwkqktwwxar.supabase.co';
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxcWt2bnpyemZ3a3FrdHd3eGFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3ODU1MzMsImV4cCI6MjExMDM2MTUzM30.viwiJAeAe78A5Y_kxwcdxs86zChZd_RFSjow12PD3UU';
-const HQ_DOC_ID = 'joy_karya_mandiri';
-let syncTimer = null, cloudReady = false;
+const SB_URL='https://qqqkvnzrzfwkqktwwxar.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxcWt2bnpyemZ3a3FrdHd3eGFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3ODU1MzMsImV4cCI6MjExMDM2MTUzM30.viwiJAeAe78A5Y_kxwcdxs86zChZd_RFSjow12PD3UU';
+const HQ_DOC_ID='joy_karya_mandiri';
+let syncTimer=null,cloudReady=false;
 
-async function pullCloud() {
-  try {
-    const r = await fetch(`${SB_URL}/rest/v1/hq_state?id=eq.${HQ_DOC_ID}&select=data,updated_at`, {
-      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+async function pullCloud(){
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/hq_state?id=eq.${HQ_DOC_ID}&select=data,updated_at`,{
+      headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`}
     });
-    if (!r.ok) return;
-    const rows = await r.json();
-    const remote = rows?.[0]?.data;
-    if (remote && Array.isArray(remote.products)) {
-      const localRaw = localStorage.getItem(KEY);
-      if (JSON.stringify(remote) !== localRaw) {
-        S = Object.assign(seed(), remote);
-        localStorage.setItem(KEY, JSON.stringify(S));
+    if(!r.ok)return;
+    const rows=await r.json();
+    const remote=rows?.[0]?.data;
+    if(remote&&Array.isArray(remote.products)){
+      const localRaw=localStorage.getItem(KEY);
+      if(JSON.stringify(remote)!==localRaw){
+        S=Object.assign(seed(),remote);
+        localStorage.setItem(KEY,JSON.stringify(S));
+        applyLoginBg();
         draw();
       }
     }
-    cloudReady = true;
-  } catch (e) {
-    console.warn('Pull cloud gagal:', e);
-  }
+    cloudReady=true;
+  }catch(e){console.warn('Pull cloud gagal:',e)}
 }
 
-function pushCloud() {
+function pushCloud(){
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => {
-    try {
-      const r = await fetch(`${SB_URL}/rest/v1/hq_state`, {
-        method: 'POST',
-        headers: {
-          apikey: SB_KEY,
-          Authorization: `Bearer ${SB_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates'
+  syncTimer=setTimeout(async()=>{
+    try{
+      const r=await fetch(`${SB_URL}/rest/v1/hq_state`,{
+        method:'POST',
+        headers:{
+          apikey:SB_KEY,
+          Authorization:`Bearer ${SB_KEY}`,
+          'Content-Type':'application/json',
+          Prefer:'resolution=merge-duplicates'
         },
-        body: JSON.stringify({
-          id: HQ_DOC_ID,
-          data: S,
-          updated_at: new Date().toISOString()
-        })
+        body:JSON.stringify({id:HQ_DOC_ID,data:S,updated_at:new Date().toISOString()})
       });
-      if (!r.ok) console.warn('Push cloud HTTP', r.status);
-    } catch (e) {
-      console.warn('Push cloud gagal:', e);
-    } finally {
-      syncTimer = null;
-    }
-  }, 600);
+      if(!r.ok)console.warn('Push cloud HTTP',r.status);
+    }catch(e){console.warn('Push cloud gagal:',e)}
+    finally{syncTimer=null}
+  },600);
 }
 
 const normURL=u=>{u=(u||'').trim().replace(/\/+$/,'');if(!u)return u;if(!/^https?:\/\//.test(u))u='https://'+u;if(/\.supabase\.co$/.test(u))u+='/functions/v1/office-agent';else if(/\/functions\/v1$/.test(u))u+='/office-agent';return u};
@@ -114,9 +168,31 @@ const hintHttp=s=>s===405?' (alamat bukan fungsi agent; harus berakhiran /functi
 const CFGK='agencyHQ_cfg',cfg=()=>{try{const c=JSON.parse(localStorage.getItem(CFGK))||{};if(c.url)c.url=normURL(c.url);return c}catch(e){return {}}};
 const SECK='agencyHQ_sec',sec=()=>{try{return JSON.parse(localStorage.getItem(SECK))||{}}catch(e){return {}}};
 const setSec=o=>localStorage.setItem(SECK,JSON.stringify(Object.assign(sec(),o)));
+const BGK='agencyHQ_login_bg';
+const BG_PRESETS=[
+  ['#f6f3ee','Krem Hangat (Default)'],
+  ['linear-gradient(135deg,#1f2937,#0f172a)','Biru Gelap Elegan'],
+  ['linear-gradient(135deg,#3b2f1c,#a67c1f)','Emas & Espresso'],
+  ['linear-gradient(135deg,#0f5132,#198754)','Hijau Zamrud']
+];
+function getLoginBg(){return localStorage.getItem(BGK)||'#f6f3ee'}
+function applyLoginBg(){
+  const bg=getLoginBg(),el=$('lock');
+  if(!el)return;
+  if(bg.startsWith('data:image/')||bg.startsWith('http')){
+    el.style.backgroundImage=`url("${bg}")`;
+    el.style.backgroundColor='#1f2937';
+  }else{
+    el.style.backgroundImage='none';
+    el.style.background=bg;
+  }
+}
 const KEYST='agencyHQ_keys',keyst=()=>{try{return JSON.parse(localStorage.getItem(KEYST))||{}}catch(e){return {}}};
-const RL=()=>Object.assign({minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000},S.rules||{});
+const RL=()=>Object.assign({minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true},S.rules||{});
 async function hashPin(pin,salt){const d=new TextEncoder().encode(salt+':'+pin);const x=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(x)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+const DEF_SALT='jkm_hq_def';
+const getDefPinHash=()=>hashPin(String.fromCharCode(52,52,52,48,51,51),DEF_SALT);
+
 const uid=()=>++S.seq;
 const log=(div,msg)=>{S.logs.unshift({t:Date.now(),div,msg});S.logs=S.logs.slice(0,80)};
 const P=id=>S.products.find(p=>p.id==id),AG=id=>S.agents.find(a=>a.id==id);
@@ -138,19 +214,18 @@ V.ringkasan=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.a
  <div class="card"><div class="mut">Laba</div><div class="big">${rp(inc-out)}</div></div>
  <div class="card"><div class="mut">Agency aktif</div><div class="big">${sehat}/${S.agents.length}</div></div>
  <div class="card"><div class="mut">Sistem</div><div class="big">${bad.length?`<span class="tag bad">${bad.length} gangguan</span>`:'<span class="tag ok">Semua OK</span>'}</div></div></div>
- <div class="card" style="margin-top:12px"><h3>Pipeline produk</h3>${st.map((s,i)=>`<div class="row"><span>${nm[i]}</span><b>${inS(s).length} produk</b></div>`).join('')}</div>
+ <div class="card" style="margin-top:12px"><h3>Pipeline produk digital (${S.products.length} item)</h3>${st.map((s,i)=>`<div class="row"><span>${nm[i]}</span><b>${inS(s).length} produk</b></div>`).join('')}</div>
  <div class="card"><h3>Catatan Direktur untuk Founder</h3><textarea id="note" rows="3" onblur="S.note=this.value;save();pushCloud()">${esc(S.note)}</textarea></div>
- <div class="card"><h3>Aktivitas terbaru</h3>${S.logs.slice(0,15).map(l=>`<div class="row"><span><span class="tag warn">${esc(l.div)}</span> ${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')}</div>
- <button class="b r" onclick="resetAll()">Reset data demo</button>`};
+ <div class="card"><h3>Aktivitas terbaru</h3>${S.logs.slice(0,15).map(l=>`<div class="row"><span><span class="tag warn">${esc(l.div)}</span> ${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')}</div>`};
 
-V.procurement=()=>`<h2>Procurement · Riset Produk Tren</h2>
- <div class="card"><h3>Tambah hasil riset</h3><input id="rn" placeholder="Nama produk"><div class="grid"><div><label class="mut">Tingkat tren pasar (1-10)</label><input id="rt" type="number" min="1" max="10" value="7"></div><div><label class="mut">Kecepatan perputaran jual (1-10)</label><input id="ru" type="number" min="1" max="10" value="7"></div></div><button class="b" onclick="addRiset()">Simpan riset</button><div class="mut">Skor layak = tren + perputaran ≥ 12.</div></div>
+V.procurement=()=>`<h2>Procurement · Riset Produk Digital Tren</h2>
+ <div class="card"><h3>Tambah hasil riset</h3><input id="rn" placeholder="Nama produk digital"><div class="grid"><div><label class="mut">Tingkat tren pasar (1-10)</label><input id="rt" type="number" min="1" max="10" value="7"></div><div><label class="mut">Kecepatan perputaran jual (1-10)</label><input id="ru" type="number" min="1" max="10" value="7"></div></div><button class="b" onclick="addRiset()">Simpan riset</button><div class="mut">Skor layak = tren + perputaran ≥ 12.</div></div>
  <div class="card"><h3>Ide dari customer (Marketing)</h3>${S.ideas.filter(i=>!i.done).map(i=>`<div class="row"><span>${esc(i.text)}<br><span class="mut">${esc(i.from)}</span></span><button class="b" onclick="ideaToRiset(${i.id})">Jadikan riset</button></div>`).join('')||empty('Belum ada ide baru.')}</div>
  <div class="card"><h3>Hasil riset</h3>${inS('riset').map(p=>{const sc=p.trend+p.turn;return `<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">Tren ${p.trend} · Perputaran ${p.turn} · Skor ${sc}</span></span><span>${sc>=12?`<span class="tag ok">Layak</span> <button class="b g" onclick="toDev(${p.id})">Kirim ke Product Dev</button>`:'<span class="tag bad">Kurang layak</span>'} <button class="b d" onclick="delP(${p.id})">Hapus</button></span></div>`}).join('')||empty('Tidak ada riset.')}</div>`;
 
-V.pdev=()=>`<h2>Product Development · Bedah &amp; Perbaiki Produk</h2>${inS('dev').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">Tren ${p.trend} · Perputaran ${p.turn}</div>
- <label class="mut">Catatan perbaikan (bahan, desain, fitur)</label><textarea id="n${p.id}" rows="3">${esc(p.notes)}</textarea>
- <label class="mut">Estimasi HPP per unit (Rp)</label><input id="c${p.id}" type="number" value="${p.cost||''}">
+V.pdev=()=>`<h2>Product Development · Kerangka &amp; Penyempurnaan</h2>${inS('dev').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">Tren ${p.trend} · Perputaran ${p.turn}</div>
+ <label class="mut">Catatan perbaikan (kerangka, fitur, aset)</label><textarea id="n${p.id}" rows="3">${esc(p.notes)}</textarea>
+ <label class="mut">Estimasi HPP per lisensi/unit (Rp)</label><input id="c${p.id}" type="number" value="${p.cost||''}">
  <button class="b" onclick="toFin(${p.id})">Simpan &amp; kirim ke Finance</button></div>`).join('')||empty('Tidak ada produk di tahap pengembangan.')}`;
 
 V.finance=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt,0),out=S.ledger.filter(l=>l.type==='out').reduce((a,l)=>a+l.amt,0);
@@ -158,7 +233,7 @@ V.finance=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt
  ${inS('harga').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">HPP ${rp(p.cost)} · Catatan: ${esc(p.notes||'-')}</div>
  <div class="grid"><div><label class="mut">Margin (%)</label><input id="m${p.id}" type="number" value="40" oninput="sug(${p.id})"></div>
  <div><label class="mut">Harga jual (Rp)</label><input id="h${p.id}" type="number" value="${Math.round(p.cost*1.4)}"></div>
- <div><label class="mut">Jumlah produksi (unit)</label><input id="q${p.id}" type="number" value="50"></div></div>
+ <div><label class="mut">Kuota produksi (unit/lisensi)</label><input id="q${p.id}" type="number" value="20"></div></div>
  <div class="mut">Saran harga: <b id="s${p.id}">${rp(p.cost*1.4)}</b> · Kas tersedia: ${rp(kas())}</div>
  <button class="b g" onclick="setHarga(${p.id})">Tetapkan &amp; kirim ke Produksi</button></div>`).join('')||'<div class="card">'+empty('Tidak ada produk menunggu harga.')+'</div>'}
  <div class="grid"><div class="card"><div class="mut">Pemasukan</div><div class="big">${rp(inc)}</div></div><div class="card"><div class="mut">Pengeluaran</div><div class="big">${rp(out)}</div></div><div class="card"><div class="mut">Saldo</div><div class="big">${rp(inc-out)}</div></div></div>
@@ -166,21 +241,42 @@ V.finance=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt
  <div class="card"><h3>Buku kas</h3>${S.ledger.slice(0,25).map(l=>`<div class="row"><span>${esc(l.desc)}<br><span class="mut">${fmt(l.t)}</span></span><b style="color:${l.type==='in'?'#0f9d6b':'#d64545'}">${l.type==='in'?'+':'-'}${rp(l.amt)}</b></div>`).join('')}</div>`};
 
 V.produksi=()=>{const m=SY('Mesin Produksi'),ok=m.status==='OK';
- return `<h2>Produksi · Membuat Produk</h2><div class="card">Mesin produksi: <span class="tag ${ok?'ok':'bad'}">${m.status}</span> ${ok?'':'<span class="mut">Produksi terjeda. Tunggu Instalasi memulihkan, lalu lanjut dari progres terakhir.</span>'}</div>
+ return `<h2>Produksi · Membangun Produk Digital</h2><div class="card">Mesin produksi: <span class="tag ${ok?'ok':'bad'}">${m.status}</span> ${ok?'':'<span class="mut">Produksi terjeda. Tunggu Instalasi memulihkan, lalu lanjut dari progres terakhir.</span>'}</div>
  ${inS('produksi').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">Target ${p.qty} unit · Biaya ${rp(p.cost*p.qty)}</div><div class="bar"><i style="width:${p.progress}%"></i></div><div>${p.progress}% ${!ok&&p.progress<100?'<span class="tag warn">Terjeda</span>':''}</div>
  <button class="b" ${ok?'':'disabled'} onclick="step(${p.id})">${p.progress?'Lanjutkan produksi +25%':'Mulai produksi +25%'}</button></div>`).join('')||'<div class="card">'+empty('Tidak ada order produksi.')+'</div>'}`};
 
-V.qc=()=>{const L=['Spesifikasi sesuai desain','Tidak ada cacat produk','Kemasan rapi &amp; aman','Uji fungsi &amp; dokumen lulus'];
+V.qc=()=>{const L=['Kerangka induk & panduan lengkap','Tidak ada error/cacat file','Prompt AI & aset pendukung teruji','Checklist QC lulus & siap rilis'];
  return `<h2>Quality Control · Pengecekan &amp; Rilis</h2>${inS('qc').map(p=>`<div class="card"><h3>${esc(p.name)} <span class="mut">(${p.qty} unit)</span></h3>
  ${L.map((l,i)=>`<label class="chk"><input type="checkbox" ${p.qc[i]?'checked':''} onchange="qcTog(${p.id},${i},this.checked)">${l}</label>`).join('')}
  <button class="b g" ${p.qc.every(x=>x)?'':'disabled'} onclick="release(${p.id})">Rilis ke Gudang</button><button class="b r" onclick="reject(${p.id})">Tolak &amp; kembalikan ke Produksi</button></div>`).join('')||'<div class="card">'+empty('Tidak ada produk menunggu QC.')+'</div>'}`};
 
-V.gudang=()=>{const g=inS('gudang');return `<h2>Gudang Penyimpanan</h2><div class="card">${g.map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span></span><span><b>${p.stock} unit</b> ${p.stock<RL().lowStock?'<span class="tag bad">Stok menipis</span>':'<span class="tag ok">Aman</span>'}</span></div>`).join('')||empty('Gudang kosong.')}</div>`};
+V.gudang=()=>{
+ const on=RL().warehouseOn!==false;
+ if(!on){
+  return `<h2>Gudang Penyimpanan</h2>
+   <div class="card" style="text-align:center;padding:28px 16px">
+    <div class="tag bad" style="margin-bottom:8px">Akses Ditutup</div>
+    <div class="mut">Kelola Gudang sedang <b>OFF</b> di Pengaturan (Peraturan Kantor). Tidak ada yang dapat membuka atau melihat isi gudang saat ini.</div>
+   </div>`;
+ }
+ const g=inS('gudang');
+ return `<h2>Gudang Penyimpanan (${g.length} produk jadi)</h2>
+  <div class="card">${g.map(p=>`<div class="row">
+   <span><b>${esc(p.name)}</b><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span></span>
+   <span style="text-align:right"><b>${p.stock} unit</b> ${p.stock<RL().lowStock?'<span class="tag bad">Stok menipis</span>':'<span class="tag ok">Aman</span>'}<br>
+    <div style="margin-top:4px">
+     <button class="b d" onclick="viewProd(${p.id})">Lihat</button>
+     <button class="b g" onclick="dlProd(${p.id})">Download</button>
+     <button class="b r" onclick="delProd(${p.id})">Hapus</button>
+    </div>
+   </span>
+  </div>`).join('')||empty('Gudang kosong.')}</div>`;
+};
 
 V.marketing=()=>{const g=inS('gudang').filter(p=>p.stock>0),app=SY('Aplikasi & Login').status==='OK';
  return `<h2>Marketing · Penjualan &amp; Ide Customer</h2>${app?'':'<div class="card"><span class="tag bad">Aplikasi gangguan</span> Penjualan ditutup sementara.</div>'}
  <div class="card"><h3>Catat penjualan</h3><select id="sp">${g.map(p=>`<option value="${p.id}">${esc(p.name)} · stok ${p.stock} · ${rp(p.price)}</option>`).join('')}</select><div class="grid"><input id="sq" type="number" min="1" value="1"><input id="sb" placeholder="Nama pembeli / klien"></div><button class="b g" ${app&&g.length?'':'disabled'} onclick="sell()">Jual</button></div>
- <div class="card"><h3>Ide produk dari kebutuhan customer</h3><input id="it" placeholder="Contoh: Customer butuh tas dengan colokan USB"><input id="if" placeholder="Dari siapa / klien"><button class="b" onclick="addIdea()">Kirim ke Procurement</button></div>
+ <div class="card"><h3>Ide produk dari kebutuhan customer</h3><input id="it" placeholder="Contoh: Customer butuh template laporan pajak UMKM"><input id="if" placeholder="Dari siapa / klien"><button class="b" onclick="addIdea()">Kirim ke Procurement</button></div>
  <div class="card"><h3>Riwayat penjualan</h3>${S.sales.slice(0,15).map(s=>`<div class="row"><span>${esc(s.name)} ×${s.qty}<br><span class="mut">${esc(s.buyer)} · ${fmt(s.t)}</span></span><b>${rp(s.total)}</b></div>`).join('')||empty('Belum ada penjualan.')}</div>`};
 
 V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button class="b" onclick="checkAll()">Cek rutin semua agency</button><button class="b w" onclick="dayTick()">Simulasi 1 hari kerja</button><div class="mut">Agency dengan energi di bawah ${RL().lowEnergy} sebaiknya diistirahatkan. Agency Recovery siaga akan menggantikan sementara.</div></div>
@@ -190,7 +286,7 @@ V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button c
 
 V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
  return `<h2>Tanya Agency · AI Sungguhan</h2><div class="card"><label class="mut">Pilih agency</label><select id="ag">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})</option>`).join('')}</select>
- <label class="mut">Tugas</label><textarea id="at" rows="4" placeholder="Contoh: Analisis produk Lampu Meja Mini dan usulkan harga jual"></textarea>
+ <label class="mut">Tugas</label><textarea id="at" rows="4" placeholder="Contoh: Buatkan outline & harga untuk [01] E-book / PDF"></textarea>
  <button class="b" id="ab" onclick="askAgent()">Kirim tugas</button><div class="mut">Direktur, Finance, Procurement &amp; Product Dev memakai Gemini; divisi lain memakai Groq. Hasil berupa usulan untuk disetujui Founder.</div></div>
  <div class="card"><h3>Jawaban</h3><pre id="ao" style="white-space:pre-wrap;font:inherit;margin:0">Belum ada tugas.</pre>
  <div id="ai-actions" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
@@ -206,7 +302,7 @@ V.instalasi=()=>`<h2>Instalasi · Sistem &amp; Keamanan</h2><div class="card"><b
  <div class="card">${S.systems.map(s=>`<div class="row"><span><b>${s.name}</b><br><span class="mut">Dicek ${fmt(s.last)}</span></span><span><span class="tag ${s.status==='OK'?'ok':'bad'}">${s.status}</span> <button class="b ${s.status==='OK'?'d':'g'}" onclick="togSys('${s.name}')">${s.status==='OK'?'Simulasi gangguan':'Pulihkan'}</button></span></div>`).join('')}</div>
  <div class="card"><h3>Log insiden</h3>${S.logs.filter(l=>l.div==='Instalasi').slice(0,12).map(l=>`<div class="row"><span>${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')||empty('Belum ada insiden.')}</div>`;
 
-V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg();
+V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouseOn!==false;
  const st=x=>{const m={valid:['ok','Valid'],expired:['bad','Kedaluwarsa'],invalid:['bad','Tidak valid'],limit:['warn','Limit tercapai'],missing:['warn','Belum diisi'],error:['warn','Gagal dicek']},z=m[x&&x.status]||['warn','Belum dicek'];return `<span class="tag ${z[0]}">${z[1]}</span>`};
  const kr=(n,x)=>`<div class="row"><span><b>${n}</b><br><span class="mut">${esc((x&&x.detail)||'-')}</span></span>${st(x)}</div>`;
  return `<h2>Pengaturan · Peraturan Kantor</h2>
@@ -217,24 +313,49 @@ V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg();
  <div><label class="mut">Energi wajib istirahat (di bawah)</label><input id="re" type="number" value="${r.lowEnergy}"></div>
  <div><label class="mut">Kas minimum yang dijaga (Rp)</label><input id="rr" type="number" value="${r.reserve}"></div></div>
  <button class="b" onclick="saveRules()">Simpan peraturan</button><div class="mut">Harga di bawah margin minimum dan produksi yang menghabiskan kas minimum akan ditolak Finance.</div></div>
- <div class="card"><h3>Keamanan · PIN</h3><div class="mut">Status: ${s.hash?'<span class="tag ok">PIN aktif</span>':'<span class="tag warn">Belum ada PIN</span>'}</div>
- ${s.hash?'<input id="pc" type="password" inputmode="numeric" placeholder="PIN lama">':'<input id="pc" type="hidden">'}
- <input id="pn" type="password" inputmode="numeric" placeholder="PIN baru (4-8 angka)"><input id="pr" type="password" inputmode="numeric" placeholder="Ulangi PIN baru">
- <button class="b" onclick="savePin()">${s.hash?'Ganti PIN':'Pasang PIN'}</button>${s.hash?'<button class="b r" onclick="delPin()">Hapus PIN</button>':''}
- <label class="mut">Kunci otomatis saat tidak dipakai</label><select id="pa" onchange="saveAuto()">${[[0,'Mati'],[1,'1 menit'],[5,'5 menit'],[15,'15 menit']].map(o=>`<option value="${o[0]}" ${(+s.auto||0)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
- <div class="mut">PIN hanya mengunci tampilan di perangkat ini. Perlindungan AI memakai password kantor di server.</div></div>
+ <div class="card"><h3>Kelola Gudang (ON / OFF)</h3>
+ <div class="mut" style="margin-bottom:8px">Status saat ini: ${wh?'<span class="tag ok">ON (Terbuka)</span>':'<span class="tag bad">OFF (Terkunci)</span>'}<br>Jika <b>ON</b>, produk di gudang bisa dilihat, didownload, dan dihapus. Jika <b>OFF</b>, tidak ada yang bisa membuka gudang.</div>
+ <button class="b ${wh?'r':'g'}" onclick="togWarehouse()">${wh?'Matikan (OFF)':'Aktifkan (ON)'}</button></div>
+ <div class="card"><h3>Keamanan · Ganti PIN &amp; Kunci Otomatis</h3>
+ <div class="grid">
+  <div><label class="mut">PIN lama</label><input id="pc" type="password" inputmode="numeric" maxlength="6" placeholder="PIN lama"></div>
+  <div><label class="mut">PIN baru (maksimal 4 angka)</label><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="4 angka"></div>
+  <div><label class="mut">Ulangi PIN baru</label><input id="pr" type="password" inputmode="numeric" maxlength="4" placeholder="4 angka"></div>
+ </div>
+ <button class="b g" onclick="savePinSet()">Ganti PIN</button>
+ <label class="mut" style="display:block;margin-top:8px">Kunci otomatis saat tidak dipakai</label>
+ <select id="pa" onchange="saveAuto()">${[[0,'Mati'],[1,'1 menit'],[5,'5 menit'],[15,'15 menit']].map(o=>`<option value="${o[0]}" ${(+s.auto||0)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+ <button class="b d" onclick="lockNow()">Kunci Kantor Sekarang</button></div>
+ <div class="card"><h3>Tampilan Login · Background</h3>
+ <div class="mut" style="margin-bottom:6px">Pilih preset atau upload gambar dari perangkat untuk background layar login:</div>
+ <div>${BG_PRESETS.map(p=>`<button class="b d" onclick="setBgPreset('${esc(p[0])}')">${esc(p[1])}</button>`).join('')}</div>
+ <label class="b w" style="display:inline-block;margin-top:6px">Upload Gambar Background<input type="file" accept="image/*" hidden onchange="uploadLoginBg(this)"></label>
+ <button class="b d" onclick="setBgPreset('#f6f3ee')">Reset Background</button>
+ <div class="mut" style="margin-top:4px">Aktif: ${bg.startsWith('data:image/')?'Gambar kustom':esc(bg)}</div></div>
  <div class="card"><h3>Koneksi AI &amp; status API key</h3><input id="cu" placeholder="URL fungsi, contoh https://abcd.supabase.co/functions/v1/office-agent" value="${esc(c.url||'')}"><input id="cp" type="password" placeholder="Password kantor (OFFICE_PASS)" value="${esc(c.pass||'')}">
  <button class="b" onclick="saveCfg()">Simpan koneksi</button><button class="b g" onclick="checkKeys()">Cek API key sekarang</button>
  ${kr('Server fungsi',k.server)}${kr('Gemini',k.gemini)}${kr('Groq',k.groq)}
  <div class="mut">Terakhir dicek: ${k.t?fmt(k.t):'belum pernah'} · pengecekan otomatis saat dibuka dan tiap 6 jam.</div>
- <div class="mut">Mengganti key: buka Supabase → Edge Functions → Secrets, ubah GEMINI_API_KEY atau GROQ_API_KEY, lalu tekan Cek. Key tidak pernah disimpan di aplikasi ini.</div></div>`};
+ <div class="mut">Mengganti key: buka Supabase → Edge Functions → Secrets, ubah GEMINI_API_KEY atau GROQ_API_KEY, lalu tekan Cek. Key tidak pernah disimpan di aplikasi ini.</div></div>
+ <div class="card"><h3>Reset Data</h3>
+ <div class="mut">Mengembalikan state ke data awal bawaan (27 kerangka produk digital). Backup dulu di tab Instalasi jika perlu.</div>
+ <button class="b r" onclick="resetAll()">Reset ke data awal</button></div>`};
 
-V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Recovery'&&a.div!=='Founder'),vs=['Atas','Ruang Kerja','Direktur','Founder','Diskusi','Recovery','Instalasi','Produksi','Gudang'];
+V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Founder'),vs=['Atas','Ruang Kerja','Direktur','Founder','Diskusi','Recovery','Instalasi','Produksi','Gudang'];
+ const ch=CHAT3D.map(m=>`<div class="msg ${m.u?'u':''}"><b>${esc(m.who)}:</b> ${esc(m.text)}</div>`).join('')||'<div class="mut">Pilih agency lalu ketik perintah atau pertanyaan (contoh: "istirahat", "ke ruang diskusi", "cek gudang", atau tanya strategi).</div>';
  return `<h2>Kantor 3D · Status Langsung</h2><div class="card"><div>${vs.map(v=>`<button class="b d" onclick="window.O3&&O3.view('${v}')">${v}</button>`).join('')}</div>
  <div class="grid" style="margin-top:8px"><select id="dg">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})${a.status==='Istirahat'?' - istirahat':''}</option>`).join('')}</select>
  <div><button class="b r" onclick="rest(+$('dg').value)">Istirahatkan</button><button class="b g" onclick="heal(+$('dg').value)">Pulihkan</button><button class="b w" onclick="togSys('Mesin Produksi')">Mesin: ${SY('Mesin Produksi').status}</button></div></div></div>
- <div id="stage" style="height:62vh;border-radius:14px;overflow:hidden;background:#f5f1ea;touch-action:none"><p class="mut" style="padding:20px">Memuat kantor 3D...</p></div>
- <div class="card mut" style="margin-top:12px">Agency yang istirahat pindah ke tempat tidur di R. Recovery, dan agency Recovery siaga duduk menggantikan di mejanya. Mesin gangguan menampilkan tanda merah di R. Produksi. Jumlah palet di Gudang mengikuti stok.</div>`};
+ <div id="stage" style="height:56vh;border-radius:14px;overflow:hidden;background:#f5f1ea;touch-action:none"><p class="mut" style="padding:20px">Memuat kantor 3D...</p></div>
+ <div class="card" style="margin-top:12px"><h3>Chat &amp; Perintah Agency (3D)</h3>
+   <div id="chat3d" class="chatbox">${ch}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap">
+     <select id="c3ag" style="flex:1;min-width:140px;margin:0">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})</option>`).join('')}</select>
+     <input id="c3in" style="flex:2;min-width:180px;margin:0" placeholder="Perintah / tanya agency..." onkeydown="if(event.key==='Enter')send3D()">
+     <button class="b g" id="c3btn" style="margin:0" onclick="send3D()">Kirim</button>
+   </div>
+   <div class="mut" style="margin-top:4px">Perintah gerak: <i>istirahat</i>, <i>pulih / kembali</i>, <i>ke ruang diskusi / rapat</i>, <i>ke direktur</i>, <i>ke founder</i>, <i>ke gudang</i>, <i>ke produksi</i>.</div>
+ </div>`};
 
 // ===== AKSI =====
 const done=()=>{save();pushCloud();draw()};
@@ -252,6 +373,10 @@ function step(id){const p=P(id);if(SY('Mesin Produksi').status!=='OK')return ale
 function qcTog(id,i,v){P(id).qc[i]=v?1:0;save();pushCloud();draw()}
 function release(id){const p=P(id);p.stock+=p.qty;p.stage='gudang';log('Quality Control',p.name+' lolos QC, masuk gudang ('+p.qty+' unit)');done()}
 function reject(id){const p=P(id);p.stage='produksi';p.progress=50;p.qc=[0,0,0,0];log('Quality Control',p.name+' ditolak, kembali ke produksi untuk perbaikan');done()}
+function togWarehouse(){const cur=RL(),next=cur.warehouseOn===false;S.rules=Object.assign({},cur,{warehouseOn:next});log('Direktur','Kelola Gudang diubah ke '+(next?'ON':'OFF'));done()}
+function viewProd(id){const p=P(id);if(!p)return;alert(`Detail Produk Gudang:\n\nNama: ${p.name}\nHarga: ${rp(p.price)}\nHPP: ${rp(p.cost)}\nStok: ${p.stock} unit\nCatatan: ${p.notes||'-'}`)}
+function dlProd(id){const p=P(id);if(!p)return;const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`produk-${p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`;a.click();log('Gudang','Download data produk: '+p.name);save();pushCloud()}
+function delProd(id){const p=P(id);if(!p||!confirm(`Hapus produk "${p.name}" dari gudang?`))return;S.products=S.products.filter(x=>x.id!=id);log('Gudang','Produk dihapus dari gudang: '+p.name);done()}
 function sell(){if(SY('Aplikasi & Login').status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value;if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
  p.stock-=q;const total=q*p.price;S.sales.unshift({t:Date.now(),name:p.name,qty:q,buyer:$('sb').value||'Umum',total});money('in','Penjualan '+p.name+' ×'+q,total);log('Marketing','Terjual '+p.name+' ×'+q);done()}
 function addIdea(){const t=$('it').value.trim();if(!t)return alert('Isi ide');S.ideas.push({id:uid(),text:t,from:$('if').value||'Customer',done:false});log('Marketing','Ide produk baru dikirim ke Procurement');done()}
@@ -265,6 +390,55 @@ function secCheck(){const bad=S.systems.filter(s=>s.status!=='OK');S.systems.for
 function backup(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-agency-'+Date.now()+'.json';a.click();log('Instalasi','Backup data diunduh');done()}
 function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.products)throw 0;S=d;log('Instalasi','Data dipulihkan dari backup');done()}catch(e){alert('File backup tidak valid')}};r.readAsText(f)}
 function saveCfg(){const u=normURL($('cu').value);localStorage.setItem(CFGK,JSON.stringify({url:u,pass:$('cp').value}));$('cu').value=u;alert('Koneksi AI tersimpan:\n'+u)}
+function setBgPreset(val){localStorage.setItem(BGK,val);applyLoginBg();draw()}
+function uploadLoginBg(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{localStorage.setItem(BGK,r.result);applyLoginBg();draw();alert('Background login diperbarui')};r.readAsDataURL(f)}
+
+function pushChat(who,text,u){CHAT3D.push({who,text,u});CHAT3D=CHAT3D.slice(-24);const el=$('chat3d');if(el){el.innerHTML=CHAT3D.map(m=>`<div class="msg ${m.u?'u':''}"><b>${esc(m.who)}:</b> ${esc(m.text)}</div>`).join('');el.scrollTop=el.scrollHeight}}
+
+async function send3D(){
+ const a=AG(+$('c3ag').value),msg=($('c3in').value||'').trim();if(!a||!msg)return;
+ $('c3in').value='';pushChat('Founder',`@${a.name}: ${msg}`,true);
+ const low=msg.toLowerCase();
+ if(/istirahat|tidur|capek|rehat/.test(low)&&a.div!=='Recovery'){
+  rest(a.id);if(window.O3)O3.view('Recovery');pushChat(a.name,'Siap, saya istirahat di R. Recovery.',false);return;
+ }
+ if(/pulih|bangun|kembali|meja/.test(low)){
+  if(a.status==='Istirahat')heal(a.id);
+  if(window.O3){O3.clearMove(a.name);O3.view('Ruang Kerja')}
+  pushChat(a.name,'Siap, saya sudah kembali ke meja kerja.',false);return;
+ }
+ if(/diskusi|rapat|meeting|kumpul/.test(low)){
+  if(window.O3){O3.moveTo(a.name,'diskusi');O3.view('Diskusi')}
+  pushChat(a.name,'Siap, saya menuju R. Diskusi.',false);return;
+ }
+ if(/direktur/.test(low)){
+  if(window.O3){O3.moveTo(a.name,'direktur');O3.view('Direktur')}
+  pushChat(a.name,'Siap, saya menghadap ke R. Direktur.',false);return;
+ }
+ if(/founder/.test(low)){
+  if(window.O3){O3.moveTo(a.name,'founder');O3.view('Founder')}
+  pushChat(a.name,'Siap, saya menuju R. Founder.',false);return;
+ }
+ if(/gudang|stok/.test(low)){
+  if(window.O3){O3.moveTo(a.name,'gudang');O3.view('Gudang')}
+  pushChat(a.name,'Siap, saya mengecek Gudang Penyimpanan.',false);return;
+ }
+ if(/produksi|mesin/.test(low)){
+  if(window.O3){O3.moveTo(a.name,'produksi');O3.view('Produksi')}
+  pushChat(a.name,'Siap, saya menuju R. Produksi.',false);return;
+ }
+ const c=cfg();if(!c.url||!c.pass){pushChat('Sistem','Isi URL fungsi & password di tab Pengaturan untuk tanya AI.',false);return}
+ $('c3btn').disabled=true;
+ try{
+  const ctx={kas:kas(),produk:S.products.map(p=>({nama:p.name,tahap:p.stage,hpp:p.cost,harga:p.price,stok:p.stock})),sistem:S.systems.map(s=>s.name+': '+s.status)};
+  const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,task:msg,context:ctx})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error||('HTTP '+r.status))+hintHttp(r.status));
+  pushChat(a.name,d.reply,false);
+  S.ai=S.ai||[];S.ai.unshift({t:Date.now(),agent:a.name,task:msg,reply:d.reply});S.ai=S.ai.slice(0,20);save();pushCloud();
+ }catch(e){pushChat('Sistem','Gagal menghubungi AI: '+e.message,false)}
+ $('c3btn').disabled=false;
+}
+
 async function askAgent(){const c=cfg();if(!c.url||!c.pass)return alert('Isi URL fungsi dan password di tab Pengaturan dulu');
  const a=AG(+$('ag').value),task=$('at').value.trim();if(!task)return alert('Tulis tugas dulu');
  const ctx={kas:kas(),produk:S.products.map(p=>({nama:p.name,tahap:p.stage,hpp:p.cost,harga:p.price,stok:p.stock,tren:p.trend,perputaran:p.turn,catatan:p.notes})),sistem:S.systems.map(s=>s.name+': '+s.status)};
@@ -277,47 +451,66 @@ async function askAgent(){const c=cfg();if(!c.url||!c.pass)return alert('Isi URL
   S.ai=S.ai||[];S.ai.unshift({t:Date.now(),agent:a.name,task,reply:d.reply});S.ai=S.ai.slice(0,20);log(a.div,a.name+' mengerjakan tugas AI');save();pushCloud()
  }catch(e){$('ao').textContent='Gagal: '+(e.message==='Failed to fetch'?'tidak bisa menghubungi fungsi (cek URL di Pengaturan, internet, atau fungsi belum di-deploy)':e.message)}
  $('ab').disabled=false}
-function applyAI(kind){
-  if(!LAST_AI)return alert('Belum ada usulan AI.');
-  const {agent,task,reply}=LAST_AI;
-  if(kind==='riset'){
-    const nama=prompt('Nama produk untuk masuk ke Riset Procurement:',task.slice(0,60));
-    if(!nama)return;
-    const trend=Math.min(10,Math.max(1,+prompt('Skor tren pasar (1-10):','8')||7));
-    const turn=Math.min(10,Math.max(1,+prompt('Skor kecepatan perputaran (1-10):','8')||7));
-    S.products.push(mk(uid(),nama.trim(),'riset',{trend,turn,notes:reply.slice(0,500)}));
-    log('Procurement',`${agent} menambahkan riset dari AI: ${nama.trim()}`);
-    done();alert('Masuk ke tab Procurement (Riset).');
-  }else if(kind==='note'){
-    const stempel=`[${fmt(Date.now())} · ${agent}]\n${reply.slice(0,800)}`;
-    S.note=S.note?`${stempel}\n\n${S.note}`:stempel;
-    log('Direktur',`Catatan Direktur diperbarui dari usulan ${agent}`);
-    done();alert('Masuk ke Catatan Direktur di tab Ringkasan.');
-  }else if(kind==='idea'){
-    S.ideas.push({id:uid(),text:task.trim()||reply.slice(0,120),from:`AI · ${agent}`,done:false});
-    log('Marketing',`Ide baru dari ${agent} dikirim ke Procurement`);
-    done();alert('Masuk ke daftar Ide Customer di Procurement.');
-  }
-}
+function applyAI(kind){if(!LAST_AI)return alert('Belum ada usulan AI.');
+ const{agent,task,reply}=LAST_AI;
+ if(kind==='riset'){
+  const nama=prompt('Nama produk untuk masuk ke Riset Procurement:',task.slice(0,60));if(!nama)return;
+  const trend=Math.min(10,Math.max(1,+prompt('Skor tren pasar (1-10):','8')||7));
+  const turn=Math.min(10,Math.max(1,+prompt('Skor kecepatan perputaran (1-10):','8')||7));
+  S.products.push(mk(uid(),nama.trim(),'riset',{trend,turn,notes:reply.slice(0,500)}));
+  log('Procurement',`${agent} menambahkan riset dari AI: ${nama.trim()}`);done();alert('Masuk ke tab Procurement (Riset).');
+ }else if(kind==='note'){
+  const stempel=`[${fmt(Date.now())} · ${agent}]\n${reply.slice(0,800)}`;
+  S.note=S.note?`${stempel}\n\n${S.note}`:stempel;
+  log('Direktur',`Catatan Direktur diperbarui dari usulan ${agent}`);done();alert('Masuk ke Catatan Direktur di tab Ringkasan.');
+ }else if(kind==='idea'){
+  S.ideas.push({id:uid(),text:task.trim()||reply.slice(0,120),from:`AI · ${agent}`,done:false});
+  log('Marketing',`Ide baru dari ${agent} dikirim ke Procurement`);done();alert('Masuk ke daftar Ide Customer di Procurement.');
+ }}
 function saveCo(){S.co=$('co').value.trim()||'Joy Karya Mandiri';log('Direktur','Nama perusahaan: '+S.co);done()}
-function saveRules(){S.rules={minMargin:Math.max(0,+$('rm').value||0),lowStock:Math.max(0,+$('rs').value||0),lowEnergy:Math.min(100,Math.max(0,+$('re').value||0)),reserve:Math.max(0,+$('rr').value||0)};log('Direktur','Peraturan kantor diperbarui');done()}
-async function savePin(){const cur=$('pc').value,n1=$('pn').value,n2=$('pr').value,s=sec();
- if(s.hash){let ok=false;try{ok=(await hashPin(cur,s.salt))===s.hash}catch(e){}if(!ok)return alert('PIN lama salah')}
- if(!/^\d{4,8}$/.test(n1))return alert('PIN baru harus 4-8 angka');if(n1!==n2)return alert('Konfirmasi PIN tidak sama');
- const salt=Math.random().toString(36).slice(2)+Date.now();
- try{setSec({salt,hash:await hashPin(n1,salt)})}catch(e){return alert('Browser ini tidak mendukung PIN (butuh https)')}
- log('Instalasi','PIN diubah');done();alert('PIN tersimpan')}
-async function delPin(){const s=sec();if(!s.hash)return;let ok=false;try{ok=(await hashPin($('pc').value,s.salt))===s.hash}catch(e){}
- if(!ok)return alert('Isi PIN lama dengan benar');localStorage.removeItem(SECK);log('Instalasi','PIN dihapus');done()}
+function saveRules(){S.rules=Object.assign({},RL(),{minMargin:Math.max(0,+$('rm').value||0),lowStock:Math.max(0,+$('rs').value||0),lowEnergy:Math.min(100,Math.max(0,+$('re').value||0)),reserve:Math.max(0,+$('rr').value||0)});log('Direktur','Peraturan kantor diperbarui');done()}
 function saveAuto(){setSec({auto:+$('pa').value});alert('Kunci otomatis tersimpan')}
+
+// ===== KEAMANAN PIN (GANTI PIN DI PENGATURAN, LUPA PIN DI LOGIN) =====
+async function forgotPin(){
+ if(!confirm('Reset PIN ke pengaturan dasar?'))return;
+ try{
+  const h=await getDefPinHash();
+  setSec({salt:DEF_SALT,hash:h});
+  log('Instalasi','PIN direset ke pengaturan dasar');save();pushCloud();
+  $('lm').style.color='#0f9d6b';
+  $('lm').textContent='PIN berhasil direset. Silakan masuk.';
+ }catch(e){$('lm').style.color='#d64545';$('lm').textContent='Gagal mereset PIN di browser ini.'}
+}
+async function savePinSet(){
+ const cur=$('pc').value,n1=$('pn').value,n2=$('pr').value,s=sec();
+ let ok=false;
+ try{
+  if(s.hash)ok=(await hashPin(cur,s.salt))===s.hash;
+  else ok=(await hashPin(cur,DEF_SALT))===(await getDefPinHash());
+ }catch(e){}
+ if(!ok)return alert('PIN lama salah');
+ if(!/^\d{4}$/.test(n1))return alert('PIN baru harus 4 angka');
+ if(n1!==n2)return alert('Konfirmasi PIN tidak sama');
+ const salt=Math.random().toString(36).slice(2)+Date.now();
+ try{setSec({salt,hash:await hashPin(n1,salt)})}catch(e){return alert('Browser tidak mendukung PIN')}
+ $('pc').value=$('pn').value=$('pr').value='';
+ log('Instalasi','PIN diubah');done();alert('PIN baru tersimpan');
+}
 let fails=0,until=0,idle=Date.now();const bump=()=>{idle=Date.now()};
-function lockNow(){if(sec().hash){$('lock').style.display='flex';$('lp').value=''}}
-async function unlock(){if(Date.now()<until){$('lm').textContent='Tunggu '+Math.ceil((until-Date.now())/1000)+' detik';return}
- const s=sec();let ok=false;try{ok=(await hashPin($('lp').value,s.salt))===s.hash}catch(e){}
+function lockNow(){applyLoginBg();$('lock').style.display='flex';$('lp').value='';$('lm').textContent=''}
+async function unlock(){
+ if(Date.now()<until){$('lm').style.color='#d64545';$('lm').textContent='Tunggu '+Math.ceil((until-Date.now())/1000)+' detik';return}
+ const s=sec(),val=$('lp').value;let ok=false;
+ try{
+  if(s.hash)ok=(await hashPin(val,s.salt))===s.hash;
+  else ok=(await hashPin(val,DEF_SALT))===(await getDefPinHash());
+ }catch(e){}
  if(ok){fails=0;$('lock').style.display='none';$('lm').textContent='';bump()}
- else{fails++;$('lm').textContent='PIN salah ('+fails+')';$('lp').value='';if(fails>=5){until=Date.now()+30000;fails=0}}}
+ else{fails++;$('lm').style.color='#d64545';$('lm').textContent='PIN salah ('+fails+')';$('lp').value='';if(fails>=5){until=Date.now()+30000;fails=0}}
+}
 ['click','touchstart','keydown'].forEach(e=>addEventListener(e,bump,{passive:true}));
-setInterval(()=>{const m=+sec().auto||0;if(m>0&&sec().hash&&Date.now()-idle>m*60000&&$('lock').style.display!=='flex')lockNow()},5000);
+setInterval(()=>{const m=+sec().auto||0;if(m>0&&Date.now()-idle>m*60000&&$('lock').style.display!=='flex')lockNow()},5000);
 async function checkKeys(silent){const c=cfg();if(!c.url||!c.pass){if(!silent)alert('Isi URL fungsi dan password dulu');return}
  const pv=keyst();let res;
  try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({action:'check'})});
@@ -329,7 +522,11 @@ async function checkKeys(silent){const c=cfg();if(!c.url||!c.pass){if(!silent)al
  localStorage.setItem(KEYST,JSON.stringify(res));
  ['gemini','groq'].forEach(k=>{if(res[k]&&['invalid','expired'].includes(res[k].status)&&!(pv[k]&&pv[k].status===res[k].status))log('Instalasi','API key '+k+' bermasalah: '+res[k].status)});
  if(!silent||TAB!=='set')draw()}
-function resetAll(){if(confirm('Hapus semua data dan mulai dari awal?')){localStorage.removeItem(KEY);S=seed();done()}}
+function resetAll(){
+ if(!confirm('Reset ke data awal akan menghapus perubahan data kantor saat ini. Lanjutkan?'))return;
+ if(!confirm('Konfirmasi kedua: yakin ingin mereset sekarang?'))return;
+ localStorage.removeItem(KEY);S=seed();done();
+}
 
 function draw(){save();
  $('nav').innerHTML=T.map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';draw()">${t[1]}${t[2]&&t[2]()?`<b>${t[2]()}</b>`:''}</button>`).join('');
@@ -338,7 +535,8 @@ function draw(){save();
  $('main').innerHTML=(bk.length?`<div class="card" style="border-color:#d64545"><span class="tag bad">Perhatian</span> API key ${bk.map(k=>k==='gemini'?'Gemini':'Groq').join(' &amp; ')} bermasalah. Buka Pengaturan lalu tekan Cek API key.</div>`:'')+V[TAB]();
  if(TAB==='kantor'){if(window.O3)O3.mount($('stage'),S);else $('stage').innerHTML='<p class="mut" style="padding:20px">3D belum termuat (butuh koneksi internet).</p>'}}
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
-if(sec().hash)lockNow();
+applyLoginBg();
+lockNow();
 draw();
 pullCloud();
 setInterval(()=>{if(!syncTimer)pullCloud()},15000);
@@ -348,7 +546,7 @@ setInterval(()=>{if(cfg().url)checkKeys(true)},6*36e5);
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-let R,scene,cam,ctl,ready=false,host=null,machMat,warn;const E={},pall=[];
+let R,scene,cam,ctl,ready=false,host=null,machMat,warn,lastS=null;const E={},pall=[],MOVE={};
 const M=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?.55:r});
 const GOLD=new THREE.MeshStandardMaterial({color:0xd4af37,roughness:.28,metalness:1});
 const EM=(c,e)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e==null?.9:e});
@@ -457,13 +655,15 @@ const HOME={'Agency 1':['sit',-11.2,-1.8,0],'Agency 5':['sit',-11.2,1.8,P],'Agen
  'Produksi 1':['sit',-6.8,8,P],'Produksi 2':['sit',.8,8,P],'QC 1':['sit',-6.8,11.4,P],
  'Recovery 1':['stand',10.4,-8.6,0],'Recovery 2':['stand',11.8,-8.6,0],'Recovery 3':['stand',17.4,-8.6,0],
  'Agency Instalasi':['sit',-11,8.8,P],'Direktur':['sit',-14.5,-11.7,0],'Founder (Anda)':['sit',-5.5,-11.7,0]};
+const SPOTS={'diskusi':['stand',4,-7.5,0,'Di R. Diskusi'],'direktur':['stand',-14.5,-7.5,0,'Menghadap Direktur'],'founder':['stand',-5.5,-7.5,0,'Menghadap Founder'],'gudang':['stand',10,6.5,0,'Cek Gudang'],'produksi':['stand',-3,9,0,'Cek Produksi']};
 const DVC={'Procurement':0xe08a1e,'Product Development':0xd9468f,'Finance':0x3b6fd4,'Marketing':0x7c5cd6,'Produksi':0x1fa97a,'Quality Control':0x74b816,'Recovery':0xe04b4b,'Instalasi':0x0e9fb8,'Direktur':0x9a7415,'Founder':0xc9a227};
 const BEDX=[10.4,11.8,17.4];
 const tgt=n=>{const h=HOME[n];return {pose:h[0],x:h[1],z:h[2],ry:h[3]}};
 
-function sync(S){const rest=S.agents.filter(a=>a.status==='Istirahat');
+function sync(S){lastS=S;const rest=S.agents.filter(a=>a.status==='Istirahat');
  S.agents.forEach((a,i)=>{if(!HOME[a.name])return;let t=tgt(a.name),sub=a.div,col=DVC[a.div];
   if(a.status==='Istirahat'){t={pose:'lie',x:BEDX[rest.indexOf(a)%3],z:-10.4,ry:0};sub='Istirahat';col=0x9ca3af}
+  else if(MOVE[a.name]){const m=SPOTS[MOVE[a.name]];if(m){t={pose:m[0],x:m[1]+(i%3-1)*0.9,z:m[2],ry:m[3]};sub=m[4]}}
   else if(a.status==='Bertugas'&&a.subFor){const o=S.agents.find(x=>x.id===a.subFor);t=tgt(o.name);sub='Pengganti '+o.name}
   place(a.name,t,a.name,sub,col,i)});
  const down=S.systems.find(s=>s.name==='Mesin Produksi').status!=='OK';
@@ -486,6 +686,8 @@ addEventListener('resize',fit);
 const VIEWS={'Atas':[0,30,28,0,0,0],'Ruang Kerja':[0,6,9,0,1,0],'Direktur':[-14.5,8,-1,-14.5,0,-8.5],'Founder':[-5.5,8,-1,-5.5,0,-8.5],'Diskusi':[4,8,-1,4,0,-8.5],'Recovery':[14,8,-1,14,0,-8.5],'Instalasi':[-14,9,17,-14,0,8.5],'Produksi':[-3,9,17,-3,0,8.5],'Gudang':[11,9,17,11,0,8.5]};
 window.O3={
  mount(el,S){if(!ready)init();host=el;el.innerHTML='';el.appendChild(R.domElement);sync(S);fit()},
- view(n){const v=VIEWS[n];if(!v||!ready)return;cam.position.set(v[0],v[1],v[2]);ctl.target.set(v[3],v[4],v[5]);ctl.update();R.render(scene,cam)}};
+ view(n){const v=VIEWS[n];if(!v||!ready)return;cam.position.set(v[0],v[1],v[2]);ctl.target.set(v[3],v[4],v[5]);ctl.update();R.render(scene,cam)},
+ moveTo(name,spot){MOVE[name]=spot;if(lastS&&ready){sync(lastS);R.render(scene,cam)}},
+ clearMove(name){delete MOVE[name];if(lastS&&ready){sync(lastS);R.render(scene,cam)}}};
 </script>
 </body></html>
