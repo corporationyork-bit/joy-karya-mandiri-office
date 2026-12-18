@@ -252,22 +252,16 @@ V.qc=()=>{const L=['Kerangka induk & panduan lengkap','Tidak ada error/cacat fil
 
 V.gudang=()=>{
  const on=RL().warehouseOn!==false;
- if(!on){
-  return `<h2>Gudang Penyimpanan</h2>
-   <div class="card" style="text-align:center;padding:28px 16px">
-    <div class="tag bad" style="margin-bottom:8px">Akses Ditutup</div>
-    <div class="mut">Kelola Gudang sedang <b>OFF</b> di Pengaturan (Peraturan Kantor). Tidak ada yang dapat membuka atau melihat isi gudang saat ini.</div>
-   </div>`;
- }
  const g=inS('gudang');
  return `<h2>Gudang Penyimpanan (${g.length} produk jadi)</h2>
+  ${!on?`<div class="card" style="border-color:#d64545"><span class="tag bad">Kelola Gudang OFF</span> <span class="mut">Mode lihat-saja aktif: produk, deskripsi, dan harga tetap tampil, namun aksi Lihat, Download, dan Hapus dikunci.</span></div>`:''}
   <div class="card">${g.map(p=>`<div class="row">
-   <span><b>${esc(p.name)}</b><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span></span>
+   <span><b>${esc(p.name)}</b><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span><br><span class="mut">${esc(p.notes||'Belum ada deskripsi.')}</span></span>
    <span style="text-align:right"><b>${p.stock} unit</b> ${p.stock<RL().lowStock?'<span class="tag bad">Stok menipis</span>':'<span class="tag ok">Aman</span>'}<br>
     <div style="margin-top:4px">
-     <button class="b d" onclick="viewProd(${p.id})">Lihat</button>
-     <button class="b g" onclick="dlProd(${p.id})">Download</button>
-     <button class="b r" onclick="delProd(${p.id})">Hapus</button>
+     <button class="b d" ${on?'':'disabled'} onclick="viewProd(${p.id})">Lihat</button>
+     <button class="b g" ${on?'':'disabled'} onclick="dlProd(${p.id})">Download</button>
+     <button class="b r" ${on?'':'disabled'} onclick="delProd(${p.id})">Hapus</button>
     </div>
    </span>
   </div>`).join('')||empty('Gudang kosong.')}</div>`;
@@ -314,7 +308,7 @@ V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouse
  <div><label class="mut">Kas minimum yang dijaga (Rp)</label><input id="rr" type="number" value="${r.reserve}"></div></div>
  <button class="b" onclick="saveRules()">Simpan peraturan</button><div class="mut">Harga di bawah margin minimum dan produksi yang menghabiskan kas minimum akan ditolak Finance.</div></div>
  <div class="card"><h3>Kelola Gudang (ON / OFF)</h3>
- <div class="mut" style="margin-bottom:8px">Status saat ini: ${wh?'<span class="tag ok">ON (Terbuka)</span>':'<span class="tag bad">OFF (Terkunci)</span>'}<br>Jika <b>ON</b>, produk di gudang bisa dilihat, didownload, dan dihapus. Jika <b>OFF</b>, tidak ada yang bisa membuka gudang.</div>
+ <div class="mut" style="margin-bottom:8px">Status saat ini: ${wh?'<span class="tag ok">ON (Terbuka)</span>':'<span class="tag bad">OFF (Terkunci)</span>'}<br>Jika <b>ON</b>, produk di gudang bisa dilihat, didownload, dan dihapus. Jika <b>OFF</b>, produk, deskripsi, dan harga tetap tampil, namun aksi dikunci.</div>
  <button class="b ${wh?'r':'g'}" onclick="togWarehouse()">${wh?'Matikan (OFF)':'Aktifkan (ON)'}</button></div>
  <div class="card"><h3>Keamanan · Ganti PIN &amp; Kunci Otomatis</h3>
  <div class="grid">
@@ -374,9 +368,9 @@ function qcTog(id,i,v){P(id).qc[i]=v?1:0;save();pushCloud();draw()}
 function release(id){const p=P(id);p.stock+=p.qty;p.stage='gudang';log('Quality Control',p.name+' lolos QC, masuk gudang ('+p.qty+' unit)');done()}
 function reject(id){const p=P(id);p.stage='produksi';p.progress=50;p.qc=[0,0,0,0];log('Quality Control',p.name+' ditolak, kembali ke produksi untuk perbaikan');done()}
 function togWarehouse(){const cur=RL(),next=cur.warehouseOn===false;S.rules=Object.assign({},cur,{warehouseOn:next});log('Direktur','Kelola Gudang diubah ke '+(next?'ON':'OFF'));done()}
-function viewProd(id){const p=P(id);if(!p)return;alert(`Detail Produk Gudang:\n\nNama: ${p.name}\nHarga: ${rp(p.price)}\nHPP: ${rp(p.cost)}\nStok: ${p.stock} unit\nCatatan: ${p.notes||'-'}`)}
-function dlProd(id){const p=P(id);if(!p)return;const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`produk-${p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`;a.click();log('Gudang','Download data produk: '+p.name);save();pushCloud()}
-function delProd(id){const p=P(id);if(!p||!confirm(`Hapus produk "${p.name}" dari gudang?`))return;S.products=S.products.filter(x=>x.id!=id);log('Gudang','Produk dihapus dari gudang: '+p.name);done()}
+function viewProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;alert(`Detail Produk Gudang:\n\nNama: ${p.name}\nHarga: ${rp(p.price)}\nHPP: ${rp(p.cost)}\nStok: ${p.stock} unit\nDeskripsi: ${p.notes||'-'}`)}
+function dlProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`produk-${p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`;a.click();log('Gudang','Download data produk: '+p.name);save();pushCloud()}
+function delProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p||!confirm(`Hapus produk "${p.name}" dari gudang?`))return;S.products=S.products.filter(x=>x.id!=id);log('Gudang','Produk dihapus dari gudang: '+p.name);done()}
 function sell(){if(SY('Aplikasi & Login').status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value;if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
  p.stock-=q;const total=q*p.price;S.sales.unshift({t:Date.now(),name:p.name,qty:q,buyer:$('sb').value||'Umum',total});money('in','Penjualan '+p.name+' ×'+q,total);log('Marketing','Terjual '+p.name+' ×'+q);done()}
 function addIdea(){const t=$('it').value.trim();if(!t)return alert('Isi ide');S.ideas.push({id:uid(),text:t,from:$('if').value||'Customer',done:false});log('Marketing','Ide produk baru dikirim ke Procurement');done()}
