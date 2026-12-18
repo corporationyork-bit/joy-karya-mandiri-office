@@ -1,397 +1,335 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kantor Joy Karya Mandiri</title>
-<link rel="manifest" href="kantor.webmanifest"><meta name="theme-color" content="#0b2a4a"><link rel="apple-touch-icon" href="kantor-192.png">
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joy Karya Mandiri · Agency HQ</title>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font:16px/1.5 system-ui,sans-serif;background:#eaf4fc;color:#0b2a4a;padding-bottom:30px}
-header{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;padding:10px 16px;border-bottom:3px solid #0b2a4a}
-header img{width:44px;height:44px;object-fit:contain}header b{font-size:1.15rem;display:block}header i{font-size:.85rem;color:#4a6078}
-main{max-width:720px;margin:auto;padding:12px}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-button{font:700 .9rem system-ui;border:0;border-radius:10px;padding:10px 14px;background:#0b2a4a;color:#fff;cursor:pointer}
-button.alt{background:#fff;color:#0b2a4a;border:1px solid #9cc9e8}
-nav button{background:#fff;color:#0b2a4a;border:1px solid #9cc9e8}
-nav button.on{background:#0369a1;color:#fff;border-color:#0369a1}
-button:disabled{opacity:.5;cursor:not-allowed}
-.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
-.muted{color:#4a6078;font-size:.85rem}
-.hint{color:#0369a1;font-size:.85rem;margin-top:6px;white-space:pre-line}
-input,textarea,select{width:100%;font:16px system-ui;border:1px solid #9cc9e8;border-radius:10px;padding:10px;margin:6px 0;background:#fff;color:#0b2a4a}
-label{display:block;margin-top:6px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.boxes button{background:#fff;color:#0b2a4a;border:2px solid #0b2a4a;padding:14px 2px}
-.agent{display:block;width:100%;text-align:left;margin-top:6px;background:#eaf4fc;color:#0b2a4a;border:1px solid #9cc9e8}
-.msg{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #d9effd;border-radius:12px;padding:10px 12px;margin:6px 0;max-width:95%}
-.msg.me{background:#0369a1;color:#fff;margin-left:auto;border-color:#0369a1}
-.tg{width:100%;display:flex;align-items:center;gap:10px;background:none;color:#0b2a4a;text-align:left;padding:4px 0;font-size:1rem}
-.tg span:nth-child(2){flex:1}
-.dot{width:14px;height:14px;border-radius:50%;background:#9aa9b8;flex:none}
-.live .dot{background:#16a34a;animation:bl 1s infinite}@keyframes bl{50%{opacity:.15}}
-.modbody{margin-top:10px}
-#lock{position:fixed;inset:0;z-index:9;background:#0b2a4a;display:grid;place-items:center;padding:20px}
-#lockForm{background:#fff;border-radius:16px;padding:20px;width:min(340px,100%);text-align:center}
-.btnlink{display:inline-block;font:700 .9rem system-ui;border-radius:10px;padding:10px 14px;background:#0b2a4a;color:#fff;text-decoration:none}
-[hidden]{display:none!important}
-</style></head>
-<body>
-<div id="lock"><form id="lockForm">
-<b id="lockTitle"></b>
-<input type="password" id="lockPin" inputmode="numeric" autocomplete="off" placeholder="PIN">
-<div class="row" style="justify-content:center"><button type="submit">Masuk</button><button type="button" class="alt" id="lockForgot">Lupa PIN</button><button type="button" class="alt" id="lockCancel">Batal</button></div>
-<p id="lockNote" class="muted"></p></form></div>
-
-<header><img alt="Logo Joy Karya Mandiri" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAEgASwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7LooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooqtqF/Z6fD515cJCh4G48sfQDqT7CgCzRWXp2uWl9fPaJHcQSAZUXEflNJ/uo2H6DP3a53xH4+t9C1hbDUX0q0IyXWbUF8xl7MFUFgP+AkmgDtqpz6rpcGoRadPqVnFey/6u3edRI/0UnJrgtF1ayuru+vYHv777VEIwbezvplXJz95go28diK4nXvgT4V8W+JI9WfTZbS5lhAeW5sbnJZSfmLG5BUkcYFAHv9FeNeEvgJ4S0OYX267jv1lIguLOa7t3jPQH/XvxkZyex7V6D4W07W9LvJYr64uLy3cfLI975wTHThkDAn/eIoA6SiiigAqOeeC3UNPNHErNtBdgoJ9Oe9SV8Qftt+G9c0P4gNrZnuW8P640ckSrK5iiukQKwKk4DEDcCPf0OAD7P8SaxYeHtAvtc1SUxWVjA087hSxCqMnAHU1T8G+LfD3jDRoNV8Papb31vMu7CON6equvVSDwQa/MN/FGugyKNb1OVJohDKJbl23oABsIz8y4AHNQQaxcQ3SXNsHs588y27lGPPsQadhXP1for4t+B/7SeseHlstF8ZyNq+jtIqC/kcm4tUPUngmVRkdcEAcE9B9laZf2Wp6fBqGnXUN3aXCCSGaFwyOp6EEcEUhliiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiisTxT4o0rw6kK3jyz3lwSLaytk8y4nI67U9B3Y4UdyKANuuS8R+ObTTrqWw0vTr3W76Fgs62wCwWxP8Az1nbCIf9nJb2rkLjUvE/jm8kj0sA6XG+15lmMVhFjk7pB892wIIKx7I+MFz1Pp1okU2mW6obe5aEKEk8rbHvUY3KOw64wfbNAGHp97q2sWMUlzHcWQkjBmWM+SsQOfmDON7AY6gJnHvV/RNMWxiuWt7hJ7OVgYIrddpUZ53SFiztnPJI9MVz3jnxP4d0rVbZtS1aGUWykXtoEaVFB6M43BIznvIenSvCvil+1da2ay6f4Na28yMsiywxfaM44BDttjX8BJ+FAH1LHp1khWSGxtoZN4kJEQBz3zjqevPrzXN+Irzwj/bTrqPjS30y82bWgTVIrdwB1zjD/ma/Ofxz8UvHHi6ZzqvifWZoXGDCbxhGfYogVcf8BriGVSxO0ZPJOBmgD9EYfjR8F9IvLkXvjKzvLmK4aNGjmurslAAAWLAqT1ztyOmK3tH+Onwf1K8hit/F2mQymAujXCmEKobbt3MAAfb0r80kdk6ED15rRsgZU6jnqM0xXP1Fs/iJ4BvFzbeNvDsnsNShz+W6trT9X0nUW26fqlldn0guFf8Aka/LmBXSMDCYxk88H8KVZWjlEkTeUwOVZTgj3yORSC5+qVFfnD4K+KXxD8L6hHNpXijUhED80FzKZ4WGO6yEj8sYr2Dwz+1trVlJ5Hibw3aanGox51lIYJM+pVtyn6DbQFz6+rxf9s+GO5+Bt7AbczS/bLeSMqm4xbXBZ/YBdwz/ALXvV3wN+0P8NPFDxwPqkmiXb4Ai1NBEC3oJASh/MVwv7YnjfTtJ8CtpenXry33iA+XGv2jzVFoD+9lUHO0MQqDHBGSKAZ8UTR+XK0bY3Ajv603GB3qW7mWaVXClSFAb8KhZgTTEPS4lRNucrjp6V7b+zF8b734eawmi6zPNc+FbuT95EfmNkxP+tj9v7y9+o56+GMafBIEz1osM/Wy2mhubeOO4t5Y5oZUDxyRsGV1IyCCOCCO9Pr5Z/YM8e6rq1lqngfULiOa00q3S40/dnzERnIdPdQSuPTdjp0+pqQwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKK4v4k6jqLxLoen/ANqWMdxsFzqNpH+9UFuIbcngzPgjd0jXLHnFAFHxt46vHu7zw34IWC61e2wuoajON1lpIPGZMcyTdNsC/MSecDrjT2+keFdLttU8bancXdw0e0QSqjX2qbMtumAA+UEs3lAiNABuJxx00dppng3QrLTNA0GGBrWNpIo3IKQbl+eR2B3Fi3VjlnJYAnNeF/EvUfDPhHxW3iX4matc6zfTqr2uggAvKQu4Gdc4SAMBthzgnlt5xQB65o8934++y3mlxz2WgbR88yBY2AH3YRwZRnOHOEX+EN1rjvi9+0X4N+Hbtouj3E3iXVrdRGLW3kAhhYZ/103OTnHyp244r5m+IPxv8V+N9XlB1C40q0kVoIbWzkZI1jOPk4PfAye+PwrH8D/B/wAXePtQ2eG7VDYqf9K1C5Pl2tv67n/iIxyFBP0oAwfid8R/E/xD1qe/1y9227yF4dPg+S2gHYKnTOP4m+Y9zVLwl8P/ABl4rOdA8O6jexd51h2wqOmTI2EAHrmvtz4W/s6/DDwJpMev+I7i08Q3MMYkkvtQdRZRf7SoTsAz3Yn8K53xZ8fba9u5/DvgO0uvFl6IngittCszHZw543tO4JbAyPlVVwT83qAfJ154S0TRpWg8R+M9PFxHw9to0Rv5QR1UvlIl/wC+zVZ7/wAHW6iOy8O6lfOD/rdRv9ob/tnEq4+m4/Wu0sPgh8UfF+u3Tab4PNujSFpJGuAtsjHkgSOTuI74LHNeoeGf2MvE03kv4i8YaVZKR+8jsoHnZf8AgTbBn8KAPnSTXIwcW2gaDbr2/wBFMjfm7HNXLHxNdxyoGt9HjTOCf7JgbA+m3Jr7J0D9kD4c2WG1TVdd1NwQceckKn1BCrn9auat+yX8L7m1Menya1p03mBhMt35hA5+XDgjH68UAfI1n4g858S23huZR/z10XZn/vjmtvRpNG1e/S1l8GaPKx5Bt9QntN3PbczLn2Ir6Ss/2RvBEG4t4i16Rj93mIBT9NvNWk/Zh0K2AFprt43XllCkenqD+VAjwzUvCXgKAOt7a+NvCrMMpNLBFqVqPcvHtfb+FYd58KdQ1RTN4K17QPF8Y/g0678u6A9Dby7Xz7Lur2PxR8CPG+hW9xdeG9cklUZPlxxsGbn0jzu9fuV5hq2n67b6hNceKvBkOsiH5fPsCYbtOAS3mRDII/6aR4oA8y1fRtU0W8ez1mzutMuY8h4ruAxsMdeCOfwzXPXl488g+YlEG1AT0XPQen4epr0f4qfE6+1PQIvCen+INY1bSNyyyQ63DFJcWkitxHHMCWZMYOfl6YwMc+UmXPJIJ70AThhSFuah3bulO3ZqhDzSDocnjHIpob5sZr6C/ZO+B0/jnXovFHirTpF8LWZ3JFMpUX8o6KPWMHknocAetHQZP+wZaXL/ABlnuo7a4NvFpU6ySqp8tSWj4Y9PoPxr7vqhoGi6R4f0uLS9D02002xhH7u3tohGi/gO/vV+pGFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFR3E8NtA088ixxoMszHAFSV5ppXijT/HvxGnsLDUYX0Tw3eGFgjc32oIu5gO/lwAgk9C7D+6MgHd3l9Dpmn3eranMYIIl3MrEHYo4AAHVmPYckkDniqWjQXl8zarqSm1vpIiLa2JDfY426ZGcGQ45PttHAOdDULWyubuyN2Q7RSGSCJj8pkA4fHcqM47AnPXBHjf7VHxfi+GPhdtL0G5R/FWqktAp+Y20Z4aZh7Y2qO5+hoAp/GX4qaL8HdOm0jT7ltd8Y3gMoSQ/LAzDAmm6gE9l6kdMLXw/4m1S/1W/u9T1S+lvNSvZTLczSnLMx6k+nt6DoBUN5qc9xcTajqNzNdX905d5JmLPIx6uxPU16J+zf8J9c+J3i+K4CCDQtPnSS/vJYwyEghvKVTwzEdR0AOT1AIJnQfs7/AAGu/GrweIfEyXEOjsN9rYwnZPegfxMT/qYT/ePLfwjvX1r8U/GvhH4QfDaOOaxsVCQCDTdFiIxOw/gAx90dSxH6kZ5n4yeLtc8NKfAfww0zz/El1CrNIu1pIUIP7z/eI4DPxwAqns74R/Bi7i1SLxv8Vb9vEni0oqwR3Enmwaeo6Ko6Mw/vdM8jnmkM8Yt/h98Z/wBoi8i1jxdqJ8NeFCwa2tSjLGqcf6m3yCxx/HJjPYnpX098J/hj4c+HHhYaBpP2m8ibBmlvHDlznP3QAqjJJwB9c4rt6KYBRRRQAUUUUAFFFFABXl/7S3jLw94D+HF1rmq2dtdalKDbaUjqPMNwynaVPUBeWJHYY716PquoWWlaZc6nqVzFa2drE0080hwsaKMkk/SvzU/aS+JWofFDxe/iCRmg0WF3tNHtWOCIlOWkI/vMcEk+w/hoA83u7mS5uHmlkaSSRi7sxyWYnJOe/NRbqrI5xz1pwegCwGp/mDGc8VBGskrFYo3kYAsQqknAGSfoB3rb0zwxqN/daPaWkunyXGsK5s4/taZLKzL5T/3HYrhQ2M5GOtNCZ1XwZi8Oaf4203VvGmjrq+hxPmezLHJB4D4H3tpO7YeGxjvX6C6f4i0rw6ukpDe28vhTUo0XTLhPu2mcBYyf+eRyAp/gOFPBG386rRpYnMFxFJDJExSSOQFWRlOCrA8jBBBFe9/Ab4iabYae3gXxYTLot9N/olywVhYyOCrbgesTHhh7nsTSA+1KK85+H2s3ug663gTX5mkKD/iV3LsW3ADJt2Y8lgvzITyyZByyNXo1AwooooAKKKKACiiigAooooAKKKKACiiigDxD9sH4nTeAvh/HpOi3KxeIfEDNa2jAjMEWMSze2AQAfU57Vy/wCvbbwn4L8NWmixCSXXZHFg8oA8nT4CGu7+Tv+8YEgHGcxDtXinxf162+LP7Q1/ZpqMSWpuU0PTpGfCwWyEm5uBngZw+P972r1n4WeNPCWqap4i12JTBoOmSppNtLKp8q30exi8whTzkySbC3qXjHegD0H9pz4pH4e/DGXUbKcweINZBttJibG+BSMtNj2Xn/AHig7V+fOoavqGsXsmpa3f3d/cYAae4lMjtjgAseeK7f40/FG4+J/wASLnxTdJ9ntLOMQaPYO27auflLDpnPzt+Arza/mQvsRsqn3ie57mgDrvhF4E1j4ofEGy8Naa5iMpMlzcEErbQL95z/ACA7kivq741eM1+DOgaX8K/hxaNbanLEkOnRW5DzyyScNcOBySSSFB+85J+6mCnwZtND/Z8+As3jLXoQ/iPW7QXjREAsqkf6PBnqAcgn3Lf3cjS/ZY+Gup6rq9x8a/iLbiXxDq+JdKt5F4s4CPlcKejFcBfReercAj0b9nv4aSfD/wAKGTWrp9R8Taky3OqXUr+YRLtxsVjyQBwTnk5PTAHptFFAwoorjrP4pfDy6tNZu4vF+ki30WdoL+R7gIInH1+8CQQCMhiDjNAHY0VzHgf4heCfG8TP4U8TabqpXloopcSqPUxthgPfGK6egAooooAKKK8a/aZ+JeoeFtPsPBfg4NceN/EjiDT4oxl4I2JUzex4IUnjIJ6KaAPFv20vi/HrmrSfDPQNQePR7FhJ4hu4TkSMpBEC+uDjI7tgHoa+TdavxfXhkSBbe3QCOCFSSI0GcDPc9ST3JJrpfiXFpui3Q8J6VeQ6kbGVm1PU4jvW9u8kNsbvEnKqf4jubvXHKD/jQAignpVmxtLm8u4bS1gknuJ5BHFFGu5ncnAUDuSegqe0txt3NjJHrwBX2X+yL8DW0izi8ba/aeXrlwitp0co+bT4Gz++Kn/ls4zt/ug54JoA6/8AZf8AgRYeB/D0lz4ksba+1u/hC3zOoeOJTybVc9VH/LQ/xN8v3VOfKPjj8OdO+DfxIHimLQo9T+H3iBjb39iV5tWbkrG3BRhjfGwIIKlelfa8EUcMSxRIERRgKO1cn8YPA9v8Q/Al34YuLt7VZ2Rw4AI3KcjcO4+hByBzQB8+fGT4Q23ir4d6d8R/BGovr9+LUPezCMCTU4FztmIH/LwqgBuPnwc8jn5khucHYwHzDHX86+yv2YIrr4da7rnwh12UzXcVyb3TboSN5N3CUXzBGDwGQ4LKDn5jnkc+Mfth/DVPBfjlfEulW4j0TXWaQoi4WC6HMiccAMPmHT+IdqBWPQvgN4ug+KOi2/gzWdQNh4o0aNX07UF+/cQIwKnnrLEcMPUexfP09p8ri3t7e8ubeS+8kGYRHAZlwHZR127vyyK/LbQdf1Xw/wCIbDXdHuDBf2M6ywOPUHofVTkgj0Jr7W8U69aeIvAHhz45+EVMeqaM/nXlpGSTNAeL22YDqQF3jpkoD3oBHvtFVdI1Gy1fSrXVNNuY7qyu4Vnt5ozlZEYZVh9QatUDCiiigAooooAKKKKACiiigArzX9pfx3H8Pvg9rWsLJsv7iI2WngHBM8gKhh/ujLf8Br0qvkT/AIKJeIdPn0bQfDdteb76C9aW5gUn5FMYK59+Rj60AfHEZaR+QZAPfljXsfxFCeC/gPo/heOd01PWrt2uk6f6NA3zDjqGuCwz38jHavIdGvE0vWLG/kg89LadJ2iJ+/tYHaT6HFTeKfEWq+Ip7OXVbhZns7VbWLC7cRqS35ksxJ7kmgSMuNip384UcfWu5+Anha28XfE/T7HU226RZLJqWqMf+faBfMcfjgL+NcGThQO5r1z4L+HGn8H+ItQuL86Xb6hYXEMl4B80dpboJZ9uepeT7PEP956BnslhYx/H/wCP0FtbTte+C9JWHUdVcH908pQbLdefujAQDsBIe/P2bGiRoqIqqigBVUYAHoK8e/ZA8Ar4F+DGmG4gEeqayo1G9yOQXGY09tqbePUmvYqACs3xRrmm+GvDt/r+sT+Rp9hA09xJtLFUUZOAOprSryH9sHW9N0j4AeJLe+v4rafUYBa2aMfmmkLA7VH+6Dn0FAHyp8ZfjxrHjnxhd6pp2q32m+DIo2sYdLMoWS7Dod5kRWz83qSQowM5r5+kIY5wMZ6Uw8dsUmTQBu+F7y9tL+G9024ntr+1lEkU0LlWUjoQR05x7V+mHwA8cap4++HVprOt6RcadqKfupy8LRx3DAA+bFnqrAg+xyK/MrwdfWVh4l0651SIy6etzH9rQMQWh3DeARyDjPSv1U+HGhaV4d8H2Om6HqF5f6Xt820luZ/NPlP8yhWwPkwePagDoqKKivLiCztJru6mSC3gjaSWR2wqKoyWJ7AAZoA5v4q+OdH+HXge/wDFetsTBariKFTh7iU/cjX3Y9+wye1fn1418fa/Yaxq/iLU5w3jnxJblZ5N2f7HspBgQxj+GVkwP9hDj7zHHaftA/Fr/hOPEX/CUGMN4W0eZrfw1Yyj5dRu1+9dSKesaZBx0+6vdq+b725uL27mvLuaSa5ncySyOcs7k5JJ9SaAHKBwAMjtVq3tzvBK7j3GO1UoP9YuQW9AO5r2f9m74VXXxS8ZpZOs0eg2BWXVrpPlG0niFDz87449ACfSgDvP2OPgt/wl2qx+NvEVvnw9YS/6JA68X06nr7xoRz/ebA7GvucKoJIABJycDqaq6Npmn6NpNrpWlWkNnY2kQiggiXakaAYAAq3QAUUUUAcJ8YPCZ1jwtJqOjOtj4g0eU6ppd0OiXCLyrf7DqCrDvnPWuIbWNC/aP+D2s6NawmyvRAksAl58u4AyjqTj5RIskZ68fWva9QExsZjbRpJcKhaFHOFZxyoJ9MgV4HDaweEfGc3iDS4fsWi61bprCRgqBbiQpFfRgDHKM1tcY4AMclAHw9cW9xZ3M1rdQtDcwSNHPGRyjqSrA+4IIr2T9mLxtexXWrfD2OZB/bMRuNKEgyi38QyqH2lUFCPp61mfteaG2jfEd9ct4/Jg8Qo9xKi9IrxG2XMf/fYDfR8968c0TUrvSNYstWsnKXVlcJcQsOzIwYfnigVj9C/2UtXiXRNZ8Ho7CDS7lbzS0d8sthdAyRoPXy3EsZ9CpFe118xeDvEOnaN8WtA8S6a6x6N4iiQMo4WOC/JlQe3l3kcqe3nY719O0DCiiigAooooAKKKKACiiigAr8svjv4kbxb8Y/FGtM7vHLqMkUG5skRRnYoHthBX6h6u06aVePbKzTrA5iVepbacAe+a/KDxppB0Xxjqmku7u9pdvFIz4DFwfmz+NAmYxjDybT0xzVUjLE46mtE/u5HPcKR+NQrFmRR9AaBlWUYcY4IxX2N8N/A9pqvwu+EkD2rM+vv9jvIVbj7LHcy3k7njq/kwqfYYr5Dlj/eNkd+K+4v2LbG7ufDXhOa7jZrfTtO1Ge2dn3Yae6WMYHbCwuPxNAH08iqiBEUKqjAAGABS0UUAFfLP/BRmPPgTwtNg/Jqki5x0zCe/4V9TV5b+1T4Mn8c/BTWtMsojLf2gW/tI1GS8kWTtHuV3Ae5FAH5jMvftUYrqrXQJNV8LX1zptg8t3pT/AGi7aMkv9mYBd3l/3UcckdN/PHNcs2ASAc++aAFGAemfpX6DfsC6/qOr/BmbT7+6+0JpV+9vbbn3OkRVWCeoUEnGe3HQV+fWBjJzXqn7MXxM1P4b/EyzuoRcXGlagy22pWkShjJGTw6ju69R3PI6GgD9OK+VP2s/iH/wkWqXvw00nUnsNA0mNbrxfqsLA7I8jbapjrIzEDb3YgHAVq9A+O3xosdG8E2Fr4BvYdZ8TeJlEOiJbMH27jgzMO23PQ45HOMHHwx8S9dtrWyj8E6Jei8srOdrnVNRHLapqDDEkhbq0aZZE9RlurmgDmPFutHWdVM0MBtLGFBBZWu/cLeBc7Uz3PcnuxJ71kqC3QetJ98njn2rr/CXh+T+z4dYntJLma8uRaaPZgAm6nyASRnOxSR9WIHY0AL8OPBGt+NPFNl4a0SEPqF38zO/+rtoRy0rnsoHP4gd6/TD4P8AgPRvhz4ItPDejRN5cfzzXEgxLdSn70rjsSeg7DArlv2b/hFa/Dbwix1KOG58S6kyz6ndgDhshliQj+BD9MnJ6Yr1mgAooooAKKKKACvnTWtYjl8X+K/AmtW4z4Wn/teywdxu9Jugy3cLeypK/r0X+7X0XXzX+1roi6R8QPA3j+Bnhjurk+HdWZOFe3uFZRuPsGk/T0oA8o+Mmk3uqfC7W9I1NXbVfCd40wlJGZRCy29wfq8T2s3uQx96+Y2YqAR1PTHFfT/i7WZtJ8T6bYaskbWnibTEtrt+my7iWTT7gtnqThGI/wB018u3KvFI0DjDoxRvqDg/yoYHuvw71W51n4R2MIf99pF/Jo27IJiiuv8ASLRx7JdQg/jjvX3L8HvFEfi7wFpmtKcSXECSyoeqSMP3in3WQSL/AMBr87fgRfTNb+MdAh+aW+0Jr22Tbk/abF0uo8eh2xyDPoTX2X+yzq0X23xJ4fguIvstvdm8tI+5gulS5ix7DzZOlAHu9FFFABRRRQAUUUUAFFFFABX5WfFzyP8Ahbvi0W0plh/tm6COw5I8w1+pGsXE9pYPcQRq7IVyGBOFyMnA68V+TWrTtfa7eXspzLcXUsrN6lnJNAmRXCfvpvqajhXa4PTip5CWZ2PViSfxpig+nY0wGgK7c49K/R/9la106P4NeFbi1idZ20WGOQt0wJZjx9XLk/hX5yWFpcX2o2thbKpuLmaOCIM2AWdgoBPbk1+jH7LvmWPw40rw5eIItQ0vTo4rlPRhcXKnB7jK0MEet0UUUhhRRRQB4V48/Zn8L+IvGl/4q0nXNV8M3l5AwZNOwqfaGPzSkHqrLkNGMA5znrnrnSuv2cvhvcDR3bR7NZrKFoL0raqkeoxuPn8xFxtbPzK6EFD0yOK9jooA/Pj9o79mnXfADz+IPCouda8MDlxt33NkP+mgH3k/2wOO4HU/PisYyGViCDkEHvX7CX89ra2Nxc3skcVrDE0kzyEBFQDLFs9gM5r8tPjvrXhbxP8S9Y1rwXoselaLJJiOOMbVlbkGbb0TeeQo/nmgDmdK8R6tpMl7dWE4jur6BoJLojMqI+fMCN1UsMgkc4JGeTnFzu+UcUrDBxUkEXPzDB/lQBu+B9Et9S1L7VqsxtdFtGWS+uCDjbniMH++2MAfU9q+4v2XPhjHdzxfFbxNpv2e6nQp4e0xoQken2n8MgXqHccgnopzyTkfPX7NOjeGvGXjLS9G8UTxWHh3TSLt7SQ5XULrOFEjAYC57tgEYQHkZ/Q20gS3gWJABgckDGTj07fTsMDtQBLRRRQAUUUUAFFFFABXjX7Z+mS6j+z1r8sCqZbBoL1Seq7JFyR74J/WvZa4z456cdW+DfjCwXG6TR7krn1WMsP5UAfEnx+v59d8Dxa0VUXFhr8V5G4XkR6jZR3HJ7/vYZT+JrwW/ne6uprqQAPPI0jYGBknJx+te6eIoWu/gRqN07MxfQ9AnbPZop7iAH3+VhXg8x4GeeetAjsfgXd/Zfi54bBPyXF4LST3SYGJh+Tmvp79la+fT/AB9okVyuWu/D/wBkY9PntLqa2BPvsaIfgK+RfBFwbPxtoVxkhodSt3+mJFNfYHwKgS3+OGmwmFXWDVPEtkBjoVnhlXAPpkmgZ9b0UUUAFFFFABRRRQAUUUUAcV458XXHh/x/4G0NQhtfEF5dW05K5IKW7SIQe3zAD8a/M3xNbm18Y6xbsu0xancIR6Ylav0C/ajgns7Twd4utJdlzoWuq8eRlT5sUiDP/Atg/Gvzy1SaeXVLi4vJfNuJpmlkbqWZjkk/nTQh0pBB9z61Gnpmo2kzxmhGXf1PPSmNl7QblLHxDp2oScJaXkM7c4wEkVs/kDX6D/B3WLa78ezx2syyQ3VjfshAPPk6pNgnIGTtuI/wxX51SkAENwDwcelfY/wH8QxNefCbUJJoRNdLd2M4V/ncS24KkjP/AD1tT+dISPrGiiikMKKKKACiivlf9q/463kd9N8LPhzM82tTsYNTvYDzbjHzQoegbGdz9EAPfOADlv2u/jI3jLVpPhb4Iv0OmQMTreoB9sUhTJZN3eJMZY/xEADOOfk7VJoRP9ntGZrSFiI2K7WkP98j1Pp2GBV3Xbi1sYTo+lT+bGDm7ukJ23Tg5G3PPlqemep+Y9sUdD0u+1zVbXStMtZbu9upVhggiXLO7HAAFAD9A0m81rVoNOs4w80pzk/dVQMliewC5Jr05/g14huLy/XQLa41ePSbdZNWWGHJsnbpCcfekCjcyrkpnByQa7XwX4Vm0Ga18E+B449U8Z6ooSfUo23ww7X+eVT0FvEQQrf8tZF3fdRQ32t8LvBemeAfBdl4b0wFxCu+5nb79zO3+slY9SWPP5UAfmzpxvNC1RXifyZougVuo9PQj1HQ9DX018Bvj5ew7dF8QvbtDu/dNPN5a/7qu3CfRjtPYp39Z+LfwM8NeNme8tIYNOv5H3zFUwkx7tx91/8AaAOe4NfIfxc+GHin4fatNFc2dzcWAw8d3GhZQmepI49s/nip1QH6AeG/Eej+IIXfTLxJJIsedA3yywkjo69R9eh7EitavzE8G+Kr3w7qkOo2dzPDJEQUaCUxuPcMOg49COK+lPh5+1F5dzHp3iqxnv4SSBeW0IWYDtujBw/1XH0p3C59T14J8f8A41av4G8cWWj6BDaXK20Al1CKdciQvyqhgcqQoz+Izmus1n44+Abfw4NT0rWoNSmlidoLePIYMo6ODynJA5/CvjXVTJeSXN5cODJK7SyHJOWPXr9f8KUnoB98fDzxho/jjwta6/o0wMcy/vYWYeZbyfxRuB0YH8xg9DXQ18D/AAK+JMnw28dwzTzOdF1B1h1OAHgKThZf95Dz7jcK+9YJYp4UmhkSWKRQyOjAqykZBBHUGiLuA+sjUYJ9W8IXdqwSSW8sZIxjgNvQgdfqK1mIVSzEAAZJPQVm6/dRaL4V1C9LlIrCxkl3Z5CpGTn9KoD4U8TB7P8AZyu7OVWV08OaQpGBjedRuMjP/Af0r5vkxjnHB719C/GqSLR/hP8A2X5rtLLbaBbSFjklxbT3UgP0aZc/UV89KPMYKMksQAB3NAF/SU8rxJY7XD4u4SGHf5lNfaXw3kVP2kLaGMAD/hM/EowOOPs6H+Yr498PWzv8QdLsnRdzapbwlU6AiVQRX038K7p9S/ad0FIJWcyeJPEN9IxP8G0qD+OzFAH2pRRRQAUUUUAFFFFABRRRQBwP7QmkSaz8ItbtoZRBPEsVzFMRnyzFKjlvyU1+a3xG0k+H/GV/pe4ERMCpHRsjk/nmv1d1ixj1PSLzTZjiK7geBzjs6lT/ADr8svjRFqUPju5XU5JGlESxgP8AwlCUcD0/eI/5mgDlN2GBpfMxiqwcnPFI56U7gTzSZTg59q9t+FKyjw94J8e2MnmTeEtRuILuEKSSin7Si/8AAojcgepTFeFbvevUPgBrsNnd694euHQf2vp4azDvtU3lu4mhBPowEkf/AG0+tFxH6cWlxDd2sN1byCSGZFkjcdGUjIP5GpK8l/ZZ8Yw+JfhtDpUkh+36EEtXVjlmt2XfbSfQxFR9UavWqQwoorxf9of4rXvh+e38AeBPKvPG+rRnb8w2aZBjLXExPCALlhu4ABY8AZAOP/av+Pknh4XPw++H9w0/iaVCt9eW/wA39npjlVP/AD1x3/gBz97GPiq91KHS7F7TSbqV727Vl1K/Vz+8VusKHrt/vN/Gfbr0HxH1jw/ZJ/wjvhGeW/Kuzapr8hPm6tMx+ZlzysIJO0dWyWbOQBh6H4evJorKZbUz3d85Gn2JT5pgM5mOeBEpGMngkHsDQK5j6JpV/rWqQaZp1rLc3tw22KFFy7t2AHevpHwr4Cl+GehW1oNJm1Xx7rcbRPa2pLyxIeDaxMo/djB/fzA5APlLglyO2+EXw1X4e2MOpRxy61431dzFHKh2mEuu4xxsR8rYOXlI+RMn7zID9FeAvBqaLK+r6qYrvX5k8qW6UYVUB4SNf4UBzgcnHJOS2QZj/Ab4cf8ACDeH5b3V/JufFOrFZtVukUYXAASCPHCxRgBVUccfSvSKKKACq2p2FnqVo1rf28dxC3JVx3/p3/OrNFAHw9+0p8CtY8L6rc+IvDOn/avD0hLslqh3WnGSXUcBc55Xj2FeALLdWcwk3PG6HIKsQUPseor9X3RZEZHUMrDDKRkEehr4n/bI+GXhHwbc6Zq2gSvaXGpyy79OHMaquCXT+6Mso2nPXjpxLQrHzpcaldS3RuXnkM5OS+7DAj3p82v3720sEs5k34yxOCMVnTMASPT2qqzEnAFKwGnb6hJNeqJMkOBHjOOK/Sv9ne+k1H4I+ErmbdvGnJCdxznyyUz9Pl49q/MCM7Gznn6V9Rfs4/tFL4I8K6d4Z8SWSahoVuHEdxYA/arLcxbbJE2PMTJJ3J2PcjFNKwz7T1Eb7Uw5I80iM7euCcHH4ZP4Vwf7R894nwd1qx06dIbzVPJ0yEscFjcSpEVHuVdhW/4M8aeEvHFnBqHhjXLHVIQDJiKQeZGenzISGU/MRgjvXAftEa6LXVdFtE/eLo1vc+I7iLaGDvCvlWiEH+9PMuPdPaqA+RP2rdVt7jWIrK0bEE2pX10g/wCmaMlpF/47bE/jXjnhm3Nz4gsYsZHnqxGM8Kct+gNbvxcvUuPGk1lFKJItLhi09XByHaJQJGz3zJvOfeq/gU/ZG1LWWQstpaNEmCMmWYGNR+RY/RTQBufBlY9Q+L3h6a4UPHFqBv5z28uIGVj9MIa9m/YajvvEPxyn1ufAt9O0q6mjyDkmef8Anlm/AV5H4U0t9AsfGerci806wGkwLjB+1XbeUwBHdYxcfkK+sf2KPBUXhvUvGt3bqxghmtdKWVjnzJoYgbgg+nmucD0+lO4j6WooopDCiiigAooooAKKKKACvhT/AIKB+CrLQfEul+JbJ5P+J3NM0sRT5Y3Cx7sN33H5sHoWYjrX3XXmv7SHw0tPih8NLvRnlFvqFqftVhcFc+XIo5BHcMuVP1B7UAflyG7Uuak1CzuLC9nsruMxXEErRSxnqrKcEfmKhFAC09HKOrqSHU5DDsR0qNuD+tHcUAfWHwi1HVPAGn+GPjNZ3y6h4QvWGka7Gv8ArrNHbkyAYGI5ixUj+B1HGa+3baeG5torm3kWWGVA8bqchlIyCD6EV+bH7O3i0xxXvw71KeE6brTFraO4m2QNcFdphkPZJl/d5/gfy3yNte4eAfi/qXwf8LyeDtVsbzX4ZlY+DZCQJZD5nltZXAzmN4nypz0wQONtAHtH7QHxSfwJptvonh62XUvGesKU0uy6hBzunk7CNcE5OBwewJHwd468YwWVrqeiaHqsuranqzl/EviJz8+oSE5MEJ6i3Ddf7+ATgAATfFDxzfzX+rW51VNT8Qasx/t/Voj8pHX7FbntAnRiOHIwPlHPDeE/DeseLNftdD0Gye7vrpsIo4VQOS7N0VFGSWPAA5oA6z4P+GLbWNat59R0yXWNzE2WkJJ5X291B3NLL0ht0xmSQkcAgEZJHp1qLbVPEztYMNfuriRImezh2/2nIvEdvaJ/yys48fLnG8IXb5VxVXw14YWa0fwX4HkF7Ysyx65rwQk6tKGwLa3H3hahuABgzN14GF+s/gX8JNN8CWo1W8gjl12aMqWOG+yo2MopHBY4G5hxwFXCgZAN74UeDrnw5pf2zW5IZ9cuYwJvKyYrVM58mMnkjJyznmRssewHbUUUAFFFFABRRXLfET4geF/AWnJd+Ir8xPKGNvbRLvmnKjkIv9SQPegDQ8a+KNF8H+HbjXteuxb2cAxwMvI5+6iL/Ex7D8TgAmvgr4seM9S+IXie51vVVKqVMVnbBzst4gTtUH17k9zmtT4yfETVPiH4lOoXMjxafBxY2IfKQLjnPYue7fh0FchpGm6prt8LDRdNu7+5ZcmK3hLlRjJJx0H1rKUr7AcHq1oVlPybSOvv71lzIY3KkEP/ACr6i8Dfs56z4qtx/al4dPbzQJZowsiW6A/MnpLKfRTsTuS3A1L/APY61KXX7xbXxXaR6SObSSWJnuG46OAAowe4PIP4VSTA+RkT3wR+NQyrIH2srqwOCGG1gf519Y+G/wBnTWPBBh8U+ItCXxHFaSkT2Vncbbi3ZWyl1b7TiZemY3AbrweK6P4k2/gP4gaZ9o1G0tHaT/V6tZxC3uIGA6SpgEDPXIKg9dhpiZ8meGvE13o2pwapa3FzY6nb/wCrv7KbyZh9SOG47MDnvXc3nx98QapLfP4ijGp3Vw1qVvggjk2WokaCIoPlCmZxI5HUjpXn3j/RH8Oa/PpbTrPsCusiLgOjDKnv29CRzkEiuaxnpTQyOVmeRnc5Zjkn1Ndt8Lbm0t9WFxqUcUmm6Vu1S4jdv9e8a4hjweuXYDHcMa4puOtLFO6qyBmCtwwDHkZz0pgej6Prdxc+HIbZGJu21G48RX8ki5UmFMRZ9efM49XFfoJ+zboF14d+C/h611BSNRu4DqF6T94zXDGVt3uN4X8K/Or4TNBqXi6w0C6jcWuq3lrBdSqjOY7VJA8i7VBOCVVjjspr9V7cwtBG1uUMJUGMpjaVxxjHGMUCH0UUUDCiiigAooooAKKKKACiiigD88P26fBaeF/ismp21s0dtrUJuFkCgIzqcMvH8QyM+oI96+fQeea/Uz9oX4Z2XxT+HF5oMojj1KEG40y4YDMVwAcAnsrfdPsc9hX5fa1p19pGrXWk6layWl7ZzNBcQSLh43U4ZSPYigCoaKAKMGgCezn8m4SVkWQKclWzgj8Ofyq9reu6nrV5Jf6tdzXt9KVD3MzFpCEUKB+QGT1OKyTQPyoA0vD2kX+v6za6PpcBuL67kEcMQIAJPJyTwABkkngAE19D/Dbw1b31v/wr7wJP9shu5BF4k8QRZ/091wWtYcHctouRluDKccgYx87aW0LSJaXMwtoJZB5k4XLIMEfXbzyK9m/ZM+KKfDH4lrp+oThPD+rMtrft/DG2SI5/opJBP91ie1AH3Z8OvAWkeD9Nt4YIInuIV2iQKAAcbdwGBgleOnA4GBnPYUikMoZSCCMgjoaWgAooooAKKKKAOS+JHibXNBtbO18NeFb7xBq1/L5UCopW2t/WSeXoiDPTqe1cL47+DF14xvoda8Ta5NrGorb+SlnG32WzhYnO7jL7B3AO5jjkV7PRQB8+6P8Asw+H7e1gtb/U5bgAZublQRLIc/dQElY17ZwxPtXr3hDwL4U8J6KdI0PRre2tnwZsjc8545kY8t078e1dJRSsgEjRI41jjVURQAqqMAAdABS0UUwINRs7XULKWyvIVmgmXa6HjP4jkEdQRyDyK+dv2m9A8KeB/AFz4hur+8TWLiVYrWeNlFxeT8lBPyBIoGcvgOMDk5r3zxX4g0jwt4fvNe129js9Ps4zJNK54A9B6kngCvz7+O/jTUPirqF/441OWXT/AA5Y77LQLUrhriTIyFHc/wAUjdAAq9xQwPGNRu5bq4knuZS8rnJJOfw9u1UX/Knv85ye1RsalARtyaZUnfHrTSKoDs/gn40u/AXxL0jxTaNAHtHYMJ0yjo6lXUkcrlSRuHTOa/S74XfEDwv450hZdClWC4jjWSewcBZIQ38Qx8roT0dCVOeueK/JwcH0rr/AHjzXPCF0klhcvsj3NAPNZGt3YffjdSCh7kdG6EEUAfrNRXzp+yR+0DH8RLWPwj4quETxXboximChV1CNRksAOBIoHzDuBkdwPougAooooAKKKKACiiigAooooAK+Mv2/fhTHbtH8UdEg2+c622sRovG4jEc/Hrja3/AT619m15z8f/GHg3w34EvtN8WQLqh1a3kt7fR4yPOvSRjC/wBwDqZDwuM9QBQB+W+B1z1pOBU2oQmC+mhVo32OVBifeh+jdx796goAQg5pQDQOtOz+NACjp+ntQxJPJJxxk0maPegD9Fv2KPiQ/jj4Wpo+oSTS6t4eCWs8rIdskJz5J3dC21SD/u5717xX5lfssfEyx+GXxTi1XV/tR0u9hNndeTJgIGK4kZf4guM461+mVvNFcQR3FvKksMqh45EYMrqRkEEcEEd6AH0UUUAFFFFABRRRQAUUUUAFYfjjxb4f8FaBNrniTUYrGyi/iblnbHCqO5NeQfH/APaQ0L4dXraNoyQ65rUeGkhikzFCDniVx905H3Rk/Sviz4gfEjxh8SPEyar4huWvpmcLbWKITBFn7qJGP/rknnmgDsvjT8YdQ+JniGLUfEAvIfBlvOTZaTDIInuNoxknnqernO0EgZPFef8AjTU9Tu7yDUdZtobQmBV07TIgVjsrfqgCfwqeSAeWJLHrkzXAtNAWS61nGoeJmIEVp8pgscdDLjhnHaIcLjLc4WuOv7y6vrya7vZpJ7mdy8kkjZZ2PJJPc0ARs7SMSTknk570wq248dK6fQPDsUWi/wDCV+IBJFo4kaK0hVtsuozr/wAs4/8AYXje46DgfMRUc0MUUDatqUcS3N2DJaWsa7VVT/y0YD7qD+Fe+M9OoBz7QO00cMQaWSTACICTk9FA7np0qOWKSOUxyo0bqcMrDBU+hHavsf8AYr+A9yl9a/EzxjZTQCLEuiWc64LEjIuWHUDB+Qd/velO/a9/Z51q/wBSk8ceC7aTUk2k31igBnQddyd5AOePvAYxkCgD4yK89KQjFTzxvE5jdSpBwQRyCD0P5VGR60AavgrxBfeFPFOl+JNMkMd7pt0lzEexKtnB9QRkEehr9Z/B+u2fifwrpfiLTzm11G1juY+c4DKDj8On4V+QaKWxj16V+j37Ddzrs3wA02DWrKeCG2uJU06WQAefbE7lYc5wGZ1BI6AYoA9zooooAKKKKACiiigAoqlreqWej6bLqF/IyQRDnZGzux7BVUEsT6AV8xfH/wCP93pyzaPD9p0XemBp1vKP7UmU95mGRZKQRx80uM8J1oA9g+J3xb0TwrFfWdhcWV1qNmuLuaeXZZ6cSODcOOSxzxCmZG7AD5h8EfEXVdS+JXxInuvD8mta3cyxsJL274kuFGdziNcrbwgdEyQoHzEmnx2Op+K5dPvfGutW/hPwl5+LUNG3lIrPhjBCDumYfxSE+7P6+leDbfUr26uvCfwwzp/hi+mWKDVDZD+0tSwNu6Pccjnd85KRIMn73UA898QaB4M8O+DH0aUDXvF2oojIYnKDTiDnc5I7jIEf3myGbbwp871/w9rWgTCPWdLurFixUebGVG4AErnpkAjI6jPNfoB8NP2fdK0K9tbnVbS0U2eXhELl2EjD75kIDPLycysBjpGqdT6v4n8C+EfEvhX/AIRfWtBsrvSQuI4Gjx5R/vIRyrf7QOeT6mgD8kiaQ/Wvqn43fsi63oa3Gs/DmaTXLAfMdMlOLuIZ/gPSUDj0b0Br5c1CxvNPvJLS+tZ7S5iO2SGaMo6n0IPIoAgFPHJwDThBMiRyyRSLHISqOUIDEdcHua9Y+APgrVz8VdAudf8ACN7Joa36QX8l3pzvAgfgBsqR1IxkY5HQcgA6D9k74VS+NvEMuqxareaPqeiSQXtqGs45Y5kJI3bXI3DI5H3SCfmB6/oTbyCy0+BLsRQmONUYxIVhBAAO3+6ueBmn2Wn2FjHFHZWNtbJDH5USwxKgRM52gAcDPOBVmgBkMsU0YlhkSRG6MjAg/iKfSABRgAAZzxS0AFFZXiHSZ9ThUW2salpsikYezdB37h1INebeOdH+KUF8kWieLfENzbFSTLFDpkQUnJIJkAY4H+zQB6jJq2mR6rFpL39uL+ZWaO23jzCAMk7euMd657xz8RfDXg2SFNbuHiEib92UUIP9rey4Pt1r5d8RaL4wGv313rXjK8We4Xypt/iF0lkjHZlsrfkccDPauVEfgex1D/SrqwWdsyC5fSXkkYjOR5t40zZ6ciJfqKdhXPoHxR+074StdP3eFtI1LxJdEAF4wIbONschrh/lOD/dzXnOs+LPi78Q42GoanH4f0mRObXTXktomQjBDzEGebPTES7Tn74FeZaP4g8ReKfFy6X4L0uPT3TLDVPskuq35VQcbdwbyyR2RYwMckCrs8Ph/wADanc6rrWryX/iJhvlWaVb+9DcHJt4mMER75nkcj+4SMUDOfvvAF1qMm7Trb+yNAR/KGr6za/Z1kcD5hbWwLPM5J4x5j+pUdOS8RanpPhLzNL8IpLFdFDFc6ndYN44PDABSVtlPoCZCOpGSKt+NPilrHiC4nZLi7tlmUxyyG5M15OvZXnONif9Mogif7JrnfAfgLxT471J7Pw1pUlyIhvuLh2CW9sgGS0kjfKgA55OfbtSA5hyXO7nkfWvRtA8DWHh/TE8S/EdZbWIosthoYYpdX4PKvKesEB67iNzdEHcdrcaFoHwa0WLWYRa6z4hn5s9UvoCIEPOXsrWQbpdp6XEoVAQSgY4ryLxFe32u6ob65v7nUdRvZTNIu5pndm7sx5Z/XA44HsAC/4g8R3Gs6wNa1uOBzGix6fpscey3hiXOxAg+5Ev93qxySTkmvf/ANlb4BXvjDVoPiN8QIHOkeYLixs51+a+Yfdkde0Q7D+Lj+Ec3f2YP2Y5tQa38YfE3T3htVYPZaNMMPNjo847L0wnU/xYGM/Z8aJHGscaKiKAqqowAB0AFACqAqhVAAAwAOgpaKKAPnX9oj9mLTPiJrVx4p8N6jDo2vTgefHLH/o1yw43ttG5WI6sAc9xXxR8SPhx4r+HmvPpHinS5LSTJ8ifO6G4UH70b9GHHsR3FfrDVPV9K0vWLX7Lq2m2eoW+c+VdQLKmfowIoA/Kr4ffD3xd491AWPhPQrrUHJ2vMi4gi7ZeQ/Ko5HfPtX6h/Dvw8vhPwJofhpZBJ/ZtjFbM69GZVAYjgcZzWvYWVnYWy21jaQWsC/djhjCKPoBxU9ABRRRQAUUUUAFc5468deEvA9gLzxTrtppyP/qo3bdLKfRI1yz/AIA1P450nU9b8MX2maTrNzo93OgWK6t22PGc9d2DgfQA+/NebeDvgP4Z0TTtNXxNPqHjHVbaaSX7Xd4yxfkqSTnYDyFLdTQBx3i34o/Ev4mu/h/4R6Lc6PaSofM1W7wt0U9VGdsAPZnO4/wjNcd4e+GPgn4cNP8A27FbeP8Axx5qy/2ZHJuggHUvdSswSMbjy0xAyOFPWvqzxH4et9S8N3GjWhfT45sZFpK1vntgtHhtpAwQCCRxkVieE/hn4Z0K3hRrKC6aF/MjQwhII3/vLFyC3+25d/8AaoA8AsfgtrnxS8Vt4x8T22lwGQKkRjgYWMEQOQsUZw1ywB+++yL0Egr6P8A+B/D/AIKspYNGgmae4Km5u7iQyTzlRgbm6AAdFUKo7AV01FABRRRQAVx3xJ+GXgn4h2H2XxVoVvduP9XcoPLnjP8AsyL8w+nSuxooA4Dwv8H/AAHoPg628JJpR1HS7W8N7bJqD+c0MpIJKNwVGRnA4OTnOa72KOOGJIokWONFCoijAUDoAOwp1FABRRSMAylTnBGODigCrq1gmo2ht3uLy3z0ktrhonU/VT/PNc/HpPiO2vxa2vivUZYBCWV72ygmUHONpddjFu/I6d6s+KtE8QahPb3GgeLrnQ3iXY8Rs4rmGYerK43Z9wwrzHxH47+JnhOVYNQv/A+ojOA9zZ3+nMw9SxWSMfmKAPQ55fGlkUS41Pw7LuztY2U6scck4VyOBW/ox1JrXzNSks3dsFPsyMq4x/tEmvnnWfjZ8R57aNdN0nwNG28hprbxbbvxj+7KgI/KoZ/EPx08Q+GJb2G/8MaXbom1r2PxHAyoxGcnyYevHTdQB6P8XvCOtapK2pp4iktrRWyIrWztUkjXaM5mnLcnbxgetfNPjHUvhtpOopNrVzp+s38MRXGp6u+rMjZ4AhgAiA9VYitvT/gV8QfiNcx/8Jd8WDfwt87BILq5RfxcLFnA4Ga7LRv2RfBGmXkC6hLrviAMQXb7TFaW6fVVBc/gaLgfO+u/FmW9sf7JtW1G7tGwFsoVXTLEgDgfZrbDP/wJ80zTfhR8WPHNqbm38NDR9GH7zzLlI9OskU8bgDgt9cMfevtvwv8ACfw54Ujkl8O6HoHhySNgyXdvb/aLhUHPMs+cH3wa5nxz8Vvg34QujFqusTeLdYTOIIm+3Oren/PJPoMY9KBHhfg/4EeB/DVk2t+N9ah16KE4dvPaw0qMgZIadsSTntshBJp3i344aLpHhuPQ/AdrptraRMxt3hsdkSPggtDbEkZyf9dOS3AKoKu+MI/ib8e5gfDfw5i0jTGYKNV1Mlp2UcgebLwg74iX8e1d58H/ANkvw9ojrqnxAuU1++DBksoSyWif7/RpDnBxwvHQ0DPmHwP8O/iJ8bPGE19Zw3t0s8v+l6xqMjPFF/vSH7x9FX8gOR9xfAX4GeFfhVpxlgH9qa7Oo+06lOgyMfwxL/Av6nqT0A9RsLO0sLOKzsbWC1tol2xwwxhEQegUcAVNQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFACMAylWAIIwQehqOR2jc7LaSTdyWTaOenOSKlooAaxfeoVVKHO4lsEemBjn9KhuY7uUbYrlbdT1Kx7n69ieBx6g1YooA4r4gfDbRvHOlnTfEOp63NatKsjRxXnlK2ARtKqNuOfTPvR4N+FHw78IyCbQfCenW9wAB9oePzZTjvufJB+mK7WigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//Z"><div><b>JOY KARYA MANDIRI</b><i>“Kami ada karena kamu Ade”</i></div></header>
-
-<main>
-<nav>
-<button type="button" data-v="office">Kantor</button><button type="button" data-v="flow">Alur</button><button type="button" data-v="tasks">Tugas</button><button type="button" data-v="asset">Aset</button><button type="button" data-v="set">Peraturan</button>
-</nav>
-
-<section id="office">
-<div class="card" id="appCard"><b>Pasang aplikasi</b>
-<p class="muted" style="margin-top:4px">Aplikasi ini bisa dipasang di HP seperti aplikasi biasa.</p>
-<div class="row" style="margin-top:8px"><a class="btnlink" href="kantor.apk" download>Unduh APK</a><button type="button" class="alt" id="installBtn" hidden>Pasang dari Chrome</button></div>
-<p class="hint" id="installMsg">APK hanya tersedia setelah file kantor.apk diunggah ke repo. Kalau belum ada, pakai "Tambahkan ke layar utama" dari menu Chrome.</p>
-</div>
-<div class="card"><b>Profil kantor</b>
-<p style="margin-top:6px"><i>“Ubah uang menjadi aset, bangun ekosistem digital yang membuat uang bekerja untuk Anda”</i></p>
-<p style="margin-top:6px">Joy Karya Mandiri adalah usaha jasa digital: website dan aplikasi, produk digital, otomasi dan asisten AI, serta dukungan operasional dan penjualan.</p>
-<p style="margin-top:6px"><b>Founder:</b> Ade Kurnia Sandy<br><b>Lokasi:</b> Rawa Buaya, Jakarta Barat<br><b>WhatsApp:</b> <a href="https://wa.me/6281818120071">0818-1812-0071</a></p>
-</div>
-<div class="boxes"><button type="button" data-sub="subKatalog">🏷️<br>Katalog</button><button type="button" data-sub="subCust">👥<br>Pelanggan</button><button type="button" data-go="asset">🗂️<br>Aset</button></div>
-
-<div id="subKatalog" hidden><div class="card">
-<input id="pName" placeholder="Nama layanan"><input id="pPrice" placeholder="Harga, contoh: Mulai Rp1.000.000"><textarea id="pDesc" rows="2" placeholder="Penjelasan singkat"></textarea>
-<button type="button" id="pAdd">Tambah layanan</button></div><div id="pList"></div></div>
-
-<div id="subCust" hidden><div class="card">
-<input id="cName" placeholder="Nama pelanggan"><input id="cWa" inputmode="numeric" placeholder="Nomor WhatsApp"><textarea id="cNeed" rows="2" placeholder="Kebutuhan"></textarea>
-<button type="button" id="cAdd">Simpan pelanggan</button></div><div id="cList"></div></div>
-
-<div id="team"></div>
-<div class="card"><div class="row" style="justify-content:space-between"><b>Log aktivitas</b><button type="button" class="alt" id="clearLog">Hapus log</button></div>
-<div id="logList" style="margin-top:6px"></div></div>
-</section>
-
-<section id="chat" hidden>
-<div class="row" style="justify-content:space-between"><b id="chatTitle"></b><button type="button" class="alt" id="back">Kembali</button></div>
-<div id="chatLog" style="margin-top:8px"></div>
-<textarea id="chatText" rows="3" placeholder="Tulis pesan atau tugas"></textarea>
-<div class="row"><button type="button" id="sendChat">Kirim chat</button><button type="button" id="sendTask">Beri tugas</button><button type="button" class="alt" id="clearChat">Hapus chat</button></div>
-</section>
-
-<section id="flow" hidden>
-<div class="card"><b>Alur kerja</b>
-<p class="muted">Tahap berjalan berurutan. Sebelum tahap harga dan tagihan, kantor menunggu persetujuan Anda.</p>
-<textarea id="brief" rows="3" placeholder="Contoh: paket katalog website untuk toko kue"></textarea>
-<div class="row"><button type="button" id="runFlow">Jalankan alur</button><button type="button" class="alt" id="stopFlow">Hentikan</button></div>
-<p id="flowState" class="hint"></p>
-<div id="flowLog" style="margin-top:8px"></div></div>
-<div id="approval" class="card" hidden><b>Persetujuan Owner</b><div id="approveText" class="msg"></div>
-<div class="row"><button type="button" id="okApprove">Setujui</button><button type="button" class="alt" id="noApprove">Tolak</button></div></div>
-</section>
-
-<section id="tasks" hidden><div id="taskList"></div></section>
-
-<section id="asset" hidden>
-<div class="card"><button type="button" id="assetMode" class="tg"></button><p id="assetMsg" class="hint"></p></div>
-<div class="card" id="assetForm">
-<label>Simpan file (gambar, video, PDF, dokumen)<input type="file" id="file" multiple></label>
-<label>Atau simpan link<input id="linkName" placeholder="Nama"></label>
-<input id="linkUrl" type="url" placeholder="https://">
-<button type="button" id="addLink">Simpan link</button></div>
-<div id="list"></div>
-</section>
-
-<section id="set" hidden>
-<div class="mod" data-title="Pengaturan AI" data-open="1">
-<label>Kunci API Gemini<input type="password" id="key" autocomplete="off"></label>
-<label>Model Gemini<input id="model"></label>
-<label>Kunci API Groq<input type="password" id="gkey" autocomplete="off"></label>
-<label>Model Groq<input id="gmodel"></label>
-<label>Dipakai lebih dulu<select id="first"><option value="gemini">Gemini</option><option value="groq">Groq</option></select></label>
-<label><input type="checkbox" id="auto" style="width:auto"> Optimalisasi otomatis tiap 1 jam, hanya bila ada tugas baru</label>
-<div class="row" style="margin-top:8px"><button type="button" id="saveAI">Simpan</button><button type="button" class="alt" id="ping">Tes koneksi</button></div>
-<p id="aiMsg" class="hint"></p>
-<p class="muted">Kunci hanya tersimpan di browser perangkat ini.</p>
-</div>
-<div class="mod" data-title="Catatan kantor">
-<textarea id="memo" rows="8"></textarea>
-<button type="button" id="saveMemo">Simpan catatan</button>
-</div>
-<div class="mod" data-title="Ganti PIN">
-<input type="password" id="pin1" inputmode="numeric" placeholder="PIN baru (minimal 4 angka)">
-<input type="password" id="pin2" inputmode="numeric" placeholder="Ulangi PIN baru">
-<button type="button" id="pinSave">Ganti PIN</button>
-</div>
-<div class="mod" data-title="Cadangan data">
-<p class="muted">Berisi katalog, pelanggan, tugas, log, dan catatan. Tidak berisi kunci API, PIN, atau file Aset.</p>
-<button type="button" id="backup">Unduh cadangan</button>
-<label>Pulihkan dari cadangan<input type="file" id="restore" accept=".json"></label>
-</div>
-<div class="mod" data-title="Reset data">
-<p class="muted">Menghapus chat, tugas, log, katalog, pelanggan, dan file Aset. Kunci API dan PIN tetap.</p>
-<button type="button" id="reset">Reset data</button>
-</div>
-</section>
-</main>
-
+:root{--bg:#f6f3ee;--card:#fff;--line:#e8e0d1;--pri:#a67c1f;--ok:#0f9d6b;--bad:#d64545;--warn:#c98a10;--mut:#8a8374}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#2b2a28;font:14px system-ui}
+header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:#fffdf8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+header b{font-family:Georgia,serif;letter-spacing:4px;color:var(--pri)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;position:sticky;top:48px;background:var(--bg);z-index:2}
+nav button{white-space:nowrap;background:#fff;color:#5b5446;border:1px solid var(--line);border-radius:20px;padding:7px 12px;cursor:pointer}
+nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+nav b{background:#0001;border-radius:10px;padding:0 6px;margin-left:5px;font-size:11px}
+main{padding:12px;max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #8a6f2d14}
+.grid .card{margin-bottom:0}
+h2{margin:4px 0 12px;font-size:20px;font-family:Georgia,serif;font-weight:600}h3{margin:0 0 8px;font-size:15px}
+.mut{color:var(--mut);font-size:12px}.big{font-size:22px;font-weight:700}
+input,select,textarea{width:100%;background:#faf8f3;border:1px solid var(--line);color:#222;border-radius:10px;padding:9px;margin:4px 0 8px;font:inherit}
+button.b{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;margin:2px 4px 2px 0;font:inherit}
+button.g{background:var(--ok)}button.r{background:var(--bad)}button.w{background:#e6b64a;color:#2b2a28}button.d{background:#8a8578}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.ok{background:#0f9d6b1f;color:#0b7a53}.bad{background:#d645451f;color:#b42b2b}.warn{background:#c98a101f;color:#96640a}
+.bar{height:8px;background:#ece6d8;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
+.row:last-child{border:0}.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto;margin:0}
+</style></head><body>
+<header><b>AGENCY HQ</b><span class="mut" id="clock"></span></header>
+<nav id="nav"></nav><main id="main"></main>
 <script>
-const $=id=>document.getElementById(id);
-const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const J=(k,d)=>{try{const v=localStorage.getItem("kantor_"+k);return v==null?d:JSON.parse(v)}catch{return d}};
-const S=(k,v)=>{try{localStorage.setItem("kantor_"+k,JSON.stringify(v));return true}catch{alert("Penyimpanan browser penuh.");return false}};
-const now=()=>new Date().toLocaleString("id-ID");
-const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const KEY='agencyHQ_v1',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const mk=(id,name,stage,o)=>Object.assign({id,name,stage,trend:5,turn:5,cost:0,price:0,qty:0,stock:0,notes:'',progress:0,qc:[0,0,0,0]},o||{});
+function seed(){const A=[];let n=0;
+ const add=(name,div)=>A.push({id:++n,name,div,status:'Sehat',energy:100,last:null,sub:null,subFor:null});
+ ['Procurement','Product Development','Finance','Marketing'].forEach((d,i)=>{add('Agency '+(i+1),d);add('Agency '+(i+5),d)});
+ add('Produksi 1','Produksi');add('Produksi 2','Produksi');add('QC 1','Quality Control');
+ add('Recovery 1','Recovery');add('Recovery 2','Recovery');add('Recovery 3','Recovery');
+ add('Agency Instalasi','Instalasi');add('Direktur','Direktur');add('Founder (Anda)','Founder');
+ return {seq:10,agents:A,
+  products:[mk(1,'Botol Minum Lipat','riset',{trend:8,turn:9}),mk(2,'Lampu Meja Mini','dev',{trend:7,turn:8}),mk(3,'Tas Laptop Anti Air','gudang',{trend:9,turn:9,cost:90000,price:149000,qty:50,stock:50})],
+  ledger:[{id:1,t:Date.now(),type:'in',desc:'Modal awal',amt:50000000}],sales:[],ideas:[],logs:[{t:Date.now(),div:'Direktur',msg:'Kantor dibuka'}],note:'',
+  systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?s:seed()}catch(e){return seed()}}
+let S=load(),TAB='ringkasan';
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const CFGK='agencyHQ_cfg',cfg=()=>{try{return JSON.parse(localStorage.getItem(CFGK))||{}}catch(e){return {}}};
+const uid=()=>++S.seq;
+const log=(div,msg)=>{S.logs.unshift({t:Date.now(),div,msg});S.logs=S.logs.slice(0,80)};
+const P=id=>S.products.find(p=>p.id==id),AG=id=>S.agents.find(a=>a.id==id);
+const inS=s=>S.products.filter(p=>p.stage===s);
+const kas=()=>S.ledger.reduce((a,l)=>a+(l.type==='in'?l.amt:-l.amt),0);
+const SY=n=>S.systems.find(s=>s.name===n);
+const money=(type,desc,amt)=>S.ledger.unshift({id:uid(),t:Date.now(),type,desc,amt});
+const empty=t=>`<p class="mut">${t}</p>`;
+const T=[['ringkasan','Ringkasan'],['kantor','Kantor 3D'],['ai','Tanya AI'],['procurement','Procurement',()=>inS('riset').length+S.ideas.filter(i=>!i.done).length],['pdev','Product Dev',()=>inS('dev').length],['finance','Finance',()=>inS('harga').length],['produksi','Produksi',()=>inS('produksi').length],['qc','QC',()=>inS('qc').length],['gudang','Gudang'],['marketing','Marketing'],['recovery','Recovery'],['instalasi','Instalasi']];
 
-const TEAM=[
-["dir","🧭","Direktur","Menyusun prioritas dan membagi pekerjaan"],
-["dir2","📊","Analis Strategi","Menilai hasil tiap tahap dan mengusulkan perbaikan"],
-["rst","🔎","Riset","Ide produk dan analisis pasar"],
-["rst2","📚","Analis Pasar","Mengumpulkan tren dan pesaing"],
-["rst3","🗂️","Pencatat Sumber","Mengecek sumber dan data pendukung"],
-["mkt","📣","Marketing","Konten, promosi, dan penawaran"],
-["mkt2","✍️","Penulis Konten","Menulis naskah dan caption dari brief"],
-["mkt3","📅","Perencana Promosi","Menyusun jadwal dan kanal promosi"],
-["web","💻","Web dan Desain","Website, aplikasi, dan tampilan"],
-["web2","🧪","Penguji QA","Memeriksa hasil kerja sebelum diserahkan"],
-["web3","🎨","Desainer Visual","Menyusun tata letak, warna, dan tombol"],
-["cs","🎧","Layanan Pelanggan","Balasan chat dan penanganan keluhan"],
-["cs2","📝","Admin Pesanan","Mencatat pesanan dan data pelanggan"],
-["cs3","💬","Penjawab Chat","Menyiapkan contoh balasan untuk pelanggan"],
-["fin","🧾","Keuangan","Anggaran, harga, dan catatan biaya"],
-["fin2","💳","Penagihan","Mengingatkan pembayaran dan uang muka"],
-["fin3","🧮","Pengecek Harga","Menghitung dan memeriksa harga paket"]];
-const DIVS=[["Direktur",["dir","dir2"]],["Riset",["rst","rst2","rst3"]],["Marketing",["mkt","mkt2","mkt3"]],["Web dan Desain",["web","web2","web3"]],["Layanan Pelanggan",["cs","cs2","cs3"]],["Keuangan",["fin","fin2","fin3"]]];
-const FLOW=[["rst","rst2","rst3"],["mkt","mkt2","mkt3"],["web","web3"],["web2","dir2"],["cs","cs2","cs3"],["approve"],["fin","fin3"],["fin2"],["dir"]];
-const who=id=>TEAM.find(t=>t[0]===id);
-const DEFAULT_MEMO="1. Jujur dan tidak mengarang.\n2. Ringkas dan konkret.\n3. Keamanan sistem selalu ditingkatkan.\n4. Jangan menghapus file apa pun.\n5. Harga, pembayaran, dan pengiriman diputuskan Owner.\n6. Jangan menawarkan investasi atau janji keuntungan.\n7. PIN dan kata sandi tidak boleh ditampilkan.";
-const DEF_PRODS=[{n:"Website usaha",p:"Mulai Rp1.000.000",d:"Profil usaha, layanan, dan tombol WhatsApp."},{n:"Katalog online",p:"Mulai Rp1.500.000",d:"Daftar produk dan pemesanan lewat WhatsApp."},{n:"Asisten chat AI",p:"Segera hadir",d:"Menjawab pertanyaan pelanggan."},{n:"Aplikasi kasir",p:"Segera hadir",d:"Transaksi per cabang dan kasir."}];
+const V={};
+V.ringkasan=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt,0),out=S.ledger.filter(l=>l.type==='out').reduce((a,l)=>a+l.amt,0);
+ const st=['riset','dev','harga','produksi','qc','gudang'],nm=['Riset','Dev','Harga','Produksi','QC','Gudang'];
+ const sehat=S.agents.filter(a=>a.status==='Sehat'||a.status==='Bertugas').length,bad=S.systems.filter(s=>s.status!=='OK');
+ return `<h2>Ringkasan Direktur &amp; Founder</h2><div class="grid">
+ <div class="card"><div class="mut">Kas</div><div class="big">${rp(kas())}</div></div>
+ <div class="card"><div class="mut">Pendapatan</div><div class="big">${rp(inc)}</div></div>
+ <div class="card"><div class="mut">Pengeluaran</div><div class="big">${rp(out)}</div></div>
+ <div class="card"><div class="mut">Laba</div><div class="big">${rp(inc-out)}</div></div>
+ <div class="card"><div class="mut">Agency aktif</div><div class="big">${sehat}/${S.agents.length}</div></div>
+ <div class="card"><div class="mut">Sistem</div><div class="big">${bad.length?`<span class="tag bad">${bad.length} gangguan</span>`:'<span class="tag ok">Semua OK</span>'}</div></div></div>
+ <div class="card" style="margin-top:12px"><h3>Pipeline produk</h3>${st.map((s,i)=>`<div class="row"><span>${nm[i]}</span><b>${inS(s).length} produk</b></div>`).join('')}</div>
+ <div class="card"><h3>Catatan Direktur untuk Founder</h3><textarea id="note" rows="3" onblur="S.note=this.value;save()">${esc(S.note)}</textarea></div>
+ <div class="card"><h3>Aktivitas terbaru</h3>${S.logs.slice(0,15).map(l=>`<div class="row"><span><span class="tag warn">${esc(l.div)}</span> ${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')}</div>
+ <button class="b r" onclick="resetAll()">Reset data demo</button>`};
 
-let chats=J("chats",{}),tasks=J("tasks",[]),logs=J("logs",[]),prods=J("prods",DEF_PRODS),custs=J("custs",[]),mods=J("mods",{});
-let cfg=Object.assign({key:"",model:"gemini-flash-latest",gkey:"",gmodel:"openai/gpt-oss-120b",first:"gemini",auto:true,memo:DEFAULT_MEMO,learn:"",optN:0,last:0},J("cfg",{}));
-if(!cfg.memo||cfg.memo.startsWith("PERATURAN KANTOR")){cfg.memo=DEFAULT_MEMO;S("cfg",cfg)}
-const BASE_HASH="7a9ad10839e325ccf431f45f578a88214d1506fd85a5cd22d1120f80c9cb59e4";
+V.procurement=()=>`<h2>Procurement · Riset Produk Tren</h2>
+ <div class="card"><h3>Tambah hasil riset</h3><input id="rn" placeholder="Nama produk"><div class="grid"><div><label class="mut">Tingkat tren pasar (1-10)</label><input id="rt" type="number" min="1" max="10" value="7"></div><div><label class="mut">Kecepatan perputaran jual (1-10)</label><input id="ru" type="number" min="1" max="10" value="7"></div></div><button class="b" onclick="addRiset()">Simpan riset</button><div class="mut">Skor layak = tren + perputaran ≥ 12.</div></div>
+ <div class="card"><h3>Ide dari customer (Marketing)</h3>${S.ideas.filter(i=>!i.done).map(i=>`<div class="row"><span>${esc(i.text)}<br><span class="mut">${esc(i.from)}</span></span><button class="b" onclick="ideaToRiset(${i.id})">Jadikan riset</button></div>`).join('')||empty('Belum ada ide baru.')}</div>
+ <div class="card"><h3>Hasil riset</h3>${inS('riset').map(p=>{const sc=p.trend+p.turn;return `<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">Tren ${p.trend} · Perputaran ${p.turn} · Skor ${sc}</span></span><span>${sc>=12?`<span class="tag ok">Layak</span> <button class="b g" onclick="toDev(${p.id})">Kirim ke Product Dev</button>`:'<span class="tag bad">Kurang layak</span>'} <button class="b d" onclick="delP(${p.id})">Hapus</button></span></div>`}).join('')||empty('Tidak ada riset.')}</div>`;
 
-function logAct(text){logs.unshift({t:now(),text});logs=logs.slice(0,300);S("logs",logs)}
+V.pdev=()=>`<h2>Product Development · Bedah &amp; Perbaiki Produk</h2>${inS('dev').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">Tren ${p.trend} · Perputaran ${p.turn}</div>
+ <label class="mut">Catatan perbaikan (bahan, desain, fitur)</label><textarea id="n${p.id}" rows="3">${esc(p.notes)}</textarea>
+ <label class="mut">Estimasi HPP per unit (Rp)</label><input id="c${p.id}" type="number" value="${p.cost||''}">
+ <button class="b" onclick="toFin(${p.id})">Simpan &amp; kirim ke Finance</button></div>`).join('')||empty('Tidak ada produk di tahap pengembangan.')}`;
 
-// ---- Panggilan AI ----
-async function fetchT(url,opts){
-let r;try{r=await fetch(url,{...opts,signal:AbortSignal.timeout(30000)})}catch(e){throw Error(e.name==="TimeoutError"?"Server tidak membalas dalam 30 detik":"Tidak bisa menghubungi server. Cek internet")}
-return r}
-function errOf(r,d){return r.status===503?"Server penuh, coba beberapa menit lagi":r.status===429?"Kuota habis atau terlalu cepat":r.status===401||r.status===403?"Kunci API salah":(d.error?.message||"HTTP "+r.status)}
-async function gemini(sys,msgs,max){
-const r=await fetchT("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(cfg.model||"gemini-flash-latest")+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==="user"?"user":"model",parts:[{text:m.text}]})),generationConfig:{maxOutputTokens:max}})});
-const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(errOf(r,d));
-const t=d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");if(!t)throw Error("Jawaban kosong");return t}
-async function groq(sys,msgs,max){
-const r=await fetchT("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+cfg.gkey},body:JSON.stringify({model:cfg.gmodel||"openai/gpt-oss-120b",messages:[{role:"system",content:sys},...msgs.map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}))],max_tokens:max})});
-const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(errOf(r,d));
-const t=d.choices?.[0]?.message?.content;if(!t)throw Error("Jawaban kosong");return t}
-async function think(w,history,max=1000){
-const sys=`Anda ${w[2]} di Joy Karya Mandiri (jasa digital, Jakarta Barat). Peran Anda: ${w[3]}. Owner: Ade Kurnia Sandy.
-Jawab bahasa Indonesia, ringkas dan konkret. Jujur; tanyakan jika data kurang. Anda hanya menulis teks: jangan mengaku sudah mengirim, memasang, membayar, atau mencari di internet.
-Aturan kantor: ${(cfg.memo||"").slice(0,600)}
-Pelajaran kerja: ${(cfg.learn||"-").slice(0,400)}`;
-const msgs=history.slice(-6);
-const engines=[["Gemini",cfg.key,gemini],["Groq",cfg.gkey,groq]];if(cfg.first==="groq")engines.reverse();
-const errs=[];for(const [n,k,fn] of engines){if(!k)continue;try{return await fn(sys,msgs,max)}catch(e){errs.push(n+": "+e.message)}}
-throw Error(errs.join(" | ")||"Kunci API belum diisi di Peraturan")}
+V.finance=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt,0),out=S.ledger.filter(l=>l.type==='out').reduce((a,l)=>a+l.amt,0);
+ return `<h2>Finance · Harga &amp; Pencatatan Keuangan</h2>
+ ${inS('harga').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">HPP ${rp(p.cost)} · Catatan: ${esc(p.notes||'-')}</div>
+ <div class="grid"><div><label class="mut">Margin (%)</label><input id="m${p.id}" type="number" value="40" oninput="sug(${p.id})"></div>
+ <div><label class="mut">Harga jual (Rp)</label><input id="h${p.id}" type="number" value="${Math.round(p.cost*1.4)}"></div>
+ <div><label class="mut">Jumlah produksi (unit)</label><input id="q${p.id}" type="number" value="50"></div></div>
+ <div class="mut">Saran harga: <b id="s${p.id}">${rp(p.cost*1.4)}</b> · Kas tersedia: ${rp(kas())}</div>
+ <button class="b g" onclick="setHarga(${p.id})">Tetapkan &amp; kirim ke Produksi</button></div>`).join('')||'<div class="card">'+empty('Tidak ada produk menunggu harga.')+'</div>'}
+ <div class="grid"><div class="card"><div class="mut">Pemasukan</div><div class="big">${rp(inc)}</div></div><div class="card"><div class="mut">Pengeluaran</div><div class="big">${rp(out)}</div></div><div class="card"><div class="mut">Saldo</div><div class="big">${rp(inc-out)}</div></div></div>
+ <div class="card" style="margin-top:12px"><h3>Catat transaksi</h3><div class="grid"><select id="lt"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select><input id="ld" placeholder="Keterangan"><input id="la" type="number" placeholder="Jumlah (Rp)"></div><button class="b" onclick="addLedger()">Simpan</button></div>
+ <div class="card"><h3>Buku kas</h3>${S.ledger.slice(0,25).map(l=>`<div class="row"><span>${esc(l.desc)}<br><span class="mut">${fmt(l.t)}</span></span><b style="color:${l.type==='in'?'#0f9d6b':'#d64545'}">${l.type==='in'?'+':'-'}${rp(l.amt)}</b></div>`).join('')}</div>`};
 
-// ---- Navigasi & kunci PIN ----
-let lockRes=null,assetOn=false;
-function askPin(login){
-$("lockTitle").textContent=login?"Masuk Kantor":"Bagian terkunci";$("lockForgot").hidden=!login;$("lockCancel").hidden=login;
-$("lockPin").value="";$("lockNote").textContent="";$("lock").hidden=false;
-return new Promise(r=>lockRes=r)}
-function closeLock(ok){$("lock").hidden=true;const r=lockRes;lockRes=null;r&&r(ok)}
-$("lockForm").onsubmit=async e=>{e.preventDefault();if(await sha($("lockPin").value.trim())===J("pin",BASE_HASH))closeLock(true);else $("lockNote").textContent="PIN tidak sesuai."};
-$("lockForgot").onclick=()=>{S("pin",BASE_HASH);$("lockNote").textContent="PIN dikembalikan ke PIN dasar. Masukkan PIN dasar lalu tekan Masuk."};
-$("lockCancel").onclick=()=>closeLock(false);
+V.produksi=()=>{const m=SY('Mesin Produksi'),ok=m.status==='OK';
+ return `<h2>Produksi · Membuat Produk</h2><div class="card">Mesin produksi: <span class="tag ${ok?'ok':'bad'}">${m.status}</span> ${ok?'':'<span class="mut">Produksi terjeda. Tunggu Instalasi memulihkan, lalu lanjut dari progres terakhir.</span>'}</div>
+ ${inS('produksi').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">Target ${p.qty} unit · Biaya ${rp(p.cost*p.qty)}</div><div class="bar"><i style="width:${p.progress}%"></i></div><div>${p.progress}% ${!ok&&p.progress<100?'<span class="tag warn">Terjeda</span>':''}</div>
+ <button class="b" ${ok?'':'disabled'} onclick="step(${p.id})">${p.progress?'Lanjutkan produksi +25%':'Mulai produksi +25%'}</button></div>`).join('')||'<div class="card">'+empty('Tidak ada order produksi.')+'</div>'}`};
 
-const VIEWS=["office","chat","flow","tasks","asset","set"];
-function show(v){
-VIEWS.forEach(x=>$(x).hidden=x!==v);
-document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.v===v?"on":"");
-if(v==="office")drawOffice();if(v==="tasks")drawTasks();if(v==="asset")applyMode();if(v==="set")loadSet();
-window.scrollTo(0,0)}
-async function go(v){if((v==="asset"||v==="set")&&!(await askPin(false)))return;if(v==="asset"){assetOn=false;$("assetMsg").textContent=""}show(v)}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{const s=$(b.dataset.sub);s.hidden=!s.hidden});
+V.qc=()=>{const L=['Spesifikasi sesuai desain','Tidak ada cacat produk','Kemasan rapi &amp; aman','Uji fungsi &amp; dokumen lulus'];
+ return `<h2>Quality Control · Pengecekan &amp; Rilis</h2>${inS('qc').map(p=>`<div class="card"><h3>${esc(p.name)} <span class="mut">(${p.qty} unit)</span></h3>
+ ${L.map((l,i)=>`<label class="chk"><input type="checkbox" ${p.qc[i]?'checked':''} onchange="qcTog(${p.id},${i},this.checked)">${l}</label>`).join('')}
+ <button class="b g" ${p.qc.every(x=>x)?'':'disabled'} onclick="release(${p.id})">Rilis ke Gudang</button><button class="b r" onclick="reject(${p.id})">Tolak &amp; kembalikan ke Produksi</button></div>`).join('')||'<div class="card">'+empty('Tidak ada produk menunggu QC.')+'</div>'}`};
 
-// ---- Modul yang bisa dibuka/tutup ----
-function wrapMods(){
-document.querySelectorAll(".mod").forEach(card=>{
-if(card.dataset.wrapped)return;card.dataset.wrapped="1";
-const t=card.dataset.title,body=E("div","modbody"),b=E("button","tg");
-while(card.firstChild)body.append(card.firstChild);
-const isOn=()=>(t in mods)?mods[t]:card.dataset.open==="1";
-const paint=()=>{const on=isOn();b.className="tg"+(on?" live":"");b.innerHTML='<span class="dot"></span><span></span><b>'+(on?"ON":"OFF")+'</b>';b.children[1].textContent=t;body.hidden=!on};
-b.onclick=()=>{mods[t]=!isOn();S("mods",mods);paint()};
-paint();card.append(b,body)})}
+V.gudang=()=>{const g=inS('gudang');return `<h2>Gudang Penyimpanan</h2><div class="card">${g.map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span></span><span><b>${p.stock} unit</b> ${p.stock<10?'<span class="tag bad">Stok menipis</span>':'<span class="tag ok">Aman</span>'}</span></div>`).join('')||empty('Gudang kosong.')}</div>`};
 
-// ---- Kantor ----
-function drawOffice(){
-$("team").replaceChildren(...DIVS.map(([name,ids])=>{const box=E("div","card");box.append(E("b","",name));
-ids.forEach(id=>{const w=who(id),b=E("button","alt agent",w[1]+" "+w[2]+" — "+w[3]);b.type="button";b.onclick=()=>openChat(w);box.append(b)});return box}));
-drawP();drawC();drawLog()}
-function drawP(){$("pList").replaceChildren(...prods.map((x,i)=>{
-const c=E("div","card");c.append(E("b","",x.n),E("p","",x.p),E("p","",x.d));
-const r=E("div","row"),b=E("button","alt","Salin untuk WhatsApp"),d=E("button","alt","Hapus");
-b.type=d.type="button";
-b.onclick=()=>navigator.clipboard?.writeText(`*${x.n}*\n${x.p}\n${x.d}\n\nJoy Karya Mandiri`).then(()=>b.textContent="Tersalin").catch(()=>alert("Gagal menyalin ke clipboard."));
-d.onclick=()=>{if(confirm("Hapus layanan ini?")){prods.splice(i,1);S("prods",prods);drawP()}};
-r.append(b,d);c.append(r);return c}))}
-$("pAdd").onclick=()=>{const n=$("pName").value.trim();if(!n)return alert("Nama layanan wajib diisi");prods.unshift({n,p:$("pPrice").value.trim(),d:$("pDesc").value.trim()});S("prods",prods);["pName","pPrice","pDesc"].forEach(i=>$(i).value="");drawP()};
-function drawC(){$("cList").replaceChildren(...custs.map((x,i)=>{
-const c=E("div","card");c.append(E("b","",x.n),E("p","",x.w),E("p","",x.d));
-const r=E("div","row"),d=E("button","alt","Hapus");d.type="button";
-if(x.w){const a=E("a","btnlink","Chat WhatsApp");a.href="https://wa.me/"+x.w.replace(/\D/g,"").replace(/^0/,"62");a.target="_blank";a.rel="noopener";r.append(a)}
-d.onclick=()=>{if(confirm("Hapus pelanggan ini?")){custs.splice(i,1);S("custs",custs);drawC()}};
-r.append(d);c.append(r);return c}))}
-$("cAdd").onclick=()=>{const n=$("cName").value.trim();if(!n)return alert("Nama pelanggan wajib diisi");custs.unshift({n,w:$("cWa").value.trim(),d:$("cNeed").value.trim()});S("custs",custs);["cName","cWa","cNeed"].forEach(i=>$(i).value="");drawC()};
+V.marketing=()=>{const g=inS('gudang').filter(p=>p.stock>0),app=SY('Aplikasi & Login').status==='OK';
+ return `<h2>Marketing · Penjualan &amp; Ide Customer</h2>${app?'':'<div class="card"><span class="tag bad">Aplikasi gangguan</span> Penjualan ditutup sementara.</div>'}
+ <div class="card"><h3>Catat penjualan</h3><select id="sp">${g.map(p=>`<option value="${p.id}">${esc(p.name)} · stok ${p.stock} · ${rp(p.price)}</option>`).join('')}</select><div class="grid"><input id="sq" type="number" min="1" value="1"><input id="sb" placeholder="Nama pembeli / klien"></div><button class="b g" ${app&&g.length?'':'disabled'} onclick="sell()">Jual</button></div>
+ <div class="card"><h3>Ide produk dari kebutuhan customer</h3><input id="it" placeholder="Contoh: Customer butuh tas dengan colokan USB"><input id="if" placeholder="Dari siapa / klien"><button class="b" onclick="addIdea()">Kirim ke Procurement</button></div>
+ <div class="card"><h3>Riwayat penjualan</h3>${S.sales.slice(0,15).map(s=>`<div class="row"><span>${esc(s.name)} ×${s.qty}<br><span class="mut">${esc(s.buyer)} · ${fmt(s.t)}</span></span><b>${rp(s.total)}</b></div>`).join('')||empty('Belum ada penjualan.')}</div>`};
 
-// ---- Chat per agen ----
-let deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").hidden=false});
-$("installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("installBtn").hidden=true};
-let cur=null,busy=false;
-function openChat(w){cur=w;show("chat");drawChat()}
-function drawChat(){
-if(!cur)return;
-$("chatTitle").textContent=cur[1]+" "+cur[2];
-$("chatLog").replaceChildren(...(chats[cur[0]]||[]).map(m=>E("div","msg"+(m.role==="user"?" me":""),m.text)))}
-function setBusy(b){busy=b;["sendChat","sendTask","clearChat"].forEach(i=>$(i).disabled=b)}
-async function send(task){
-const q=$("chatText").value.trim();if(!q||busy||!cur)return;
-if(!(cfg.key||cfg.gkey)){alert("Isi kunci API di Peraturan dulu.");return show("set")}
-const w=cur,h=chats[w[0]]||(chats[w[0]]=[]);
-h.push({role:"user",text:task?"TUGAS: "+q:q});$("chatText").value="";drawChat();
-setBusy(true);$("chatLog").append(E("div","msg","Sedang mengetik..."));
-try{const a=await think(w,h.slice(-7));h.push({role:"assistant",text:a});S("chats",chats);
-if(task){tasks.unshift({to:w[0],name:w[2],title:q.slice(0,60),result:a,date:now()});S("tasks",tasks);logAct(w[2]+" menyelesaikan tugas: "+q.slice(0,50))}}
-catch(e){h.pop();$("chatText").value=q;alert("Gagal: "+e.message);logAct(w[2]+" gagal: "+e.message)}
-setBusy(false);if(cur===w)drawChat()}
-$("sendChat").onclick=()=>send(false);
-$("sendTask").onclick=()=>send(true);
-$("clearChat").onclick=()=>{if(!cur)return;if(confirm("Hapus chat dengan agen ini?")){delete chats[cur[0]];S("chats",chats);drawChat()}};
-$("back").onclick=()=>show("office");
+V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button class="b" onclick="checkAll()">Cek rutin semua agency</button><button class="b w" onclick="dayTick()">Simulasi 1 hari kerja</button><div class="mut">Agency dengan energi di bawah 40 sebaiknya diistirahatkan. Agency Recovery siaga akan menggantikan sementara.</div></div>
+ <div class="card">${S.agents.map(a=>{const low=a.energy<40,subN=a.sub?AG(a.sub).name:'',forN=a.subFor?AG(a.subFor).name:'';
+ return `<div class="row"><span><b>${esc(a.name)}</b> <span class="mut">${esc(a.div)}</span><div class="bar" style="width:140px"><i style="width:${a.energy}%;background:${low?'#d64545':'#0f9d6b'}"></i></div><span class="mut">Energi ${Math.round(a.energy)}${a.last?' · cek '+fmt(a.last):''}</span>${subN?`<br><span class="tag warn">Digantikan ${esc(subN)}</span>`:''}${forN?`<br><span class="tag warn">Menggantikan ${esc(forN)}</span>`:''}</span>
+ <span><span class="tag ${a.status==='Istirahat'?'bad':a.status==='Bertugas'?'warn':'ok'}">${a.status==='Sehat'&&a.div==='Recovery'?'Siaga':a.status}</span> ${a.status==='Sehat'&&a.div!=='Recovery'&&a.div!=='Founder'?`<button class="b ${low?'r':'d'}" onclick="rest(${a.id})">Istirahatkan</button>`:''}${a.status==='Istirahat'?`<button class="b g" onclick="heal(${a.id})">Pulihkan</button>`:''}</span></div>`}).join('')}</div>`;
 
-// ---- Alur kerja ----
-let flowRun=false,stopReq=false,approveRes=null;
-function askOwner(text){$("approveText").textContent=text;$("approval").hidden=false;return new Promise(r=>approveRes=r)}
-function answer(ok){$("approval").hidden=true;const r=approveRes;approveRes=null;r&&r(ok)}
-$("okApprove").onclick=()=>answer(true);
-$("noApprove").onclick=()=>answer(false);
-$("stopFlow").onclick=()=>{stopReq=true;$("flowState").textContent="Menghentikan alur...";answer(false)};
-$("runFlow").onclick=async()=>{
-const brief=$("brief").value.trim();
-if(!brief)return alert("Tulis brief dulu.");
-if(flowRun)return;
-if(!(cfg.key||cfg.gkey)){alert("Isi kunci API di Peraturan dulu.");return show("set")}
-flowRun=true;stopReq=false;$("runFlow").disabled=true;$("flowLog").replaceChildren();
-logAct("Alur dimulai: "+brief.slice(0,70));
-let prev="";
-for(const stage of FLOW){
-if(stopReq)break;
-if(stage[0]==="approve"){
-$("flowState").textContent="Menunggu persetujuan Owner";
-const ok=await askOwner("Tahap harga dan tagihan berikutnya. Ringkasan tahap sebelumnya:\n\n"+(prev||"(kosong)").slice(0,1000)+"\n\nLanjutkan?");
-if(!ok){logAct("Alur dihentikan: Owner belum menyetujui tahap harga dan tagihan");$("flowState").textContent="Dihentikan di tahap persetujuan Owner.";break}
-logAct("Owner menyetujui tahap harga dan tagihan");continue}
-const names=stage.map(id=>who(id)[2]);
-$("flowState").textContent="Sedang: "+names.join(", ");
-const res=await Promise.allSettled(stage.map(id=>{
-const w=who(id);
-const text="Brief: "+brief+(prev?"\n\nRingkasan tahap sebelumnya:\n"+prev:"")+"\n\nPeran Anda: "+w[3]+". Kerjakan hanya bagian Anda, singkat.";
-return think(w,[{role:"user",text}],1200).then(a=>{tasks.unshift({to:w[0],name:w[2],title:"Alur: "+brief.slice(0,50),result:a,date:now()});S("tasks",tasks);logAct(w[2]+" selesai");return {n:w[2],a}})}));
-const ok=[];res.forEach((r,i)=>{
-if(r.status==="fulfilled"){ok.push(r.value);$("flowLog").append(E("div","msg",r.value.n+":\n"+r.value.a))}
-else{logAct(names[i]+" berhenti: "+r.reason.message);$("flowLog").append(E("div","msg",names[i]+" gagal: "+r.reason.message))}});
-if(!ok.length){$("flowState").textContent="Berhenti di: "+names.join(", ");break}
-prev=ok.map(x=>x.n+":\n"+x.a.slice(0,700)).join("\n\n")}
-logAct(stopReq?"Alur dihentikan oleh Owner":"Alur selesai: "+brief.slice(0,70));
-if(!stopReq&&!$("flowState").textContent.startsWith("Dihentikan")&&!$("flowState").textContent.startsWith("Berhenti"))$("flowState").textContent="Selesai. Hasil ada di menu Tugas.";
-flowRun=false;$("runFlow").disabled=false};
+V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
+ return `<h2>Tanya Agency · AI Sungguhan</h2><div class="card"><label class="mut">Pilih agency</label><select id="ag">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})</option>`).join('')}</select>
+ <label class="mut">Tugas</label><textarea id="at" rows="4" placeholder="Contoh: Analisis produk Lampu Meja Mini dan usulkan harga jual"></textarea>
+ <button class="b" id="ab" onclick="askAgent()">Kirim tugas</button><div class="mut">Direktur, Finance, Procurement &amp; Product Dev memakai Gemini; divisi lain memakai Groq. Hasil berupa usulan untuk disetujui Founder.</div></div>
+ <div class="card"><h3>Jawaban</h3><pre id="ao" style="white-space:pre-wrap;font:inherit;margin:0">Belum ada tugas.</pre></div>
+ <div class="card"><h3>Riwayat tugas AI</h3>${(S.ai||[]).slice(0,8).map(x=>`<div class="row"><span><b>${esc(x.agent)}</b><br><span class="mut">${esc(x.task)}</span></span><span class="mut">${fmt(x.t)}</span></div>`).join('')||empty('Belum ada.')}</div>`};
 
-// ---- Tugas & log ----
-function drawTasks(){$("taskList").replaceChildren(...(tasks.length?tasks.map((t,i)=>{
-const c=E("div","card");c.append(E("b","",t.name+": "+t.title),E("div","muted",t.date),E("div","msg",t.result));
-const r=E("div","row"),s=E("button","alt","Salin hasil"),d=E("button","alt","Hapus");
-s.type=d.type="button";
-s.onclick=()=>navigator.clipboard?.writeText(t.result).then(()=>s.textContent="Tersalin").catch(()=>alert("Gagal menyalin ke clipboard."));
-d.onclick=()=>{tasks.splice(i,1);S("tasks",tasks);drawTasks()};
-r.append(s,d);c.append(r);return c}):[E("div","card","Belum ada tugas. Buka agen di menu Kantor, lalu pilih Beri tugas.")]))}
-function drawLog(){$("logList").replaceChildren(...(logs.length?logs.slice(0,6).map(x=>{const c=E("div","card");c.style.marginBottom="6px";c.append(E("small","muted",x.t+"  "),E("span","",x.text));return c}):[E("div","card","Belum ada aktivitas.")]))}
-$("clearLog").onclick=()=>{if(confirm("Hapus semua log aktivitas?")){logs=[];S("logs",logs);drawLog()}};
+V.instalasi=()=>`<h2>Instalasi · Sistem &amp; Keamanan</h2><div class="card"><button class="b" onclick="secCheck()">Audit keamanan</button><button class="b g" onclick="backup()">Backup (unduh)</button><label class="b w" style="display:inline-block">Restore<input type="file" accept=".json" hidden onchange="restore(this)"></label>
+ <div class="mut">Data tersimpan otomatis di perangkat, jadi saat halaman di-refresh tidak ada data hilang dan Anda tidak perlu masuk ulang.</div></div>
+ <div class="card"><h3>Koneksi AI</h3><input id="cu" placeholder="URL fungsi, contoh https://abcd.supabase.co/functions/v1/agent" value="${esc(cfg().url||'')}"><input id="cp" type="password" placeholder="Password kantor (OFFICE_PASS)" value="${esc(cfg().pass||'')}"><button class="b" onclick="saveCfg()">Simpan koneksi</button><div class="mut">Disimpan hanya di perangkat ini. Key Gemini dan Groq tidak pernah ada di halaman ini.</div></div>
+ <div class="card">${S.systems.map(s=>`<div class="row"><span><b>${s.name}</b><br><span class="mut">Dicek ${fmt(s.last)}</span></span><span><span class="tag ${s.status==='OK'?'ok':'bad'}">${s.status}</span> <button class="b ${s.status==='OK'?'d':'g'}" onclick="togSys('${s.name}')">${s.status==='OK'?'Simulasi gangguan':'Pulihkan'}</button></span></div>`).join('')}</div>
+ <div class="card"><h3>Log insiden</h3>${S.logs.filter(l=>l.div==='Instalasi').slice(0,12).map(l=>`<div class="row"><span>${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')||empty('Belum ada insiden.')}</div>`;
 
-// ---- Aset (IndexedDB) ----
-const dbp=new Promise((ok,no)=>{const r=indexedDB.open("kantor_aset",1);r.onupgradeneeded=()=>r.result.createObjectStore("a",{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function db(mode,fn){const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction("a",mode),r=fn(t.objectStore("a"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
-function applyMode(){const b=$("assetMode");b.className="tg"+(assetOn?" live":"");
-b.innerHTML='<span class="dot"></span><span>Aset: '+(assetOn?"ON, tampil unduh dan hapus":"OFF, simpan produk")+'</span><b>'+(assetOn?"ON":"OFF")+'</b>';
-$("assetForm").hidden=assetOn;$("list").hidden=!assetOn;if(assetOn)drawAssets()}
-$("assetMode").onclick=()=>{assetOn=!assetOn;applyMode()};
-async function drawAssets(){
-let keys=[],items=[];
-try{keys=await db("readonly",o=>o.getAllKeys());items=await db("readonly",o=>o.getAll())}catch{$("list").textContent="Penyimpanan aset tidak bisa dibuka.";return}
-const pairs=items.map((x,i)=>({key:keys[i],x})).reverse();
-$("list").replaceChildren(...pairs.map(({key,x})=>{
-const c=E("div","card"),a=E("a","btnlink",x.file?"Unduh":"Buka"),d=E("button","alt","Hapus"),r=E("div","row");
-d.type="button";
-if(x.file){const url=URL.createObjectURL(x.file);a.href=url;a.download=x.name}else{a.href=x.url;a.target="_blank";a.rel="noopener"}
-d.onclick=async()=>{if(confirm("Hapus "+x.name+"?")){await db("readwrite",o=>o.delete(key));drawAssets()}};
-r.append(a,d);c.append(E("b","",x.name),r);return c}))}
-async function addAsset(x){try{await db("readwrite",o=>o.add(x));$("assetMsg").textContent="Tersimpan: "+x.name}catch{alert("Gagal menyimpan. Penyimpanan browser mungkin penuh.")}}
-$("file").onchange=async()=>{for(const f of $("file").files)await addAsset({name:f.name,file:f});$("file").value="";if(assetOn)drawAssets()};
-$("addLink").onclick=async()=>{const url=$("linkUrl").value.trim();if(!/^https?:\/\//i.test(url))return alert("Link harus diawali http:// atau https://");
-await addAsset({name:$("linkName").value.trim()||url,url});$("linkName").value=$("linkUrl").value="";if(assetOn)drawAssets()};
+V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Recovery'&&a.div!=='Founder'),vs=['Atas','Ruang Kerja','Direktur','Founder','Diskusi','Recovery','Instalasi','Produksi','Gudang'];
+ return `<h2>Kantor 3D · Status Langsung</h2><div class="card"><div>${vs.map(v=>`<button class="b d" onclick="window.O3&&O3.view('${v}')">${v}</button>`).join('')}</div>
+ <div class="grid" style="margin-top:8px"><select id="dg">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})${a.status==='Istirahat'?' - istirahat':''}</option>`).join('')}</select>
+ <div><button class="b r" onclick="rest(+$('dg').value)">Istirahatkan</button><button class="b g" onclick="heal(+$('dg').value)">Pulihkan</button><button class="b w" onclick="togSys('Mesin Produksi')">Mesin: ${SY('Mesin Produksi').status}</button></div></div></div>
+ <div id="stage" style="height:62vh;border-radius:14px;overflow:hidden;background:#f5f1ea;touch-action:none"><p class="mut" style="padding:20px">Memuat kantor 3D...</p></div>
+ <div class="card mut" style="margin-top:12px">Agency yang istirahat pindah ke tempat tidur di R. Recovery, dan agency Recovery siaga duduk menggantikan di mejanya. Mesin gangguan menampilkan tanda merah di R. Produksi. Jumlah palet di Gudang mengikuti stok.</div>`};
 
-// ---- Peraturan ----
-function loadSet(){
-$("key").value=cfg.key||"";$("model").value=cfg.model||"gemini-flash-latest";$("gkey").value=cfg.gkey||"";$("gmodel").value=cfg.gmodel||"openai/gpt-oss-120b";
-$("first").value=cfg.first||"gemini";$("auto").checked=cfg.auto!==false;$("memo").value=cfg.memo||DEFAULT_MEMO}
-$("saveAI").onclick=()=>{cfg={...cfg,key:$("key").value.trim(),model:$("model").value.trim()||"gemini-flash-latest",gkey:$("gkey").value.trim(),gmodel:$("gmodel").value.trim()||"openai/gpt-oss-120b",first:$("first").value,auto:$("auto").checked};S("cfg",cfg);$("aiMsg").textContent="Tersimpan di perangkat ini."};
-$("saveMemo").onclick=()=>{cfg.memo=$("memo").value.trim()||DEFAULT_MEMO;S("cfg",cfg);alert("Catatan kantor tersimpan.")};
-$("ping").onclick=async()=>{$("saveAI").click();const out=[],msgs=[{role:"user",text:"Balas: ok"}];
-for(const [n,k,fn] of [["Gemini",cfg.key,gemini],["Groq",cfg.gkey,groq]]){
-if(!k){out.push("➖ "+n+": belum diisi");continue}
-try{await fn("Balas singkat.",msgs,20);out.push("✅ "+n+" terhubung")}catch(e){out.push("❌ "+n+": "+e.message)}}
-$("aiMsg").textContent=out.join("\n")};
-$("pinSave").onclick=async()=>{const a=$("pin1").value.trim(),b=$("pin2").value.trim();
-if(a.length<4||a!==b)return alert("PIN minimal 4 karakter dan kedua isian harus sama.");
-S("pin",await sha(a));$("pin1").value=$("pin2").value="";alert("PIN sudah diganti.")};
-$("backup").onclick=()=>{const a=E("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({prods,custs,tasks,logs,memo:cfg.memo})],{type:"application/json"}));a.download="cadangan-kantor.json";a.click()};
-$("restore").onchange=async()=>{try{const d=JSON.parse(await $("restore").files[0].text());
-if(!Array.isArray(d.prods)||!Array.isArray(d.custs)||!Array.isArray(d.tasks))throw 0;
-if(!confirm("Ganti katalog, pelanggan, dan tugas dengan isi cadangan?"))return;
-prods=d.prods;custs=d.custs;tasks=d.tasks;logs=Array.isArray(d.logs)?d.logs:logs;
-if(d.memo){cfg.memo=d.memo;S("cfg",cfg)}S("prods",prods);S("custs",custs);S("tasks",tasks);S("logs",logs);alert("Data dipulihkan.");drawOffice()}
-catch{alert("File cadangan tidak sesuai.")}};
-$("reset").onclick=async()=>{if(flowRun||busy)return alert("Tunggu proses berjalan selesai.");
-if(!confirm("Semua chat, tugas, log, katalog, pelanggan, dan file Aset akan hilang. Lanjutkan?"))return;
-if(!(await askPin(false)))return;
-try{await db("readwrite",o=>o.clear())}catch{}
-["chats","tasks","logs","prods","custs","mods"].forEach(k=>localStorage.removeItem("kantor_"+k));location.reload()};
+// ===== AKSI =====
+const done=()=>{save();draw()};
+function addRiset(){const n=$('rn').value.trim();if(!n)return alert('Isi nama produk');S.products.push(mk(uid(),n,'riset',{trend:+$('rt').value||5,turn:+$('ru').value||5}));log('Procurement','Riset baru: '+n);done()}
+function ideaToRiset(id){const i=S.ideas.find(x=>x.id==id);i.done=true;S.products.push(mk(uid(),i.text,'riset',{trend:6,turn:6}));log('Procurement','Ide customer dijadikan riset: '+i.text);done()}
+function toDev(id){const p=P(id);p.stage='dev';log('Procurement',p.name+' dikirim ke Product Development');done()}
+function delP(id){S.products=S.products.filter(p=>p.id!=id);done()}
+function toFin(id){const p=P(id),c=+$('c'+id).value;if(!(c>0))return alert('Isi estimasi HPP');p.notes=$('n'+id).value;p.cost=c;p.stage='harga';log('Product Development',p.name+' disempurnakan, dikirim ke Finance');done()}
+function sug(id){const p=P(id),m=+$('m'+id).value||0,v=Math.round(p.cost*(1+m/100));$('s'+id).textContent=rp(v);$('h'+id).value=v}
+function setHarga(id){const p=P(id),h=+$('h'+id).value,q=+$('q'+id).value;if(!(h>p.cost))return alert('Harga harus di atas HPP');if(!(q>0))return alert('Isi jumlah produksi');
+ if(p.cost*q>kas())return alert('Kas tidak cukup untuk biaya produksi '+rp(p.cost*q));p.price=h;p.qty=q;p.progress=0;p.stage='produksi';log('Finance',p.name+' harga '+rp(h)+', produksi '+q+' unit');done()}
+function addLedger(){const a=+$('la').value,d=$('ld').value.trim();if(!(a>0)||!d)return alert('Lengkapi data');money($('lt').value,d,a);log('Finance','Transaksi: '+d);done()}
+function step(id){const p=P(id);if(SY('Mesin Produksi').status!=='OK')return alert('Mesin produksi gangguan');p.progress=Math.min(100,p.progress+25);
+ if(p.progress>=100){money('out','Biaya produksi '+p.name+' ×'+p.qty,p.cost*p.qty);p.stage='qc';p.qc=[0,0,0,0];log('Produksi',p.name+' selesai diproduksi, dikirim ke QC')}else log('Produksi',p.name+' progres '+p.progress+'%');done()}
+function qcTog(id,i,v){P(id).qc[i]=v?1:0;save();draw()}
+function release(id){const p=P(id);p.stock+=p.qty;p.stage='gudang';log('Quality Control',p.name+' lolos QC, masuk gudang ('+p.qty+' unit)');done()}
+function reject(id){const p=P(id);p.stage='produksi';p.progress=50;p.qc=[0,0,0,0];log('Quality Control',p.name+' ditolak, kembali ke produksi untuk perbaikan');done()}
+function sell(){if(SY('Aplikasi & Login').status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value;if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
+ p.stock-=q;const total=q*p.price;S.sales.unshift({t:Date.now(),name:p.name,qty:q,buyer:$('sb').value||'Umum',total});money('in','Penjualan '+p.name+' ×'+q,total);log('Marketing','Terjual '+p.name+' ×'+q);done()}
+function addIdea(){const t=$('it').value.trim();if(!t)return alert('Isi ide');S.ideas.push({id:uid(),text:t,from:$('if').value||'Customer',done:false});log('Marketing','Ide produk baru dikirim ke Procurement');done()}
+function checkAll(){const n=Date.now();let low=0;S.agents.forEach(a=>{a.last=n;if(a.energy<40&&a.status==='Sehat')low++});log('Recovery','Cek rutin selesai, '+low+' agency perlu istirahat');done();if(low)alert(low+' agency perlu istirahat')}
+function dayTick(){S.agents.forEach(a=>{a.energy=a.status==='Istirahat'?Math.min(100,a.energy+30):Math.max(0,a.energy-(10+Math.random()*20))});log('Recovery','Simulasi 1 hari kerja');done()}
+function rest(id){const a=AG(id),r=S.agents.find(x=>x.div==='Recovery'&&x.status==='Sehat'&&!x.subFor);if(!r)return alert('Tidak ada agency Recovery siaga');
+ a.status='Istirahat';a.sub=r.id;r.status='Bertugas';r.subFor=a.id;log('Recovery',a.name+' istirahat, digantikan '+r.name);done()}
+function heal(id){const a=AG(id),r=a.sub?AG(a.sub):null;a.status='Sehat';a.energy=100;if(r){r.status='Sehat';r.subFor=null}a.sub=null;log('Recovery',a.name+' pulih dan kembali bertugas');done()}
+function togSys(n){const s=SY(n);s.status=s.status==='OK'?'Gangguan':'OK';s.last=Date.now();log('Instalasi',n+(s.status==='OK'?' dipulihkan'+(n==='Mesin Produksi'?', produksi dilanjutkan':''):' gangguan'+(n==='Mesin Produksi'?', produksi terjeda':'')));done()}
+function secCheck(){const bad=S.systems.filter(s=>s.status!=='OK');S.systems.forEach(s=>s.last=Date.now());log('Instalasi',bad.length?'Audit: '+bad.length+' sistem bermasalah':'Audit keamanan: tidak ada celah');done()}
+function backup(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-agency-'+Date.now()+'.json';a.click();log('Instalasi','Backup data diunduh');done()}
+function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.products)throw 0;S=d;log('Instalasi','Data dipulihkan dari backup');done()}catch(e){alert('File backup tidak valid')}};r.readAsText(f)}
+function saveCfg(){localStorage.setItem(CFGK,JSON.stringify({url:$('cu').value.trim(),pass:$('cp').value}));alert('Koneksi AI tersimpan')}
+async function askAgent(){const c=cfg();if(!c.url||!c.pass)return alert('Isi URL fungsi dan password di tab Instalasi dulu');
+ const a=AG(+$('ag').value),task=$('at').value.trim();if(!task)return alert('Tulis tugas dulu');
+ const ctx={kas:kas(),produk:S.products.map(p=>({nama:p.name,tahap:p.stage,hpp:p.cost,harga:p.price,stok:p.stock,tren:p.trend,perputaran:p.turn,catatan:p.notes})),sistem:S.systems.map(s=>s.name+': '+s.status)};
+ $('ab').disabled=true;$('ao').textContent='Agency bekerja...';
+ try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,task,context:ctx})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+  $('ao').textContent=d.reply+'\n\n['+d.provider+' · '+d.model+']';
+  S.ai=S.ai||[];S.ai.unshift({t:Date.now(),agent:a.name,task,reply:d.reply});S.ai=S.ai.slice(0,20);log(a.div,a.name+' mengerjakan tugas AI');save()
+ }catch(e){$('ao').textContent='Gagal: '+e.message}
+ $('ab').disabled=false}
+function resetAll(){if(confirm('Hapus semua data dan mulai dari awal?')){localStorage.removeItem(KEY);S=seed();done()}}
 
-// ---- Optimalisasi otomatis tiap 1 jam ----
-async function optimize(){
-if(busy||flowRun||document.hidden||!(cfg.key||cfg.gkey)||cfg.auto===false)return;
-if(Date.now()-(cfg.last||0)<3600000)return;
-const fresh=tasks.length-(cfg.optN||0);if(fresh<=0)return;
-cfg.last=Date.now();S("cfg",cfg);
-const recent=tasks.slice(0,Math.min(5,fresh)).map(t=>t.name+": "+t.title+"\n"+t.result.slice(0,300)).join("\n\n");
-try{const a=await think(who("dir2"),[{role:"user",text:"Tinjau pekerjaan terbaru ini. Tulis maksimal 3 pelajaran singkat. Jangan menghapus apa pun.\n\n"+recent}],300);
-cfg.learn=a.slice(0,600);cfg.optN=tasks.length;S("cfg",cfg);logAct("Optimalisasi otomatis: pelajaran kerja diperbarui")}
-catch(e){logAct("Optimalisasi otomatis gagal: "+e.message)}}
-setInterval(optimize,60000);
+function draw(){save();
+ $('nav').innerHTML=T.map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';draw()">${t[1]}${t[2]&&t[2]()?`<b>${t[2]()}</b>`:''}</button>`).join('');
+ $('main').innerHTML=V[TAB]();
+ if(TAB==='kantor'){if(window.O3)O3.mount($('stage'),S);else $('stage').innerHTML='<p class="mut" style="padding:20px">3D belum termuat (butuh koneksi internet).</p>'}}
+setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
+draw();
+</script><script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+let R,scene,cam,ctl,ready=false,host=null,machMat,warn;const E={},pall=[];
+const M=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r==null?.55:r});
+const GOLD=new THREE.MeshStandardMaterial({color:0xd4af37,roughness:.28,metalness:1});
+const EM=(c,e)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e==null?.9:e});
+const css=c=>'#'+c.toString(16).padStart(6,'0');
+const IV=M(0xfaf7f0,.85),BASE=M(0xe2d6bd,.6);
+const RC={'R. DIREKTUR':[0xeedfbf,0xc9a46a],'R. FOUNDER':[0xdfd5ee,0xa99bd0],'R. DISKUSI':[0xd3e9e2,0x8fc4b5],'R. RECOVERY':[0xdcecf6,0x9fcde0],'R. INSTALASI':[0xdbe0ec,0x7f8fb0],'R. PRODUKSI':[0xdfecd0,0x9fc07a],'GUDANG PENYIMPANAN':[0xf2e4cb,0xcfae7d]};
+const NAVY=0x2b3a55;
+function marble(hex,w,d){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=css(hex);g.fillRect(0,0,256,256);
+ for(let i=0;i<14;i++){g.strokeStyle=i%2?'rgba(255,255,255,.55)':'rgba(120,100,70,.16)';g.lineWidth=.6+Math.random()*1.6;g.beginPath();let x=Math.random()*256,y=0;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*70;y+=43;g.lineTo(x,y)}g.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,w/8),Math.max(1,d/8));t.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.MeshStandardMaterial({map:t,roughness:.22,metalness:.05})}
+function box(w,h,d,c,x,y,z,p){p=p||scene;const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
+function label(t,x,y,z,col){col=col||'#b08d3e';const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
+ g.fillStyle='rgba(255,252,245,.97)';g.roundRect(0,0,512,128,20);g.fill();g.strokeStyle=col;g.lineWidth=7;g.roundRect(4,4,504,120,18);g.stroke();
+ let fs=50;g.font='bold '+fs+'px Georgia,serif';while(g.measureText(t).width>440&&fs>22){fs-=2;g.font='bold '+fs+'px Georgia,serif'}
+ g.fillStyle='#3b2f1c';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,66);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(5,1.25,1);s.position.set(x,y,z);scene.add(s);return s}
+function plaque(t,x,y,z,ry){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
+ g.fillStyle='#fffcf5';g.fillRect(0,0,512,128);g.strokeStyle='#b08d3e';g.lineWidth=10;g.strokeRect(5,5,502,118);g.strokeStyle='#d4af37';g.lineWidth=2;g.strokeRect(16,16,480,96);
+ let fs=52;g.font='bold '+fs+'px Georgia,serif';while(g.measureText(t).width>430&&fs>20){fs-=2;g.font='bold '+fs+'px Georgia,serif'}
+ g.fillStyle='#3b2f1c';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,66);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.475),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m)}
+const H=3;
+function wall(x,z,w,d,m){m=m||IV;box(w,H,d,m,x,H/2,z);box(w+.04,.1,d+.04,GOLD,x,H+.03,z);box(w+.06,.3,d+.06,BASE,x,.15,z);box(w+.07,.03,d+.07,GOLD,x,.32,z)}
+function wallX(x1,x2,z,door,m){const len=x2-x1,cx=(x1+x2)/2;
+ if(!door){wall(cx,z,len,.25,m);return}
+ const s=(len-2)/2;wall(x1+s/2,z,s,.25,m);wall(x2-s/2,z,s,.25,m);
+ box(2,.6,.25,m,cx,H-.3,z);box(2.1,.06,.3,GOLD,cx,H-.62,z);box(.06,H-.6,.3,GOLD,cx-1.03,(H-.6)/2,z);box(.06,H-.6,.3,GOLD,cx+1.03,(H-.6)/2,z)}
+function room(x1,x2,z1,z2,door,name,floor,col,furn){const c=RC[name]||[0xfaf7f0,floor],m=M(c[0],.85);
+ box(x2-x1,.12,z2-z1,marble(c[1],x2-x1,z2-z1),(x1+x2)/2,.05,(z1+z2)/2);
+ wallX(x1,x2,z1,door==='N',m);wallX(x1,x2,z2,door==='S',m);
+ wall(x1,(z1+z2)/2,.25,z2-z1,m);wall(x2,(z1+z2)/2,.25,z2-z1,m);
+ plaque(name,(x1+x2)/2,2.7,door==='S'?z2+.14:z1-.14,door==='S'?0:Math.PI);furn((x1+x2)/2,(z1+z2)/2)}
+const plant=(x,z)=>{box(.6,.6,.6,M(0xf5f1e8,.4),x,.3,z);box(.64,.05,.64,GOLD,x,.62,z);
+ [[0,1.2,0,.5],[.2,1.6,.1,.35],[-.2,1.45,-.1,.38]].forEach(a=>{const s=new THREE.Mesh(new THREE.SphereGeometry(a[3],16,16),M(0x4f9d69,.7));s.position.set(x+a[0],a[1],z+a[2]);s.castShadow=true;scene.add(s)})};
+const chair=(x,z,c,ry)=>{const g=new THREE.Group();box(.75,.14,.75,M(c,.45),0,.55,0,g);box(.75,.85,.12,M(c,.45),0,1.0,.36,g);box(.08,.5,.08,GOLD,0,.28,0,g);box(.6,.04,.6,GOLD,0,.04,0,g);g.position.set(x,0,z);g.rotation.y=ry||0;scene.add(g)};
+const sofa=(x,z,ry,c)=>{const m=M(c||0x7d8aa6,.9),g=new THREE.Group();box(3,.5,1.05,m,0,.45,0,g);box(3,.95,.25,m,0,.95,.5,g);box(.25,.8,1.05,m,-1.6,.65,0,g);box(.25,.8,1.05,m,1.6,.65,0,g);
+ [-1.4,1.4].forEach(a=>[-.4,.4].forEach(b=>box(.08,.2,.08,GOLD,a,.1,b,g)));g.position.set(x,0,z);g.rotation.y=ry||0;scene.add(g)};
+function rug(x,z,w,d,c,c2){box(w,.03,d,M(c,.95),x,.13,z);box(w-.5,.035,d-.5,M(c2,.95),x,.135,z)}
+function chand(x,y,z,r){const g=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(r,.04,10,36),GOLD);ring.rotation.x=Math.PI/2;g.add(ring);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2,b=new THREE.Mesh(new THREE.SphereGeometry(.09,10,10),EM(0xfff0c8,1.6));b.position.set(Math.cos(a)*r,-.05,Math.sin(a)*r);g.add(b)}
+ const rod=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.6,6),GOLD);rod.position.y=.8;g.add(rod);g.position.set(x,y,z);scene.add(g)}
+function desk(x,z,w,cc,ry){w=w||2.4;cc=cc||NAVY;ry=ry||0;const g=new THREE.Group();box(w,.1,1.2,M(0xfbf9f4,.3),0,.8,0,g);box(w+.02,.025,1.22,GOLD,0,.74,0,g);
+ [-1,1].forEach(a=>box(.07,.8,1.05,GOLD,a*(w/2-.12),.4,0,g));
+ box(.9,.55,.04,0x15151a,0,1.3,-.3,g);box(.82,.47,.02,EM(0xbfe8ff,.55),0,1.3,-.27,g);box(.08,.3,.08,GOLD,0,1.0,-.3,g);box(.7,.03,.25,0x2b2f3a,0,.87,.15,g);
+ g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);chair(x+Math.sin(ry)*1.2,z+Math.cos(ry)*1.2,cc,ry)}
+const shelf=(x,z,w,ry)=>{w=w||2.5;const W=M(0xa77b4f,.5),g=new THREE.Group();
+ box(w,3,.7,W,0,1.5,0,g);
+ for(let i=0;i<4;i++){box(w-.2,.05,.62,GOLD,0,.35+i*.75,.04,g);for(let j=0;j<Math.floor((w-.4)/.4);j++)box(.28,.5,.4,M([0xe9dcc3,0xcdb892,0xb8c4d0,0x9fb59a][(i+j)%4],.8),-w/2+.4+j*.4,.62+i*.75,.1,g)}
+ g.position.set(x,0,z);g.rotation.y=ry||0;scene.add(g)};
+const wood=(x,z,w,ry)=>{w=w||3.2;const g=new THREE.Group();for(let i=0;i<4;i++)box(w,.08,.8,M(0xa77b4f,.5),0,.3+i*.7,0,g);box(.08,3,.8,M(0xa77b4f,.5),-w/2,1.5,0,g);box(.08,3,.8,M(0xa77b4f,.5),w/2,1.5,0,g);
+ for(let i=0;i<3;i++)for(let j=0;j<Math.floor(w/.8);j++)box(.6,.45,.6,[0xc9a36b,0xb08850,0xd8b57e][(i+j)%3],-w/2+.5+j*.8,.55+i*.7,0,g);g.position.set(x,0,z);g.rotation.y=ry||0;scene.add(g)};
 
-wrapMods();
-drawOffice();
-show("office");
-askPin(true).then(()=>{});
+function build(){
+ box(42,.2,30,marble(0xd9d0bf,42,30),0,-.1,0);box(38,.05,8,marble(0x1e2f5a,38,8),0,.025,0);box(42.4,.12,30.4,GOLD,0,-.22,0);
+ [-11.2,-8.4,0,7.5].forEach(x=>{desk(x,-.6,2.4,NAVY,Math.PI);desk(x,.6,2.4,NAVY,0)});
+ [[-18,-2],[18,-2],[-18,2],[18,2]].forEach(p=>plant(p[0],p[1]));
+ chand(-4.2,4.6,0,1);chand(3.8,4.6,0,1);
+ room(-19,-10,-13,-4,'S','R. DIREKTUR',0xe9dcc3,'#b08d3e',(cx,cz)=>{
+  rug(cx,cz-1,6,4.2,0x8a2f3a,0xa8444f);desk(cx,cz-2,3.4,0x1a1a1f,Math.PI);sofa(-18.2,cz+2.5,-Math.PI/2,0x24304e);box(.8,.4,1.4,M(0xfbf9f4,.3),-16.7,.2,cz+2.5);box(.84,.03,1.44,GOLD,-16.7,.41,cz+2.5);shelf(cx+3,cz-3.7);plant(cx+3.5,cz+3);chand(cx,4.4,cz,.8)});
+ room(-10,-1,-13,-4,'S','R. FOUNDER',0xe6dfee,'#b08d3e',(cx,cz)=>{
+  rug(cx,cz-1,5.4,4.2,0x24304e,0x3a4a70);desk(cx,cz-2,3,0x5a1f2b,Math.PI);sofa(-9.2,cz+2.5,-Math.PI/2,0xb08d3e);box(.8,.4,1.4,M(0xfbf9f4,.3),-7.7,.2,cz+2.5);box(.84,.03,1.44,GOLD,-7.7,.41,cz+2.5);shelf(cx-3,cz-3.7,2.2);plant(cx+3.5,cz-3);chand(cx,4.4,cz,.8)});
+ room(-1,9,-13,-4,'S','R. DISKUSI',0xdde8e6,'#b08d3e',(cx,cz)=>{const tz=cz-1.5;
+  rug(cx,tz,8,4.6,0x2f5d52,0x3f7a6b);box(5,.12,2,M(0xfbf9f4,.25),cx,.85,tz);box(5.04,.03,2.04,GOLD,cx,.78,tz);box(.4,.8,.4,GOLD,cx,.4,tz);
+  for(let i=0;i<4;i++){chair(cx-1.8+i*1.2,tz-1.4,NAVY,Math.PI);chair(cx-1.8+i*1.2,tz+1.4,NAVY,0)}
+  box(4,2.2,.1,0x15151a,cx,1.8,-12.8);box(3.84,2.04,.05,EM(0xbfe8ff,.5),cx,1.8,-12.74);chand(cx,4.4,tz,1.2)});
+ room(9,19,-13,-4,'S','R. RECOVERY',0xe8f1f0,'#b08d3e',()=>{
+  [10.4,11.8,17.4].forEach(x=>{box(1.15,.4,2.3,M(0xd9ccb0,.5),x,.35,-10.5);box(1.05,.2,2.1,0xffffff,x,.65,-10.5);box(.9,.15,.5,0xf3e1e6,x,.82,-11.3);box(1.08,.1,1.3,0xbcd6e6,x,.78,-9.9)});
+  box(2,2,.6,0xf4f4f4,17.3,1,-5);box(2.04,.05,.64,GOLD,17.3,2.02,-5);box(.4,.4,.05,EM(0xff3355,.9),17.3,1.5,-4.68);sofa(10.8,-5.8,0,0xb9c9d6);plant(18.4,-7)});
+ room(-19,-9,4,13,'N','R. INSTALASI',0xe3e6ec,'#b08d3e',(cx,cz)=>{
+  for(let i=0;i<3;i++){box(.95,2.7,.95,0x2b2f3a,cx-3+i*3,1.35,cz+3.5);box(1,.06,1,GOLD,cx-3+i*3,2.72,cz+3.5);for(let k=0;k<6;k++)box(.7,.06,.02,EM(k%2?0x00ff88:0xffaa00,1.3),cx-3+i*3,.5+k*.4,cz+3.02)}
+  box(3,.1,1.4,M(0xfbf9f4,.3),-11,.85,7.5);[-1.3,1.3].forEach(a=>box(.08,.85,1.2,GOLD,-11+a,.42,7.5));
+  box(.8,.5,.05,0x15151a,-11,1.3,7.2);box(.72,.42,.02,EM(0xbfe8ff,.55),-11,1.3,7.23);chair(-11,8.8,NAVY,0)});
+ room(-9,3,4,13,'N','R. PRODUKSI',0xe7eadf,'#b08d3e',()=>{
+  desk(-6.8,6.8,2.6);desk(.8,6.8,2.6);desk(-6.8,10.2,2.6);
+  box(3.6,.1,1.2,M(0xfbf9f4,.3),.8,.9,12.3);[-1.6,1.6].forEach(a=>box(.08,.9,1,GOLD,.8+a,.45,12.3));
+  box(1.2,.9,1,0x3a3f4d,.8,1.4,12.3);machMat=EM(0xff7a00,.7);box(.6,.5,.6,machMat,.8,2.1,12.3);
+  warn=label('MESIN GANGGUAN',.8,3.4,12.3,'#dc2626');warn.visible=false});
+ room(3,19,4,13,'N','GUDANG PENYIMPANAN',0xeae6dc,'#b08d3e',()=>{
+  [4.9,8,13.8,17.1].forEach(x=>{wood(x,11.9,3.2,Math.PI);wood(x,8.5,3.2)});
+  [4.8,6.9,16.5].forEach(x=>{const g=new THREE.Group();box(1.4,.15,1.4,0xb89868,0,.18,0,g);box(1.2,.9,1.2,0xc9a36b,0,.7,0,g);box(1,.7,1,0xd8b57e,0,1.5,0,g);g.position.set(x,0,5.8);scene.add(g);pall.push(g)})})}
+
+const skin=0xf1c27d,HAIR=[0x1a1a1a,0x3b2418,0x111111,0x5a3a1a];
+function head(g,x,y,z,h){const a=new THREE.Mesh(new THREE.SphereGeometry(.2,14,14),M(skin));a.position.set(x,y,z);a.castShadow=true;g.add(a);
+ const k=new THREE.Mesh(new THREE.SphereGeometry(.21,14,14,0,Math.PI*2,0,Math.PI/2),M(h));k.position.set(x,y+.02,z);g.add(k)}
+function body(pose,c,h){const g=new THREE.Group(),L=0x2b2f3a;
+ if(pose==='sit'){box(.55,.8,.3,c,0,.95,0,g);head(g,0,1.6,0,h);[-1,1].forEach(a=>{box(.12,.12,.5,c,a*.34,1.1,.25,g);box(.2,.2,.55,L,a*.14,.62,.3,g);box(.2,.55,.2,L,a*.14,.28,.55,g)})}
+ else if(pose==='stand'){box(.55,.8,.3,c,0,1.1,0,g);head(g,0,1.75,0,h);[-1,1].forEach(a=>{box(.12,.7,.12,c,a*.34,1.1,0,g);box(.2,.7,.2,L,a*.14,.35,0,g)})}
+ else{box(.5,.22,.7,c,0,1.0,0,g);head(g,0,1.1,-.7,h);box(.4,.2,.8,L,0,.98,.6,g)}
+ return g}
+function mkTag(){const c=document.createElement('canvas');c.width=420;c.height=130;const tex=new THREE.CanvasTexture(c);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));s.scale.set(2.1,.65,1);s.renderOrder=10;scene.add(s);return {c,tex,s}}
+function drawTag(t,name,sub,col){const g=t.c.getContext('2d');g.clearRect(0,0,420,130);g.fillStyle='rgba(255,252,245,.96)';g.roundRect(0,0,420,130,24);g.fill();
+ g.strokeStyle='rgba(176,141,62,.6)';g.lineWidth=3;g.roundRect(2,2,416,126,22);g.stroke();g.fillStyle=col;g.fillRect(0,14,14,102);
+ g.fillStyle='#2b2a28';g.textAlign='center';g.textBaseline='middle';g.font='bold 44px Georgia,serif';g.fillText(name,222,42);g.fillStyle='#7a7366';g.font='bold 31px system-ui';g.fillText(sub,222,95);t.tex.needsUpdate=true}
+function place(key,t,name,sub,col,hi){let e=E[key];if(!e){e={g:null,tag:mkTag(),sig:''};E[key]=e}
+ const sig=[t.pose,t.x,t.z,t.ry,name,sub,col].join('|');if(sig===e.sig)return;e.sig=sig;
+ if(e.g)scene.remove(e.g);
+ const g=body(t.pose,col,HAIR[hi%4]);g.position.set(t.x,0,t.z);g.rotation.y=t.ry;scene.add(g);e.g=g;
+ e.tag.s.position.set(t.x,t.pose==='lie'?1.9:t.pose==='stand'?2.6:2.4,t.z);drawTag(e.tag,name,sub,css(col))}
+
+const P=Math.PI;
+const HOME={'Agency 1':['sit',-11.2,-1.8,0],'Agency 5':['sit',-11.2,1.8,P],'Agency 2':['sit',-8.4,-1.8,0],'Agency 6':['sit',-8.4,1.8,P],
+ 'Agency 3':['sit',0,-1.8,0],'Agency 7':['sit',0,1.8,P],'Agency 4':['sit',7.5,-1.8,0],'Agency 8':['sit',7.5,1.8,P],
+ 'Produksi 1':['sit',-6.8,8,P],'Produksi 2':['sit',.8,8,P],'QC 1':['sit',-6.8,11.4,P],
+ 'Recovery 1':['stand',10.4,-8.6,0],'Recovery 2':['stand',11.8,-8.6,0],'Recovery 3':['stand',17.4,-8.6,0],
+ 'Agency Instalasi':['sit',-11,8.8,P],'Direktur':['sit',-14.5,-11.7,0],'Founder (Anda)':['sit',-5.5,-11.7,0]};
+const DVC={'Procurement':0xe08a1e,'Product Development':0xd9468f,'Finance':0x3b6fd4,'Marketing':0x7c5cd6,'Produksi':0x1fa97a,'Quality Control':0x74b816,'Recovery':0xe04b4b,'Instalasi':0x0e9fb8,'Direktur':0x9a7415,'Founder':0xc9a227};
+const BEDX=[10.4,11.8,17.4];
+const tgt=n=>{const h=HOME[n];return {pose:h[0],x:h[1],z:h[2],ry:h[3]}};
+
+function sync(S){const rest=S.agents.filter(a=>a.status==='Istirahat');
+ S.agents.forEach((a,i)=>{if(!HOME[a.name])return;let t=tgt(a.name),sub=a.div,col=DVC[a.div];
+  if(a.status==='Istirahat'){t={pose:'lie',x:BEDX[rest.indexOf(a)%3],z:-10.4,ry:0};sub='Istirahat';col=0x9ca3af}
+  else if(a.status==='Bertugas'&&a.subFor){const o=S.agents.find(x=>x.id===a.subFor);t=tgt(o.name);sub='Pengganti '+o.name}
+  place(a.name,t,a.name,sub,col,i)});
+ const down=S.systems.find(s=>s.name==='Mesin Produksi').status!=='OK';
+ machMat.color.setHex(down?0xff2222:0xff7a00);machMat.emissive.setHex(down?0xff2222:0xff7a00);warn.visible=down;
+ const tot=S.products.reduce((a,p)=>a+(p.stock||0),0);pall.forEach((g,i)=>{g.visible=tot>[0,19,39][i]})}
+
+function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xf5f1ea);
+ cam=new THREE.PerspectiveCamera(50,1,.1,200);cam.position.set(0,30,28);
+ R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+ const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+ ctl=new OrbitControls(cam,R.domElement);ctl.maxPolarAngle=Math.PI/2.05;
+ scene.add(new THREE.HemisphereLight(0xffffff,0xe6d9bd,.7));
+ const sun=new THREE.DirectionalLight(0xfff3dc,1.1);sun.position.set(10,25,12);sun.castShadow=true;
+ const sc=sun.shadow.camera;sc.left=-26;sc.right=26;sc.top=20;sc.bottom=-20;sc.far=80;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=3;scene.add(sun);
+ build();ctl.addEventListener('change',()=>R.render(scene,cam));ready=true}
+function fit(){if(!host)return;const w=host.clientWidth||600,h=host.clientHeight||400;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();R.render(scene,cam)}
+addEventListener('resize',fit);
+const VIEWS={'Atas':[0,30,28,0,0,0],'Ruang Kerja':[0,6,9,0,1,0],'Direktur':[-14.5,8,-1,-14.5,0,-8.5],'Founder':[-5.5,8,-1,-5.5,0,-8.5],'Diskusi':[4,8,-1,4,0,-8.5],'Recovery':[14,8,-1,14,0,-8.5],'Instalasi':[-14,9,17,-14,0,8.5],'Produksi':[-3,9,17,-3,0,8.5],'Gudang':[11,9,17,11,0,8.5]};
+window.O3={
+ mount(el,S){if(!ready)init();host=el;el.innerHTML='';el.appendChild(R.domElement);sync(S);fit()},
+ view(n){const v=VIEWS[n];if(!v||!ready)return;cam.position.set(v[0],v[1],v[2]);ctl.target.set(v[3],v[4],v[5]);ctl.update();R.render(scene,cam)}};
 </script>
 </body></html>
