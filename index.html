@@ -53,7 +53,9 @@ function seed(){const A=[];let n=0;
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?s:seed()}catch(e){return seed()}}
 let S=load(),TAB='ringkasan';
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
-const CFGK='agencyHQ_cfg',cfg=()=>{try{return JSON.parse(localStorage.getItem(CFGK))||{}}catch(e){return {}}};
+const normURL=u=>{u=(u||'').trim().replace(/\/+$/,'');if(!u)return u;if(!/^https?:\/\//.test(u))u='https://'+u;if(/\.supabase\.co$/.test(u))u+='/functions/v1/agent';else if(/\/functions\/v1$/.test(u))u+='/agent';return u};
+const hintHttp=s=>s===405?' (alamat bukan fungsi agent; harus berakhiran /functions/v1/agent)':s===404?' (fungsi agent belum ter-deploy atau namanya berbeda)':s===401?' (password kantor atau verifikasi JWT salah)':s===403?' (akses ditolak)':'';
+const CFGK='agencyHQ_cfg',cfg=()=>{try{const c=JSON.parse(localStorage.getItem(CFGK))||{};if(c.url)c.url=normURL(c.url);return c}catch(e){return {}}};
 const SECK='agencyHQ_sec',sec=()=>{try{return JSON.parse(localStorage.getItem(SECK))||{}}catch(e){return {}}};
 const setSec=o=>localStorage.setItem(SECK,JSON.stringify(Object.assign(sec(),o)));
 const KEYST='agencyHQ_keys',keyst=()=>{try{return JSON.parse(localStorage.getItem(KEYST))||{}}catch(e){return {}}};
@@ -200,16 +202,16 @@ function togSys(n){const s=SY(n);s.status=s.status==='OK'?'Gangguan':'OK';s.last
 function secCheck(){const bad=S.systems.filter(s=>s.status!=='OK');S.systems.forEach(s=>s.last=Date.now());log('Instalasi',bad.length?'Audit: '+bad.length+' sistem bermasalah':'Audit keamanan: tidak ada celah');done()}
 function backup(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-agency-'+Date.now()+'.json';a.click();log('Instalasi','Backup data diunduh');done()}
 function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.products)throw 0;S=d;log('Instalasi','Data dipulihkan dari backup');done()}catch(e){alert('File backup tidak valid')}};r.readAsText(f)}
-function saveCfg(){localStorage.setItem(CFGK,JSON.stringify({url:$('cu').value.trim(),pass:$('cp').value}));alert('Koneksi AI tersimpan')}
+function saveCfg(){const u=normURL($('cu').value);localStorage.setItem(CFGK,JSON.stringify({url:u,pass:$('cp').value}));$('cu').value=u;alert('Koneksi AI tersimpan:\n'+u)}
 async function askAgent(){const c=cfg();if(!c.url||!c.pass)return alert('Isi URL fungsi dan password di tab Pengaturan dulu');
  const a=AG(+$('ag').value),task=$('at').value.trim();if(!task)return alert('Tulis tugas dulu');
  const ctx={kas:kas(),produk:S.products.map(p=>({nama:p.name,tahap:p.stage,hpp:p.cost,harga:p.price,stok:p.stock,tren:p.trend,perputaran:p.turn,catatan:p.notes})),sistem:S.systems.map(s=>s.name+': '+s.status)};
  $('ab').disabled=true;$('ao').textContent='Agency bekerja...';
  try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,task,context:ctx})});
-  const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error||('HTTP '+r.status))+hintHttp(r.status));
   $('ao').textContent=d.reply+'\n\n['+d.provider+' · '+d.model+']';
   S.ai=S.ai||[];S.ai.unshift({t:Date.now(),agent:a.name,task,reply:d.reply});S.ai=S.ai.slice(0,20);log(a.div,a.name+' mengerjakan tugas AI');save()
- }catch(e){$('ao').textContent='Gagal: '+e.message}
+ }catch(e){$('ao').textContent='Gagal: '+(e.message==='Failed to fetch'?'tidak bisa menghubungi fungsi (cek URL di Pengaturan, internet, atau fungsi belum di-deploy)':e.message)}
  $('ab').disabled=false}
 function saveCo(){S.co=$('co').value.trim()||'Joy Karya Mandiri';log('Direktur','Nama perusahaan: '+S.co);done()}
 function saveRules(){S.rules={minMargin:Math.max(0,+$('rm').value||0),lowStock:Math.max(0,+$('rs').value||0),lowEnergy:Math.min(100,Math.max(0,+$('re').value||0)),reserve:Math.max(0,+$('rr').value||0)};log('Direktur','Peraturan kantor diperbarui');done()}
@@ -235,9 +237,9 @@ async function checkKeys(silent){const c=cfg();if(!c.url||!c.pass){if(!silent)al
  try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({action:'check'})});
   const d=await r.json().catch(()=>({}));
   if(r.status===401)res={t:Date.now(),server:{status:'invalid',detail:'Password kantor salah'}};
-  else if(!r.ok||!d.checks)res={t:Date.now(),server:{status:'error',detail:d.error||('HTTP '+r.status)}};
-  else res={t:Date.now(),server:{status:'valid',detail:'Fungsi terhubung'},gemini:d.checks.gemini,groq:d.checks.groq}
- }catch(e){res={t:Date.now(),server:{status:'error',detail:'Tidak bisa menghubungi fungsi: '+e.message}}}
+  else if(!r.ok||!d.checks)res={t:Date.now(),server:{status:'error',detail:(d.error||('HTTP '+r.status))+hintHttp(r.status)+' · '+c.url.replace(/^https?:\/\//,'')}};
+  else res={t:Date.now(),server:{status:'valid',detail:'Fungsi terhubung · '+c.url.replace(/^https?:\/\//,'')},gemini:d.checks.gemini,groq:d.checks.groq}
+ }catch(e){res={t:Date.now(),server:{status:'error',detail:'Tidak bisa menghubungi fungsi ('+(e.message==='Failed to fetch'?'cek URL, internet, atau deploy fungsi':e.message)+') · '+c.url.replace(/^https?:\/\//,'')}}}
  localStorage.setItem(KEYST,JSON.stringify(res));
  ['gemini','groq'].forEach(k=>{if(res[k]&&['invalid','expired'].includes(res[k].status)&&!(pv[k]&&pv[k].status===res[k].status))log('Instalasi','API key '+k+' bermasalah: '+res[k].status)});
  if(!silent||TAB!=='set')draw()}
