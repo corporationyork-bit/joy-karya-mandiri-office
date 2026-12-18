@@ -1,0 +1,76 @@
+const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type, x-office-pass','Access-Control-Allow-Methods':'POST, OPTIONS'};
+const json=(o:unknown,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{...cors,'Content-Type':'application/json'}});
+const GEMINI_DIV=['Direktur','Finance','Procurement','Product Development'];
+const SYSTEM=(n:string,d:string)=>`Kamu adalah "${n}", agency AI divisi ${d} di perusahaan Joy Karya Mandiri. Jawab dalam Bahasa Indonesia, ringkas dan praktis, berdasarkan konteks yang diberikan. Jangan mengarang angka yang tidak ada di konteks. Keputusan yang mengubah uang atau stok harus kamu tulis sebagai usulan untuk disetujui Founder.`;
+
+async function gemini(sys:string,user:string){
+  const model=Deno.env.get('GEMINI_MODEL')||'gemini-flash-latest';
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':Deno.env.get('GEMINI_API_KEY')||''},
+    body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}]})});
+  if(!r.ok)throw new Error('gemini '+r.status+' '+(await r.text()).slice(0,200));
+  const d=await r.json();
+  const text=(d.candidates?.[0]?.content?.parts||[]).map((p:any)=>p.text||'').join('');
+  return {text,model};
+}
+
+async function groq(sys:string,user:string){
+  const model=Deno.env.get('GROQ_MODEL')||'openai/gpt-oss-20b';
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+(Deno.env.get('GROQ_API_KEY')||'')},
+    body:JSON.stringify({model,messages:[{role:'system',content:sys},{role:'user',content:user}]})});
+  if(!r.ok)throw new Error('groq '+r.status+' '+(await r.text()).slice(0,200));
+  const d=await r.json();
+  return {text:d.choices?.[0]?.message?.content||'',model};
+}
+
+async function classify(r:Response){
+  if(r.ok)return {status:'valid',detail:'Key aktif'};
+  const t=await r.text();
+  let msg=t.slice(0,160);
+  try{msg=JSON.parse(t).error?.message||msg}catch(_){}
+  if(r.status===429)return {status:'limit',detail:'Kuota atau limit tercapai'};
+  if(/expired/i.test(msg))return {status:'expired',detail:msg};
+  if([400,401,403].includes(r.status))return {status:'invalid',detail:msg};
+  return {status:'error',detail:'HTTP '+r.status+' '+msg};
+}
+
+async function checkGemini(){
+  const key=Deno.env.get('GEMINI_API_KEY');
+  if(!key)return {status:'missing',detail:'Secret GEMINI_API_KEY belum diisi'};
+  try{return await classify(await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',{headers:{'x-goog-api-key':key}}))}
+  catch(e){return {status:'error',detail:(e as Error).message}}
+}
+
+async function checkGroq(){
+  const key=Deno.env.get('GROQ_API_KEY');
+  if(!key)return {status:'missing',detail:'Secret GROQ_API_KEY belum diisi'};
+  try{return await classify(await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+key}}))}
+  catch(e){return {status:'error',detail:(e as Error).message}}
+}
+
+Deno.serve(async(req:Request)=>{
+  if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
+  if(req.method!=='POST')return json({error:'Gunakan POST'},405);
+  const pass=Deno.env.get('OFFICE_PASS');
+  if(!pass||req.headers.get('x-office-pass')!==pass)return json({error:'Password salah'},401);
+  let b:any;
+  try{b=await req.json()}catch(_){return json({error:'JSON tidak valid'},400)}
+  if(b&&b.action==='check'){
+    const [g,q]=await Promise.all([checkGemini(),checkGroq()]);
+    return json({checks:{gemini:g,groq:q}});
+  }
+  const {agent,division,task,context}=b||{};
+  if(!agent||!task)return json({error:'agent dan task wajib diisi'},400);
+  const sys=SYSTEM(String(agent),String(division||'-'));
+  const user=`Konteks kantor (JSON):\n${JSON.stringify(context||{}).slice(0,6000)}\n\nTugas dari Founder:\n${String(task).slice(0,2000)}`;
+  const order:[string,(s:string,u:string)=>Promise<{text:string,model:string}>][]=GEMINI_DIV.includes(division)?[['gemini',gemini],['groq',groq]]:[['groq',groq],['gemini',gemini]];
+  const errs:string[]=[];
+  for(const [name,fn] of order){
+    try{const r=await fn(sys,user);if(r.text)return json({reply:r.text,provider:name,model:r.model})}
+    catch(e){errs.push((e as Error).message)}
+  }
+  return json({error:'Semua penyedia gagal: '+errs.join(' | ')},502);
+});
