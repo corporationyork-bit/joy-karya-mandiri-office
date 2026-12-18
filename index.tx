@@ -1,4 +1,4 @@
-const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type, x-office-pass','Access-Control-Allow-Methods':'POST, OPTIONS'};
+const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type, x-office-pass','Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
 const json=(o:unknown,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{...cors,'Content-Type':'application/json'}});
 const GEMINI_DIV=['Direktur','Finance','Procurement','Product Development'];
 const SYSTEM=(n:string,d:string)=>`Kamu adalah "${n}", agency AI divisi ${d} di perusahaan Joy Karya Mandiri. Jawab dalam Bahasa Indonesia, ringkas dan praktis, berdasarkan konteks yang diberikan. Jangan mengarang angka yang tidak ada di konteks. Keputusan yang mengubah uang atau stok harus kamu tulis sebagai usulan untuk disetujui Founder.`;
@@ -53,6 +53,7 @@ async function checkGroq(){
 
 Deno.serve(async(req:Request)=>{
   if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
+  if(req.method==='GET')return json({ok:true,info:'Fungsi agent aktif. Panggil dengan POST dan header x-office-pass.'});
   if(req.method!=='POST')return json({error:'Gunakan POST'},405);
   const pass=Deno.env.get('OFFICE_PASS');
   if(!pass||req.headers.get('x-office-pass')!==pass)return json({error:'Password salah'},401);
