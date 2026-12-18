@@ -12,7 +12,7 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;position:sticky;top:4
 nav button{white-space:nowrap;background:#fff;color:#5b5446;border:1px solid var(--line);border-radius:20px;padding:7px 12px;cursor:pointer}
 nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 nav b{background:#0001;border-radius:10px;padding:0 6px;margin-left:5px;font-size:11px}
-main{padding:12px;max-width:1100px;margin:auto}
+main{padding:12px;max-width:1100px;margin:auto;min-height:60vh}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #8a6f2d14}
 .grid .card{margin-bottom:0}
@@ -62,7 +62,7 @@ footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:cente
 </footer>
 
 <script>
-const KEY='agencyHQ_v1',$=id=>document.getElementById(id);
+const KEY='agencyHQ_v1',UNLOCK_K='agencyHQ_unlocked',TAB_K='agencyHQ_tab',$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -498,7 +498,10 @@ async function savePinSet(){
  log('Instalasi','PIN diubah');done();alert('PIN baru tersimpan');
 }
 let fails=0,until=0,idle=Date.now();const bump=()=>{idle=Date.now()};
-function lockNow(){applyLoginBg();$('lock').style.display='flex';$('lp').value='';$('lm').textContent=''}
+function lockNow(){
+ sessionStorage.removeItem(UNLOCK_K);
+ applyLoginBg();$('lock').style.display='flex';$('lp').value='';$('lm').textContent='';
+}
 async function unlock(){
  if(Date.now()<until){$('lm').style.color='#d64545';$('lm').textContent='Tunggu '+Math.ceil((until-Date.now())/1000)+' detik';return}
  const s=sec(),val=$('lp').value;let ok=false;
@@ -506,11 +509,18 @@ async function unlock(){
   if(s.hash)ok=(await hashPin(val,s.salt))===s.hash;
   else ok=(await hashPin(val,DEF_SALT))===(await getDefPinHash());
  }catch(e){}
- if(ok){fails=0;$('lock').style.display='none';$('lm').textContent='';bump()}
- else{fails++;$('lm').style.color='#d64545';$('lm').textContent='PIN salah ('+fails+')';$('lp').value='';if(fails>=5){until=Date.now()+30000;fails=0}}
+ if(ok){
+  fails=0;
+  sessionStorage.setItem(UNLOCK_K,'1');
+  $('lock').style.display='none';$('lm').textContent='';bump();
+ }else{
+  fails++;$('lm').style.color='#d64545';$('lm').textContent='PIN salah ('+fails+')';$('lp').value='';
+  if(fails>=5){until=Date.now()+30000;fails=0}
+ }
 }
 ['click','touchstart','keydown'].forEach(e=>addEventListener(e,bump,{passive:true}));
 setInterval(()=>{const m=+sec().auto||0;if(m>0&&Date.now()-idle>m*60000&&$('lock').style.display!=='flex')lockNow()},5000);
+
 async function checkKeys(silent){const c=cfg();if(!c.url||!c.pass){if(!silent)alert('Isi URL fungsi dan password dulu');return}
  const pv=keyst();let res;
  try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({action:'check'})});
@@ -529,14 +539,48 @@ function resetAll(){
 }
 
 function draw(){save();
+ localStorage.setItem(TAB_K,TAB);
+ if(location.hash!=='#'+TAB)history.replaceState(null,'','#'+TAB);
  $('nav').innerHTML=T.map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';draw()">${t[1]}${t[2]&&t[2]()?`<b>${t[2]()}</b>`:''}</button>`).join('');
  $('brand').textContent=(S.co||'Joy Karya Mandiri').toUpperCase();
  const kb=keyst(),bk=['gemini','groq'].filter(k=>kb[k]&&['invalid','expired'].includes(kb[k].status));
  $('main').innerHTML=(bk.length?`<div class="card" style="border-color:#d64545"><span class="tag bad">Perhatian</span> API key ${bk.map(k=>k==='gemini'?'Gemini':'Groq').join(' &amp; ')} bermasalah. Buka Pengaturan lalu tekan Cek API key.</div>`:'')+V[TAB]();
+ const activeBtn=$('nav').querySelector('button.on');
+ if(activeBtn)activeBtn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
  if(TAB==='kantor'){if(window.O3)O3.mount($('stage'),S);else $('stage').innerHTML='<p class="mut" style="padding:20px">3D belum termuat (butuh koneksi internet).</p>'}}
+
+// Swipe kiri/kanan untuk pindah modul ke sebelahnya
+(()=>{
+ const mainEl=$('main');
+ let sx=0,sy=0,st=0,inStage=false;
+ mainEl.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  const t=e.touches[0];
+  inStage=!!(e.target&&e.target.closest&&e.target.closest('#stage'));
+  sx=t.clientX;sy=t.clientY;st=Date.now();
+ },{passive:true});
+ mainEl.addEventListener('touchend',e=>{
+  if(inStage||!e.changedTouches.length)return;
+  const t=e.changedTouches[0];
+  const dx=t.clientX-sx,dy=t.clientY-sy,dt=Date.now()-st;
+  if(dt>700||Math.abs(dx)<75||Math.abs(dx)<Math.abs(dy)*1.4)return;
+  const idx=T.findIndex(x=>x[0]===TAB);
+  if(idx<0)return;
+  const next=dx<0?idx+1:idx-1;
+  if(next>=0&&next<T.length){TAB=T[next][0];draw();window.scrollTo({top:0,behavior:'smooth'})}
+ },{passive:true});
+})();
+
+const savedTab=(location.hash||'').replace(/^#/,'')||localStorage.getItem(TAB_K);
+if(savedTab&&T.some(t=>t[0]===savedTab))TAB=savedTab;
+
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
 applyLoginBg();
-lockNow();
+if(sec().hash && sessionStorage.getItem(UNLOCK_K)!=='1'){
+ lockNow();
+}else{
+ $('lock').style.display='none';
+}
 draw();
 pullCloud();
 setInterval(()=>{if(!syncTimer)pullCloud()},15000);
