@@ -7,7 +7,7 @@
 :root{--bg:#f6f3ee;--card:#fff;--line:#e8e0d1;--pri:#a67c1f;--ok:#0f9d6b;--bad:#d64545;--warn:#c98a10;--mut:#8a8374}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#2b2a28;font:14px system-ui}
 header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:#fffdf8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
-header b{font-family:Georgia,serif;letter-spacing:4px;color:var(--pri)}
+header b{font-family:Georgia,serif;letter-spacing:2px;font-size:15px;color:var(--pri)}
 nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;position:sticky;top:48px;background:var(--bg);z-index:2}
 nav button{white-space:nowrap;background:#fff;color:#5b5446;border:1px solid var(--line);border-radius:20px;padding:7px 12px;cursor:pointer}
 nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -28,7 +28,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
 .row:last-child{border:0}.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto;margin:0}
 </style></head><body>
-<header><b>AGENCY HQ</b><span class="mut" id="clock"></span></header>
+<header><b id="brand">JOY KARYA MANDIRI</b><span class="mut" id="clock"></span></header>
+<div id="lock" style="display:none;position:fixed;inset:0;background:#f6f3ee;z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center">
+<h2 id="lt0">Joy Karya Mandiri</h2><div class="mut">Masukkan PIN untuk membuka kantor</div>
+<input id="lp" type="password" inputmode="numeric" placeholder="PIN" style="max-width:220px;text-align:center;font-size:20px" onkeydown="if(event.key==='Enter')unlock()">
+<button class="b" onclick="unlock()">Buka</button><div id="lm" class="mut" style="color:#d64545"></div></div>
 <nav id="nav"></nav><main id="main"></main>
 <script>
 const KEY='agencyHQ_v1',$=id=>document.getElementById(id);
@@ -49,7 +53,14 @@ function seed(){const A=[];let n=0;
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?s:seed()}catch(e){return seed()}}
 let S=load(),TAB='ringkasan';
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
-const CFGK='agencyHQ_cfg',cfg=()=>{try{return JSON.parse(localStorage.getItem(CFGK))||{}}catch(e){return {}}};
+const normURL=u=>{u=(u||'').trim().replace(/\/+$/,'');if(!u)return u;if(!/^https?:\/\//.test(u))u='https://'+u;if(/\.supabase\.co$/.test(u))u+='/functions/v1/agent';else if(/\/functions\/v1$/.test(u))u+='/agent';return u};
+const hintHttp=s=>s===405?' (alamat bukan fungsi agent; harus berakhiran /functions/v1/agent)':s===404?' (fungsi agent belum ter-deploy atau namanya berbeda)':s===401?' (password kantor atau verifikasi JWT salah)':s===403?' (akses ditolak)':'';
+const CFGK='agencyHQ_cfg',cfg=()=>{try{const c=JSON.parse(localStorage.getItem(CFGK))||{};if(c.url)c.url=normURL(c.url);return c}catch(e){return {}}};
+const SECK='agencyHQ_sec',sec=()=>{try{return JSON.parse(localStorage.getItem(SECK))||{}}catch(e){return {}}};
+const setSec=o=>localStorage.setItem(SECK,JSON.stringify(Object.assign(sec(),o)));
+const KEYST='agencyHQ_keys',keyst=()=>{try{return JSON.parse(localStorage.getItem(KEYST))||{}}catch(e){return {}}};
+const RL=()=>Object.assign({minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000},S.rules||{});
+async function hashPin(pin,salt){const d=new TextEncoder().encode(salt+':'+pin);const x=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(x)).map(b=>b.toString(16).padStart(2,'0')).join('')}
 const uid=()=>++S.seq;
 const log=(div,msg)=>{S.logs.unshift({t:Date.now(),div,msg});S.logs=S.logs.slice(0,80)};
 const P=id=>S.products.find(p=>p.id==id),AG=id=>S.agents.find(a=>a.id==id);
@@ -58,7 +69,7 @@ const kas=()=>S.ledger.reduce((a,l)=>a+(l.type==='in'?l.amt:-l.amt),0);
 const SY=n=>S.systems.find(s=>s.name===n);
 const money=(type,desc,amt)=>S.ledger.unshift({id:uid(),t:Date.now(),type,desc,amt});
 const empty=t=>`<p class="mut">${t}</p>`;
-const T=[['ringkasan','Ringkasan'],['kantor','Kantor 3D'],['ai','Tanya AI'],['procurement','Procurement',()=>inS('riset').length+S.ideas.filter(i=>!i.done).length],['pdev','Product Dev',()=>inS('dev').length],['finance','Finance',()=>inS('harga').length],['produksi','Produksi',()=>inS('produksi').length],['qc','QC',()=>inS('qc').length],['gudang','Gudang'],['marketing','Marketing'],['recovery','Recovery'],['instalasi','Instalasi']];
+const T=[['ringkasan','Ringkasan'],['kantor','Kantor 3D'],['ai','Tanya AI'],['procurement','Procurement',()=>inS('riset').length+S.ideas.filter(i=>!i.done).length],['pdev','Product Dev',()=>inS('dev').length],['finance','Finance',()=>inS('harga').length],['produksi','Produksi',()=>inS('produksi').length],['qc','QC',()=>inS('qc').length],['gudang','Gudang'],['marketing','Marketing'],['recovery','Recovery'],['instalasi','Instalasi'],['set','Pengaturan']];
 
 const V={};
 V.ringkasan=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt,0),out=S.ledger.filter(l=>l.type==='out').reduce((a,l)=>a+l.amt,0);
@@ -108,7 +119,7 @@ V.qc=()=>{const L=['Spesifikasi sesuai desain','Tidak ada cacat produk','Kemasan
  ${L.map((l,i)=>`<label class="chk"><input type="checkbox" ${p.qc[i]?'checked':''} onchange="qcTog(${p.id},${i},this.checked)">${l}</label>`).join('')}
  <button class="b g" ${p.qc.every(x=>x)?'':'disabled'} onclick="release(${p.id})">Rilis ke Gudang</button><button class="b r" onclick="reject(${p.id})">Tolak &amp; kembalikan ke Produksi</button></div>`).join('')||'<div class="card">'+empty('Tidak ada produk menunggu QC.')+'</div>'}`};
 
-V.gudang=()=>{const g=inS('gudang');return `<h2>Gudang Penyimpanan</h2><div class="card">${g.map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span></span><span><b>${p.stock} unit</b> ${p.stock<10?'<span class="tag bad">Stok menipis</span>':'<span class="tag ok">Aman</span>'}</span></div>`).join('')||empty('Gudang kosong.')}</div>`};
+V.gudang=()=>{const g=inS('gudang');return `<h2>Gudang Penyimpanan</h2><div class="card">${g.map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span></span><span><b>${p.stock} unit</b> ${p.stock<RL().lowStock?'<span class="tag bad">Stok menipis</span>':'<span class="tag ok">Aman</span>'}</span></div>`).join('')||empty('Gudang kosong.')}</div>`};
 
 V.marketing=()=>{const g=inS('gudang').filter(p=>p.stock>0),app=SY('Aplikasi & Login').status==='OK';
  return `<h2>Marketing · Penjualan &amp; Ide Customer</h2>${app?'':'<div class="card"><span class="tag bad">Aplikasi gangguan</span> Penjualan ditutup sementara.</div>'}
@@ -116,8 +127,8 @@ V.marketing=()=>{const g=inS('gudang').filter(p=>p.stock>0),app=SY('Aplikasi & L
  <div class="card"><h3>Ide produk dari kebutuhan customer</h3><input id="it" placeholder="Contoh: Customer butuh tas dengan colokan USB"><input id="if" placeholder="Dari siapa / klien"><button class="b" onclick="addIdea()">Kirim ke Procurement</button></div>
  <div class="card"><h3>Riwayat penjualan</h3>${S.sales.slice(0,15).map(s=>`<div class="row"><span>${esc(s.name)} ×${s.qty}<br><span class="mut">${esc(s.buyer)} · ${fmt(s.t)}</span></span><b>${rp(s.total)}</b></div>`).join('')||empty('Belum ada penjualan.')}</div>`};
 
-V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button class="b" onclick="checkAll()">Cek rutin semua agency</button><button class="b w" onclick="dayTick()">Simulasi 1 hari kerja</button><div class="mut">Agency dengan energi di bawah 40 sebaiknya diistirahatkan. Agency Recovery siaga akan menggantikan sementara.</div></div>
- <div class="card">${S.agents.map(a=>{const low=a.energy<40,subN=a.sub?AG(a.sub).name:'',forN=a.subFor?AG(a.subFor).name:'';
+V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button class="b" onclick="checkAll()">Cek rutin semua agency</button><button class="b w" onclick="dayTick()">Simulasi 1 hari kerja</button><div class="mut">Agency dengan energi di bawah ${RL().lowEnergy} sebaiknya diistirahatkan. Agency Recovery siaga akan menggantikan sementara.</div></div>
+ <div class="card">${S.agents.map(a=>{const low=a.energy<RL().lowEnergy,subN=a.sub?AG(a.sub).name:'',forN=a.subFor?AG(a.subFor).name:'';
  return `<div class="row"><span><b>${esc(a.name)}</b> <span class="mut">${esc(a.div)}</span><div class="bar" style="width:140px"><i style="width:${a.energy}%;background:${low?'#d64545':'#0f9d6b'}"></i></div><span class="mut">Energi ${Math.round(a.energy)}${a.last?' · cek '+fmt(a.last):''}</span>${subN?`<br><span class="tag warn">Digantikan ${esc(subN)}</span>`:''}${forN?`<br><span class="tag warn">Menggantikan ${esc(forN)}</span>`:''}</span>
  <span><span class="tag ${a.status==='Istirahat'?'bad':a.status==='Bertugas'?'warn':'ok'}">${a.status==='Sehat'&&a.div==='Recovery'?'Siaga':a.status}</span> ${a.status==='Sehat'&&a.div!=='Recovery'&&a.div!=='Founder'?`<button class="b ${low?'r':'d'}" onclick="rest(${a.id})">Istirahatkan</button>`:''}${a.status==='Istirahat'?`<button class="b g" onclick="heal(${a.id})">Pulihkan</button>`:''}</span></div>`}).join('')}</div>`;
 
@@ -130,9 +141,31 @@ V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
 
 V.instalasi=()=>`<h2>Instalasi · Sistem &amp; Keamanan</h2><div class="card"><button class="b" onclick="secCheck()">Audit keamanan</button><button class="b g" onclick="backup()">Backup (unduh)</button><label class="b w" style="display:inline-block">Restore<input type="file" accept=".json" hidden onchange="restore(this)"></label>
  <div class="mut">Data tersimpan otomatis di perangkat, jadi saat halaman di-refresh tidak ada data hilang dan Anda tidak perlu masuk ulang.</div></div>
- <div class="card"><h3>Koneksi AI</h3><input id="cu" placeholder="URL fungsi, contoh https://abcd.supabase.co/functions/v1/agent" value="${esc(cfg().url||'')}"><input id="cp" type="password" placeholder="Password kantor (OFFICE_PASS)" value="${esc(cfg().pass||'')}"><button class="b" onclick="saveCfg()">Simpan koneksi</button><div class="mut">Disimpan hanya di perangkat ini. Key Gemini dan Groq tidak pernah ada di halaman ini.</div></div>
  <div class="card">${S.systems.map(s=>`<div class="row"><span><b>${s.name}</b><br><span class="mut">Dicek ${fmt(s.last)}</span></span><span><span class="tag ${s.status==='OK'?'ok':'bad'}">${s.status}</span> <button class="b ${s.status==='OK'?'d':'g'}" onclick="togSys('${s.name}')">${s.status==='OK'?'Simulasi gangguan':'Pulihkan'}</button></span></div>`).join('')}</div>
  <div class="card"><h3>Log insiden</h3>${S.logs.filter(l=>l.div==='Instalasi').slice(0,12).map(l=>`<div class="row"><span>${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')||empty('Belum ada insiden.')}</div>`;
+
+V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg();
+ const st=x=>{const m={valid:['ok','Valid'],expired:['bad','Kedaluwarsa'],invalid:['bad','Tidak valid'],limit:['warn','Limit tercapai'],missing:['warn','Belum diisi'],error:['warn','Gagal dicek']},z=m[x&&x.status]||['warn','Belum dicek'];return `<span class="tag ${z[0]}">${z[1]}</span>`};
+ const kr=(n,x)=>`<div class="row"><span><b>${n}</b><br><span class="mut">${esc((x&&x.detail)||'-')}</span></span>${st(x)}</div>`;
+ return `<h2>Pengaturan · Peraturan Kantor</h2>
+ <div class="card"><h3>Profil perusahaan</h3><input id="co" value="${esc(S.co||'Joy Karya Mandiri')}"><button class="b" onclick="saveCo()">Simpan nama</button></div>
+ <div class="card"><h3>Peraturan operasional</h3><div class="grid">
+ <div><label class="mut">Margin minimum (%)</label><input id="rm" type="number" value="${r.minMargin}"></div>
+ <div><label class="mut">Batas stok menipis (unit)</label><input id="rs" type="number" value="${r.lowStock}"></div>
+ <div><label class="mut">Energi wajib istirahat (di bawah)</label><input id="re" type="number" value="${r.lowEnergy}"></div>
+ <div><label class="mut">Kas minimum yang dijaga (Rp)</label><input id="rr" type="number" value="${r.reserve}"></div></div>
+ <button class="b" onclick="saveRules()">Simpan peraturan</button><div class="mut">Harga di bawah margin minimum dan produksi yang menghabiskan kas minimum akan ditolak Finance.</div></div>
+ <div class="card"><h3>Keamanan · PIN</h3><div class="mut">Status: ${s.hash?'<span class="tag ok">PIN aktif</span>':'<span class="tag warn">Belum ada PIN</span>'}</div>
+ ${s.hash?'<input id="pc" type="password" inputmode="numeric" placeholder="PIN lama">':'<input id="pc" type="hidden">'}
+ <input id="pn" type="password" inputmode="numeric" placeholder="PIN baru (4-8 angka)"><input id="pr" type="password" inputmode="numeric" placeholder="Ulangi PIN baru">
+ <button class="b" onclick="savePin()">${s.hash?'Ganti PIN':'Pasang PIN'}</button>${s.hash?'<button class="b r" onclick="delPin()">Hapus PIN</button>':''}
+ <label class="mut">Kunci otomatis saat tidak dipakai</label><select id="pa" onchange="saveAuto()">${[[0,'Mati'],[1,'1 menit'],[5,'5 menit'],[15,'15 menit']].map(o=>`<option value="${o[0]}" ${(+s.auto||0)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+ <div class="mut">PIN hanya mengunci tampilan di perangkat ini. Perlindungan AI memakai password kantor di server.</div></div>
+ <div class="card"><h3>Koneksi AI &amp; status API key</h3><input id="cu" placeholder="URL fungsi, contoh https://abcd.supabase.co/functions/v1/agent" value="${esc(c.url||'')}"><input id="cp" type="password" placeholder="Password kantor (OFFICE_PASS)" value="${esc(c.pass||'')}">
+ <button class="b" onclick="saveCfg()">Simpan koneksi</button><button class="b g" onclick="checkKeys()">Cek API key sekarang</button>
+ ${kr('Server fungsi',k.server)}${kr('Gemini',k.gemini)}${kr('Groq',k.groq)}
+ <div class="mut">Terakhir dicek: ${k.t?fmt(k.t):'belum pernah'} · pengecekan otomatis saat dibuka dan tiap 6 jam.</div>
+ <div class="mut">Mengganti key: buka Supabase → Edge Functions → Secrets, ubah GEMINI_API_KEY atau GROQ_API_KEY, lalu tekan Cek. Key tidak pernah disimpan di aplikasi ini.</div></div>`};
 
 V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Recovery'&&a.div!=='Founder'),vs=['Atas','Ruang Kerja','Direktur','Founder','Diskusi','Recovery','Instalasi','Produksi','Gudang'];
  return `<h2>Kantor 3D · Status Langsung</h2><div class="card"><div>${vs.map(v=>`<button class="b d" onclick="window.O3&&O3.view('${v}')">${v}</button>`).join('')}</div>
@@ -149,8 +182,8 @@ function toDev(id){const p=P(id);p.stage='dev';log('Procurement',p.name+' dikiri
 function delP(id){S.products=S.products.filter(p=>p.id!=id);done()}
 function toFin(id){const p=P(id),c=+$('c'+id).value;if(!(c>0))return alert('Isi estimasi HPP');p.notes=$('n'+id).value;p.cost=c;p.stage='harga';log('Product Development',p.name+' disempurnakan, dikirim ke Finance');done()}
 function sug(id){const p=P(id),m=+$('m'+id).value||0,v=Math.round(p.cost*(1+m/100));$('s'+id).textContent=rp(v);$('h'+id).value=v}
-function setHarga(id){const p=P(id),h=+$('h'+id).value,q=+$('q'+id).value;if(!(h>p.cost))return alert('Harga harus di atas HPP');if(!(q>0))return alert('Isi jumlah produksi');
- if(p.cost*q>kas())return alert('Kas tidak cukup untuk biaya produksi '+rp(p.cost*q));p.price=h;p.qty=q;p.progress=0;p.stage='produksi';log('Finance',p.name+' harga '+rp(h)+', produksi '+q+' unit');done()}
+function setHarga(id){const p=P(id),h=+$('h'+id).value,q=+$('q'+id).value;if(!(h>p.cost))return alert('Harga harus di atas HPP');if(h<p.cost*(1+RL().minMargin/100))return alert('Margin di bawah batas peraturan ('+RL().minMargin+'%)');if(!(q>0))return alert('Isi jumlah produksi');
+ if(kas()-p.cost*q<RL().reserve)return alert('Kas tidak cukup. Biaya '+rp(p.cost*q)+', kas minimum yang dijaga '+rp(RL().reserve));p.price=h;p.qty=q;p.progress=0;p.stage='produksi';log('Finance',p.name+' harga '+rp(h)+', produksi '+q+' unit');done()}
 function addLedger(){const a=+$('la').value,d=$('ld').value.trim();if(!(a>0)||!d)return alert('Lengkapi data');money($('lt').value,d,a);log('Finance','Transaksi: '+d);done()}
 function step(id){const p=P(id);if(SY('Mesin Produksi').status!=='OK')return alert('Mesin produksi gangguan');p.progress=Math.min(100,p.progress+25);
  if(p.progress>=100){money('out','Biaya produksi '+p.name+' ×'+p.qty,p.cost*p.qty);p.stage='qc';p.qc=[0,0,0,0];log('Produksi',p.name+' selesai diproduksi, dikirim ke QC')}else log('Produksi',p.name+' progres '+p.progress+'%');done()}
@@ -160,7 +193,7 @@ function reject(id){const p=P(id);p.stage='produksi';p.progress=50;p.qc=[0,0,0,0
 function sell(){if(SY('Aplikasi & Login').status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value;if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
  p.stock-=q;const total=q*p.price;S.sales.unshift({t:Date.now(),name:p.name,qty:q,buyer:$('sb').value||'Umum',total});money('in','Penjualan '+p.name+' ×'+q,total);log('Marketing','Terjual '+p.name+' ×'+q);done()}
 function addIdea(){const t=$('it').value.trim();if(!t)return alert('Isi ide');S.ideas.push({id:uid(),text:t,from:$('if').value||'Customer',done:false});log('Marketing','Ide produk baru dikirim ke Procurement');done()}
-function checkAll(){const n=Date.now();let low=0;S.agents.forEach(a=>{a.last=n;if(a.energy<40&&a.status==='Sehat')low++});log('Recovery','Cek rutin selesai, '+low+' agency perlu istirahat');done();if(low)alert(low+' agency perlu istirahat')}
+function checkAll(){const n=Date.now();let low=0;S.agents.forEach(a=>{a.last=n;if(a.energy<RL().lowEnergy&&a.status==='Sehat')low++});log('Recovery','Cek rutin selesai, '+low+' agency perlu istirahat');done();if(low)alert(low+' agency perlu istirahat')}
 function dayTick(){S.agents.forEach(a=>{a.energy=a.status==='Istirahat'?Math.min(100,a.energy+30):Math.max(0,a.energy-(10+Math.random()*20))});log('Recovery','Simulasi 1 hari kerja');done()}
 function rest(id){const a=AG(id),r=S.agents.find(x=>x.div==='Recovery'&&x.status==='Sehat'&&!x.subFor);if(!r)return alert('Tidak ada agency Recovery siaga');
  a.status='Istirahat';a.sub=r.id;r.status='Bertugas';r.subFor=a.id;log('Recovery',a.name+' istirahat, digantikan '+r.name);done()}
@@ -169,25 +202,60 @@ function togSys(n){const s=SY(n);s.status=s.status==='OK'?'Gangguan':'OK';s.last
 function secCheck(){const bad=S.systems.filter(s=>s.status!=='OK');S.systems.forEach(s=>s.last=Date.now());log('Instalasi',bad.length?'Audit: '+bad.length+' sistem bermasalah':'Audit keamanan: tidak ada celah');done()}
 function backup(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-agency-'+Date.now()+'.json';a.click();log('Instalasi','Backup data diunduh');done()}
 function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.products)throw 0;S=d;log('Instalasi','Data dipulihkan dari backup');done()}catch(e){alert('File backup tidak valid')}};r.readAsText(f)}
-function saveCfg(){localStorage.setItem(CFGK,JSON.stringify({url:$('cu').value.trim(),pass:$('cp').value}));alert('Koneksi AI tersimpan')}
-async function askAgent(){const c=cfg();if(!c.url||!c.pass)return alert('Isi URL fungsi dan password di tab Instalasi dulu');
+function saveCfg(){const u=normURL($('cu').value);localStorage.setItem(CFGK,JSON.stringify({url:u,pass:$('cp').value}));$('cu').value=u;alert('Koneksi AI tersimpan:\n'+u)}
+async function askAgent(){const c=cfg();if(!c.url||!c.pass)return alert('Isi URL fungsi dan password di tab Pengaturan dulu');
  const a=AG(+$('ag').value),task=$('at').value.trim();if(!task)return alert('Tulis tugas dulu');
  const ctx={kas:kas(),produk:S.products.map(p=>({nama:p.name,tahap:p.stage,hpp:p.cost,harga:p.price,stok:p.stock,tren:p.trend,perputaran:p.turn,catatan:p.notes})),sistem:S.systems.map(s=>s.name+': '+s.status)};
  $('ab').disabled=true;$('ao').textContent='Agency bekerja...';
  try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,task,context:ctx})});
-  const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error||('HTTP '+r.status))+hintHttp(r.status));
   $('ao').textContent=d.reply+'\n\n['+d.provider+' · '+d.model+']';
   S.ai=S.ai||[];S.ai.unshift({t:Date.now(),agent:a.name,task,reply:d.reply});S.ai=S.ai.slice(0,20);log(a.div,a.name+' mengerjakan tugas AI');save()
- }catch(e){$('ao').textContent='Gagal: '+e.message}
+ }catch(e){$('ao').textContent='Gagal: '+(e.message==='Failed to fetch'?'tidak bisa menghubungi fungsi (cek URL di Pengaturan, internet, atau fungsi belum di-deploy)':e.message)}
  $('ab').disabled=false}
+function saveCo(){S.co=$('co').value.trim()||'Joy Karya Mandiri';log('Direktur','Nama perusahaan: '+S.co);done()}
+function saveRules(){S.rules={minMargin:Math.max(0,+$('rm').value||0),lowStock:Math.max(0,+$('rs').value||0),lowEnergy:Math.min(100,Math.max(0,+$('re').value||0)),reserve:Math.max(0,+$('rr').value||0)};log('Direktur','Peraturan kantor diperbarui');done()}
+async function savePin(){const cur=$('pc').value,n1=$('pn').value,n2=$('pr').value,s=sec();
+ if(s.hash){let ok=false;try{ok=(await hashPin(cur,s.salt))===s.hash}catch(e){}if(!ok)return alert('PIN lama salah')}
+ if(!/^\d{4,8}$/.test(n1))return alert('PIN baru harus 4-8 angka');if(n1!==n2)return alert('Konfirmasi PIN tidak sama');
+ const salt=Math.random().toString(36).slice(2)+Date.now();
+ try{setSec({salt,hash:await hashPin(n1,salt)})}catch(e){return alert('Browser ini tidak mendukung PIN (butuh https)')}
+ log('Instalasi','PIN diubah');done();alert('PIN tersimpan')}
+async function delPin(){const s=sec();if(!s.hash)return;let ok=false;try{ok=(await hashPin($('pc').value,s.salt))===s.hash}catch(e){}
+ if(!ok)return alert('Isi PIN lama dengan benar');localStorage.removeItem(SECK);log('Instalasi','PIN dihapus');done()}
+function saveAuto(){setSec({auto:+$('pa').value});alert('Kunci otomatis tersimpan')}
+let fails=0,until=0,idle=Date.now();const bump=()=>{idle=Date.now()};
+function lockNow(){if(sec().hash){$('lock').style.display='flex';$('lp').value=''}}
+async function unlock(){if(Date.now()<until){$('lm').textContent='Tunggu '+Math.ceil((until-Date.now())/1000)+' detik';return}
+ const s=sec();let ok=false;try{ok=(await hashPin($('lp').value,s.salt))===s.hash}catch(e){}
+ if(ok){fails=0;$('lock').style.display='none';$('lm').textContent='';bump()}
+ else{fails++;$('lm').textContent='PIN salah ('+fails+')';$('lp').value='';if(fails>=5){until=Date.now()+30000;fails=0}}}
+['click','touchstart','keydown'].forEach(e=>addEventListener(e,bump,{passive:true}));
+setInterval(()=>{const m=+sec().auto||0;if(m>0&&sec().hash&&Date.now()-idle>m*60000&&$('lock').style.display!=='flex')lockNow()},5000);
+async function checkKeys(silent){const c=cfg();if(!c.url||!c.pass){if(!silent)alert('Isi URL fungsi dan password dulu');return}
+ const pv=keyst();let res;
+ try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({action:'check'})});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401)res={t:Date.now(),server:{status:'invalid',detail:'Password kantor salah'}};
+  else if(!r.ok||!d.checks)res={t:Date.now(),server:{status:'error',detail:(d.error||('HTTP '+r.status))+hintHttp(r.status)+' · '+c.url.replace(/^https?:\/\//,'')}};
+  else res={t:Date.now(),server:{status:'valid',detail:'Fungsi terhubung · '+c.url.replace(/^https?:\/\//,'')},gemini:d.checks.gemini,groq:d.checks.groq}
+ }catch(e){res={t:Date.now(),server:{status:'error',detail:'Tidak bisa menghubungi fungsi ('+(e.message==='Failed to fetch'?'cek URL, internet, atau deploy fungsi':e.message)+') · '+c.url.replace(/^https?:\/\//,'')}}}
+ localStorage.setItem(KEYST,JSON.stringify(res));
+ ['gemini','groq'].forEach(k=>{if(res[k]&&['invalid','expired'].includes(res[k].status)&&!(pv[k]&&pv[k].status===res[k].status))log('Instalasi','API key '+k+' bermasalah: '+res[k].status)});
+ if(!silent||TAB!=='set')draw()}
 function resetAll(){if(confirm('Hapus semua data dan mulai dari awal?')){localStorage.removeItem(KEY);S=seed();done()}}
 
 function draw(){save();
  $('nav').innerHTML=T.map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';draw()">${t[1]}${t[2]&&t[2]()?`<b>${t[2]()}</b>`:''}</button>`).join('');
- $('main').innerHTML=V[TAB]();
+ $('brand').textContent=(S.co||'Joy Karya Mandiri').toUpperCase();
+ const kb=keyst(),bk=['gemini','groq'].filter(k=>kb[k]&&['invalid','expired'].includes(kb[k].status));
+ $('main').innerHTML=(bk.length?`<div class="card" style="border-color:#d64545"><span class="tag bad">Perhatian</span> API key ${bk.map(k=>k==='gemini'?'Gemini':'Groq').join(' &amp; ')} bermasalah. Buka Pengaturan lalu tekan Cek API key.</div>`:'')+V[TAB]();
  if(TAB==='kantor'){if(window.O3)O3.mount($('stage'),S);else $('stage').innerHTML='<p class="mut" style="padding:20px">3D belum termuat (butuh koneksi internet).</p>'}}
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
+if(sec().hash)lockNow();
 draw();
+setTimeout(()=>{const k=keyst();if(cfg().url&&(!k.t||Date.now()-k.t>6*36e5))checkKeys(true)},1500);
+setInterval(()=>{if(cfg().url)checkKeys(true)},6*36e5);
 </script><script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
