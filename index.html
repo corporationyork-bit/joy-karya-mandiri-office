@@ -12,7 +12,7 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;position:sticky;top:4
 nav button{white-space:nowrap;background:#fff;color:#5b5446;border:1px solid var(--line);border-radius:20px;padding:7px 12px;cursor:pointer}
 nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 nav b{background:#0001;border-radius:10px;padding:0 6px;margin-left:5px;font-size:11px}
-main{padding:12px;max-width:1100px;margin:auto;min-height:60vh}
+main{padding:12px;max-width:1100px;margin:auto;min-height:60vh;touch-action:pan-y;transition:transform .16s ease,opacity .16s ease}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #8a6f2d14}
 .grid .card{margin-bottom:0}
@@ -549,26 +549,90 @@ function draw(){save();
  if(activeBtn)activeBtn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
  if(TAB==='kantor'){if(window.O3)O3.mount($('stage'),S);else $('stage').innerHTML='<p class="mut" style="padding:20px">3D belum termuat (butuh koneksi internet).</p>'}}
 
-// Swipe kiri/kanan untuk pindah modul ke sebelahnya
+// Swipe kiri/kanan untuk pindah modul ke sebelahnya (PointerEvent + Touch fallback)
 (()=>{
  const mainEl=$('main');
- let sx=0,sy=0,st=0,inStage=false;
- mainEl.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1)return;
-  const t=e.touches[0];
-  inStage=!!(e.target&&e.target.closest&&e.target.closest('#stage'));
-  sx=t.clientX;sy=t.clientY;st=Date.now();
- },{passive:true});
- mainEl.addEventListener('touchend',e=>{
-  if(inStage||!e.changedTouches.length)return;
-  const t=e.changedTouches[0];
-  const dx=t.clientX-sx,dy=t.clientY-sy,dt=Date.now()-st;
-  if(dt>700||Math.abs(dx)<75||Math.abs(dx)<Math.abs(dy)*1.4)return;
+ let active=false,pid=null,sx=0,sy=0,st=0,inStage=false,lockedDir=null;
+
+ function goTab(dir){
   const idx=T.findIndex(x=>x[0]===TAB);
   if(idx<0)return;
-  const next=dx<0?idx+1:idx-1;
-  if(next>=0&&next<T.length){TAB=T[next][0];draw();window.scrollTo({top:0,behavior:'smooth'})}
- },{passive:true});
+  const next=idx+dir;
+  if(next<0||next>=T.length)return;
+  TAB=T[next][0];
+  draw();
+  window.scrollTo({top:0,behavior:'instant'});
+  mainEl.style.transform=`translateX(${dir>0?28:-28}px)`;
+  mainEl.style.opacity='.65';
+  requestAnimationFrame(()=>{
+   mainEl.style.transform='';
+   mainEl.style.opacity='';
+  });
+ }
+
+ function onStart(x,y,target){
+  inStage=!!(target&&target.closest&&(target.closest('#stage')||target.closest('input,textarea,select,.chatbox,nav')));
+  active=!inStage;
+  lockedDir=null;
+  sx=x;sy=y;st=Date.now();
+ }
+
+ function onMove(x,y,e){
+  if(!active)return;
+  const dx=x-sx,dy=y-sy;
+  if(!lockedDir&&(Math.abs(dx)>12||Math.abs(dy)>12)){
+   lockedDir=Math.abs(dx)>Math.abs(dy)?'h':'v';
+  }
+  if(lockedDir==='h'){
+   const clamped=Math.max(-90,Math.min(90,dx*0.35));
+   mainEl.style.transform=`translateX(${clamped}px)`;
+   if(e&&e.cancelable)e.preventDefault();
+  }
+ }
+
+ function onEnd(x,y){
+  if(!active){active=false;return}
+  const dx=x-sx,dy=y-sy,dt=Date.now()-st;
+  mainEl.style.transform='';
+  mainEl.style.opacity='';
+  active=false;
+  if(lockedDir!=='h')return;
+  if(dt>1500)return;
+  if(Math.abs(dx)>=55&&Math.abs(dx)>=Math.abs(dy)*1.05){
+   goTab(dx<0?1:-1);
+  }
+ }
+
+ if(window.PointerEvent){
+  mainEl.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button!==0)return;
+   pid=e.pointerId;
+   onStart(e.clientX,e.clientY,e.target);
+  },{passive:true});
+  mainEl.addEventListener('pointermove',e=>{
+   if(e.pointerId!==pid)return;
+   onMove(e.clientX,e.clientY,e);
+  },{passive:false});
+  const endP=e=>{if(e.pointerId!==pid)return;pid=null;onEnd(e.clientX,e.clientY)};
+  mainEl.addEventListener('pointerup',endP,{passive:true});
+  mainEl.addEventListener('pointercancel',endP,{passive:true});
+ }else{
+  mainEl.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1)return;
+   const t=e.touches[0];
+   onStart(t.clientX,t.clientY,e.target);
+  },{passive:true});
+  mainEl.addEventListener('touchmove',e=>{
+   if(e.touches.length!==1)return;
+   const t=e.touches[0];
+   onMove(t.clientX,t.clientY,e);
+  },{passive:false});
+  mainEl.addEventListener('touchend',e=>{
+   if(!e.changedTouches.length)return;
+   const t=e.changedTouches[0];
+   onEnd(t.clientX,t.clientY);
+  },{passive:true});
+ }
 })();
 
 const savedTab=(location.hash||'').replace(/^#/,'')||localStorage.getItem(TAB_K);
