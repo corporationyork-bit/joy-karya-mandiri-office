@@ -51,7 +51,7 @@ function seed(){const A=[];let n=0;
   ledger:[{id:1,t:Date.now(),type:'in',desc:'Modal awal',amt:50000000}],sales:[],ideas:[],logs:[{t:Date.now(),div:'Direktur',msg:'Kantor dibuka'}],note:'',
   systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?s:seed()}catch(e){return seed()}}
-let S=load(),TAB='ringkasan';
+let S=load(),TAB='ringkasan',LAST_AI=null;
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 
 // ===== CLOUD SYNC SUPABASE =====
@@ -192,7 +192,13 @@ V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
  return `<h2>Tanya Agency · AI Sungguhan</h2><div class="card"><label class="mut">Pilih agency</label><select id="ag">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})</option>`).join('')}</select>
  <label class="mut">Tugas</label><textarea id="at" rows="4" placeholder="Contoh: Analisis produk Lampu Meja Mini dan usulkan harga jual"></textarea>
  <button class="b" id="ab" onclick="askAgent()">Kirim tugas</button><div class="mut">Direktur, Finance, Procurement &amp; Product Dev memakai Gemini; divisi lain memakai Groq. Hasil berupa usulan untuk disetujui Founder.</div></div>
- <div class="card"><h3>Jawaban</h3><pre id="ao" style="white-space:pre-wrap;font:inherit;margin:0">Belum ada tugas.</pre></div>
+ <div class="card"><h3>Jawaban</h3><pre id="ao" style="white-space:pre-wrap;font:inherit;margin:0">Belum ada tugas.</pre>
+ <div id="ai-actions" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+   <div class="mut" style="margin-bottom:6px">Setujui &amp; terapkan usulan AI ke kantor:</div>
+   <button class="b g" onclick="applyAI('riset')">+ Jadikan Riset Produk</button>
+   <button class="b" onclick="applyAI('note')">+ Simpan ke Catatan Direktur</button>
+   <button class="b w" onclick="applyAI('idea')">+ Kirim sebagai Ide Customer</button>
+ </div></div>
  <div class="card"><h3>Riwayat tugas AI</h3>${(S.ai||[]).slice(0,8).map(x=>`<div class="row"><span><b>${esc(x.agent)}</b><br><span class="mut">${esc(x.task)}</span></span><span class="mut">${fmt(x.t)}</span></div>`).join('')||empty('Belum ada.')}</div>`};
 
 V.instalasi=()=>`<h2>Instalasi · Sistem &amp; Keamanan</h2><div class="card"><button class="b" onclick="secCheck()">Audit keamanan</button><button class="b g" onclick="backup()">Backup (unduh)</button><label class="b w" style="display:inline-block">Restore<input type="file" accept=".json" hidden onchange="restore(this)"></label>
@@ -266,9 +272,33 @@ async function askAgent(){const c=cfg();if(!c.url||!c.pass)return alert('Isi URL
  try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,task,context:ctx})});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error||('HTTP '+r.status))+hintHttp(r.status));
   $('ao').textContent=d.reply+'\n\n['+d.provider+' · '+d.model+']';
+  LAST_AI={agent:a.name,div:a.div,task,reply:d.reply};
+  const act=$('ai-actions');if(act)act.style.display='block';
   S.ai=S.ai||[];S.ai.unshift({t:Date.now(),agent:a.name,task,reply:d.reply});S.ai=S.ai.slice(0,20);log(a.div,a.name+' mengerjakan tugas AI');save();pushCloud()
  }catch(e){$('ao').textContent='Gagal: '+(e.message==='Failed to fetch'?'tidak bisa menghubungi fungsi (cek URL di Pengaturan, internet, atau fungsi belum di-deploy)':e.message)}
  $('ab').disabled=false}
+function applyAI(kind){
+  if(!LAST_AI)return alert('Belum ada usulan AI.');
+  const {agent,task,reply}=LAST_AI;
+  if(kind==='riset'){
+    const nama=prompt('Nama produk untuk masuk ke Riset Procurement:',task.slice(0,60));
+    if(!nama)return;
+    const trend=Math.min(10,Math.max(1,+prompt('Skor tren pasar (1-10):','8')||7));
+    const turn=Math.min(10,Math.max(1,+prompt('Skor kecepatan perputaran (1-10):','8')||7));
+    S.products.push(mk(uid(),nama.trim(),'riset',{trend,turn,notes:reply.slice(0,500)}));
+    log('Procurement',`${agent} menambahkan riset dari AI: ${nama.trim()}`);
+    done();alert('Masuk ke tab Procurement (Riset).');
+  }else if(kind==='note'){
+    const stempel=`[${fmt(Date.now())} · ${agent}]\n${reply.slice(0,800)}`;
+    S.note=S.note?`${stempel}\n\n${S.note}`:stempel;
+    log('Direktur',`Catatan Direktur diperbarui dari usulan ${agent}`);
+    done();alert('Masuk ke Catatan Direktur di tab Ringkasan.');
+  }else if(kind==='idea'){
+    S.ideas.push({id:uid(),text:task.trim()||reply.slice(0,120),from:`AI · ${agent}`,done:false});
+    log('Marketing',`Ide baru dari ${agent} dikirim ke Procurement`);
+    done();alert('Masuk ke daftar Ide Customer di Procurement.');
+  }
+}
 function saveCo(){S.co=$('co').value.trim()||'Joy Karya Mandiri';log('Direktur','Nama perusahaan: '+S.co);done()}
 function saveRules(){S.rules={minMargin:Math.max(0,+$('rm').value||0),lowStock:Math.max(0,+$('rs').value||0),lowEnergy:Math.min(100,Math.max(0,+$('re').value||0)),reserve:Math.max(0,+$('rr').value||0)};log('Direktur','Peraturan kantor diperbarui');done()}
 async function savePin(){const cur=$('pc').value,n1=$('pn').value,n2=$('pr').value,s=sec();
