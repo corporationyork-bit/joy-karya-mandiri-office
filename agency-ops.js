@@ -100,3 +100,92 @@ const auto=()=>{const n=plan();if(n){save();pushCloud();draw()}};
 setTimeout(()=>{auto();draw()},2500);
 setInterval(auto,30*60000);
 })();
+
+/* ===== TAHAP 2: PRODUKSI MENULIS ISI PRODUK NYATA LEWAT AI ===== */
+(()=>{
+const SEC=['Kerangka dan daftar isi','Isi bagian utama 1','Isi bagian utama 2 beserta contoh praktis','Penutup, checklist, bonus, dan deskripsi jual'];
+const BUSY={};let chain=Promise.resolve();
+const ops=()=>{S.ops=S.ops||{q:[],brief:'',briefT:0,last:0};return S.ops};
+const lang=()=>ops().lang||'id';
+const okSec=s=>!!(s&&s.length>80);
+const nOk=p=>(p.content||[]).filter(okSec).length;
+const needDraw=()=>['produksi','qc','gudang','persetujuan'].includes(TAB);
+const docText=p=>(p.content||[]).map((s,i)=>okSec(s)?'## '+SEC[i].toUpperCase()+'\n\n'+s:'').filter(Boolean).join('\n\n');
+
+async function callAI(p,i){
+ const c=cfg();
+ const prev=(p.content||[]).slice(0,i).filter(okSec).join('\n\n').slice(-3500);
+ const bhs=lang()==='en'
+  ?'Tulis isi produk dalam bahasa Inggris yang natural untuk pasar global. Setelah selesai, beri garis pemisah "--- TERJEMAHAN INDONESIA ---" lalu tulis terjemahan lengkapnya dalam bahasa Indonesia.'
+  :'Tulis dalam bahasa Indonesia yang jelas.';
+ const task='Anda tim Produksi Joy Karya Mandiri. Produk digital: "'+p.name+'". '+(p.notes||'')+'\nTulis BAGIAN '+(i+1)+' dari 4: '+SEC[i]+'. '+bhs+'\nSyarat: isi nyata dan langsung bisa dipakai pembeli, bukan sekadar rencana; tanpa basa-basi pembuka; minimal 400 kata; jangan mengarang fakta, data, atau klaim hasil.'+(prev?'\n\nBagian sebelumnya (jaga konsistensi, jangan diulang):\n'+prev:'');
+ const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:'Produksi',division:'Produksi',provider:'auto',task,context:{produk:p.name}})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||!d.reply)throw new Error((d.error||('HTTP '+r.status))+hintHttp(r.status));
+ return d.reply;
+}
+function genUpTo(id,upto){
+ const p=P(id);if(!p)return;const c=cfg();
+ if(!c.url||!c.pass){alert('Isi URL fungsi dan password dulu di Pengaturan, bagian Koneksi AI.');return}
+ p.content=p.content||['','','',''];
+ const todo=[];for(let i=0;i<=upto;i++)if(!okSec(p.content[i]))todo.push(i);
+ if(!todo.length||BUSY[id])return;
+ BUSY[id]=1;if(needDraw())draw();
+ chain=chain.then(async()=>{
+  for(const i of todo){
+   try{p.content[i]=await callAI(p,i);log('Produksi',p.name+': bagian '+(i+1)+' selesai ditulis');save();pushCloud()}
+   catch(e){log('Produksi',p.name+': bagian '+(i+1)+' gagal ('+e.message+')');save();break}
+  }
+  delete BUSY[id];save();pushCloud();if(needDraw())draw();
+ });
+}
+window.genUpTo=genUpTo;
+window.genAll=id=>genUpTo(id,3);
+window.opsLang=v=>{ops().lang=v;save();pushCloud()};
+
+// Setiap kemajuan produksi menulis bagian isi yang sesuai
+const origStep=window.step;
+window.step=function(id){origStep(id);const p=P(id);if(!p)return;const upto=Math.min(3,Math.ceil(p.progress/25)-1);if(upto>=0)genUpTo(id,upto)};
+
+// QC tidak bisa dicentang kalau isi produk belum lengkap
+const origQc=window.qcTog;
+window.qcTog=function(id,i,v){const p=P(id);if(v&&p&&nOk(p)<4){alert('Isi produk belum lengkap ('+nOk(p)+'/4 bagian). Tunggu penulisan selesai dulu.');draw();return}origQc(id,i,v)};
+
+// Penampil isi produk
+function showDoc(title,text){
+ const old=$('opsViewer');if(old)old.remove();
+ const d=document.createElement('div');d.id='opsViewer';
+ d.style.cssText='position:fixed;inset:0;z-index:95;background:#fffdf8;overflow:auto;padding:14px';
+ const h=document.createElement('div');h.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:#fffdf8;padding:6px 0;margin-bottom:8px';
+ const t=document.createElement('b');t.textContent=title;t.style.flex='1';
+ const b1=document.createElement('button');b1.className='b g';b1.textContent='Salin';b1.onclick=()=>copyText(text,'Isi produk disalin');
+ const b2=document.createElement('button');b2.className='b d';b2.textContent='Tutup';b2.onclick=()=>d.remove();
+ h.append(t,b1,b2);
+ const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;font:inherit;line-height:1.5;margin:0';pre.textContent=text;
+ d.append(h,pre);document.body.append(d);
+}
+window.opsDoc=id=>{const p=P(id);if(p)showDoc(p.name,docText(p)||'Belum ada isi.')};
+
+// Gudang: Lihat dan Download memakai isi produk jika ada
+const origView=window.viewProd,origDl=window.dlProd;
+window.viewProd=id=>{if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;nOk(p)?window.opsDoc(id):origView(id)};
+window.dlProd=id=>{if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;if(!nOk(p))return origDl(id);
+ const b=new Blob([p.name+'\n\n'+docText(p)],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
+ a.href=u;a.download='produk-'+p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ log('Gudang','Download isi produk: '+p.name);save();pushCloud()};
+
+// Tampilan tambahan
+const vp=V.produksi;
+V.produksi=()=>`<div class="card"><h3>Bahasa isi produk</h3><select onchange="opsLang(this.value)"><option value="id" ${lang()==='id'?'selected':''}>Indonesia</option><option value="en" ${lang()==='en'?'selected':''}>Inggris + terjemahan Indonesia</option></select>
+ <div class="mut">Isi produk ditulis AI per tahap: 25% kerangka, 50% bagian 1, 75% bagian 2, 100% penutup dan bonus.</div></div>`+vp()+
+ `<div class="card"><h3>Penulisan isi oleh AI</h3>${inS('produksi').map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">${nOk(p)}/4 bagian tertulis</span> ${BUSY[p.id]?'<span class="tag warn">AI sedang menulis...</span>':''}</span>
+ ${p.progress>0&&!BUSY[p.id]?`<button class="b w" onclick="genUpTo(${p.id},${Math.max(0,Math.ceil(p.progress/25)-1)})">Tulis / ulangi</button>`:''}</div>`).join('')||empty('Tidak ada produk dalam produksi.')}</div>`;
+
+const vq=V.qc;
+V.qc=()=>vq()+`<div class="card"><h3>Isi produk untuk diperiksa Founder</h3>${inS('qc').map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">${nOk(p)}/4 bagian</span> ${BUSY[p.id]?'<span class="tag warn">AI menulis...</span>':''}</span>
+ <span>${nOk(p)?`<button class="b d" onclick="opsDoc(${p.id})">Baca</button>`:''}${nOk(p)<4&&!BUSY[p.id]?`<button class="b w" onclick="genAll(${p.id})">Lengkapi</button>`:''}</span></div>`).join('')||empty('Tidak ada.')}</div>`;
+
+const vg=V.gudang;
+V.gudang=()=>vg()+`<div class="card"><h3>Isi Produk (ditulis AI)</h3>${inS('gudang').map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">${nOk(p)}/4 bagian</span> ${BUSY[p.id]?'<span class="tag warn">AI menulis...</span>':''}</span>
+ <span>${nOk(p)?`<button class="b d" onclick="opsDoc(${p.id})">Baca</button>`:''}${nOk(p)<4&&!BUSY[p.id]?`<button class="b g" onclick="genAll(${p.id})">Buat isi</button>`:''}</span></div>`).join('')||empty('Gudang kosong.')}</div>`;
+})();
