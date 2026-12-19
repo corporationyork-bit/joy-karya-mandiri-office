@@ -319,7 +319,8 @@ V.ringkasan=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.a
  <div class="card"><div class="mut">Sistem</div><div class="big">${bad.length?`<span class="tag bad">${bad.length} gangguan</span>`:'<span class="tag ok">Semua OK</span>'}</div></div></div>
  <div class="card" style="margin-top:12px"><h3>Pipeline produk digital (${S.products.length} item)</h3>${st.map((s,i)=>`<div class="row"><span>${nm[i]}</span><b>${inS(s).length} produk</b></div>`).join('')}</div>
  <div class="card"><h3>Catatan Direktur untuk Founder</h3><textarea id="note" rows="3" onblur="S.note=this.value;save();pushCloud()">${esc(S.note)}</textarea></div>
- <div class="card"><h3>Aktivitas terbaru</h3>${S.logs.slice(0,15).map(l=>`<div class="row"><span><span class="tag warn">${esc(l.div)}</span> ${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')}</div>`};
+ <div class="card"><h3>Aktivitas terbaru</h3>${S.logs.slice(0,8).map(l=>`<div class="row"><span><span class="tag warn">${esc(l.div)}</span> ${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')}</div>`};
+
 
 V.procurement=()=>`<h2>Procurement · Riset Produk Digital Tren</h2>
  <div class="card"><h3>Tambah hasil riset</h3><input id="rn" placeholder="Nama produk digital"><div class="grid"><div><label class="mut">Tingkat tren pasar (1-10)</label><input id="rt" type="number" min="1" max="10" value="7"></div><div><label class="mut">Kecepatan perputaran jual (1-10)</label><input id="ru" type="number" min="1" max="10" value="7"></div></div><button class="b" onclick="addRiset()">Simpan riset</button><div class="mut">Skor layak = tren + perputaran ≥ 12.</div></div>
