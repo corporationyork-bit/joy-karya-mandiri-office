@@ -321,7 +321,6 @@ V.ringkasan=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.a
  <div class="card"><h3>Catatan Direktur untuk Founder</h3><textarea id="note" rows="3" onblur="S.note=this.value;save();pushCloud()">${esc(S.note)}</textarea></div>
  <div class="card"><h3>Aktivitas terbaru</h3>${S.logs.slice(0,8).map(l=>`<div class="row"><span><span class="tag warn">${esc(l.div)}</span> ${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')}</div>`};
 
-
 V.procurement=()=>`<h2>Procurement · Riset Produk Digital Tren</h2>
  <div class="card"><h3>Tambah hasil riset</h3><input id="rn" placeholder="Nama produk digital"><div class="grid"><div><label class="mut">Tingkat tren pasar (1-10)</label><input id="rt" type="number" min="1" max="10" value="7"></div><div><label class="mut">Kecepatan perputaran jual (1-10)</label><input id="ru" type="number" min="1" max="10" value="7"></div></div><button class="b" onclick="addRiset()">Simpan riset</button><div class="mut">Skor layak = tren + perputaran ≥ 12.</div></div>
  <div class="card"><h3>Ide dari customer (Marketing)</h3>${S.ideas.filter(i=>!i.done).map(i=>`<div class="row"><span>${esc(i.text)}<br><span class="mut">${esc(i.from)}</span></span><button class="b" onclick="ideaToRiset(${i.id})">Jadikan riset</button></div>`).join('')||empty('Belum ada ide baru.')}</div>
