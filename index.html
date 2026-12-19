@@ -2,6 +2,11 @@
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Joy Karya Mandiri · Agency HQ</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#a67c1f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JKM HQ">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{--bg:#f6f3ee;--card:#fff;--line:#e8e0d1;--pri:#a67c1f;--ok:#0f9d6b;--bad:#d64545;--warn:#c98a10;--mut:#8a8374}
@@ -644,6 +649,11 @@ pullCloud();
 setInterval(()=>{if(!syncTimer)pullCloud()},15000);
 setTimeout(()=>{const k=keyst();if(cfg().url&&(!k.t||Date.now()-k.t>6*36e5))checkKeys(true)},1500);
 setInterval(()=>{if(cfg().url)checkKeys(true)},6*36e5);
+
+// Registrasi Service Worker PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script><script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
