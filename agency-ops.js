@@ -574,3 +574,20 @@ V.gudang=()=>vg().replace(/>Download<\/button>/g,'>Unduh PDF</button>').replace(
 const origSell=window.sell;
 window.sell=function(){const sel=$('sp'),p=sel&&P(sel.value);if(p&&nOk(p)<4)return alert('Produk ini belum punya isi lengkap, belum bisa dijual. Tunggu Autopilot mengisinya atau tekan "Buat isi" di Gudang.');origSell()};
 })();
+
+/* ===== TAHAP 6: RAPIKAN TAMPILAN TAB RECOVERY ===== */
+(()=>{
+const st=document.createElement('style');
+st.textContent=`
+.rec .row{flex-direction:column;align-items:stretch;gap:6px;padding:12px 0}
+.rec .row>span:first-child{display:block;width:100%}
+.rec .row .bar{width:100%!important;margin:8px 0 4px}
+.rec .row>span:last-child{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.rec .row>span:last-child .b{margin:0;padding:9px 14px}
+.rec .row br{display:none}
+.rec .row .tag{margin-top:4px}
+`;
+document.head.appendChild(st);
+const vr=V.recovery;
+V.recovery=()=>'<div class="rec">'+vr()+'</div>';
+})();
