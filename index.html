@@ -103,12 +103,18 @@ const CATALOG_27=[
   ['27','Komunitas & Membership','Data, Lisensi, Dropship & Akses/Komunitas','27_Komunitas_Membership.zip','riset']
 ];
 
-function seed(){const A=[];let n=0;
+function seed(){
+ const A=[];let n=0;
  const add=(name,div)=>A.push({id:++n,name,div,status:'Sehat',energy:100,last:null,sub:null,subFor:null});
- ['Procurement','Product Development','Finance','Marketing'].forEach((d,i)=>{add('Agency '+(i+1),d);add('Agency '+(i+5),d)});
- add('Produksi 1','Produksi');add('Produksi 2','Produksi');add('QC 1','Quality Control');
- add('Recovery 1','Recovery');add('Recovery 2','Recovery');add('Recovery 3','Recovery');
- add('Agency Instalasi','Instalasi');add('Direktur','Direktur');add('Founder (Anda)','Founder');
+ add('Rama','Procurement');add('Dina','Procurement');
+ add('Sandy','Product Development');add('Fata','Product Development');
+ add('Yuli','Finance');add('Ana','Finance');
+ add('Tari','Marketing');add('Yoga','Marketing');
+ add('Daniel','Produksi');add('Heru','Produksi');
+ add('Vina','Quality Control');
+ add('Nisa','Recovery');add('Mega','Recovery');add('Lina','Recovery');
+ add('Dody','Instalasi');
+ add('Gemini','Direktur');add('Founder (Anda)','Founder');
  const prods=CATALOG_27.map((c,i)=>mk(i+1,`[${c[0]}] ${c[1]}`,c[4],{
   trend:8,turn:8,cost:25000,price:99000,qty:20,stock:c[4]==='gudang'?20:0,
   progress:c[4]==='produksi'?50:0,
@@ -116,7 +122,8 @@ function seed(){const A=[];let n=0;
  }));
  return {seq:40,updatedAt:Date.now(),agents:A,products:prods,rules:{minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true},
   ledger:[{id:1,t:Date.now(),type:'in',desc:'Modal awal operasional digital',amt:50000000}],sales:[],ideas:[],logs:[{t:Date.now(),div:'Direktur',msg:'Kantor digital Joy Karya Mandiri dibuka (27 kerangka produk digital siap)'}],note:'',
-  systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))}}
+  systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))};
+}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?Object.assign(seed(),s):seed()}catch(e){return seed()}}
 let S=load(),TAB='ringkasan',LAST_AI=null,CHAT3D=[];
 const save=()=>{S.updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S))};
@@ -298,7 +305,7 @@ V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button c
 V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
  return `<h2>Tanya Agency · AI Sungguhan</h2><div class="card"><label class="mut">Pilih agency</label><select id="ag">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})</option>`).join('')}</select>
  <label class="mut">Tugas</label><textarea id="at" rows="4" placeholder="Contoh: Buatkan outline & harga untuk [01] E-book / PDF"></textarea>
- <button class="b" id="ab" onclick="askAgent()">Kirim tugas</button><div class="mut">Direktur, Finance, Procurement &amp; Product Dev memakai Gemini; divisi lain memakai Groq. Hasil berupa usulan untuk disetujui Founder.</div></div>
+ <button class="b" id="ab" onclick="askAgent()">Kirim tugas</button><div class="mut">Direktur (Gemini), Finance, Procurement &amp; Product Dev memakai Gemini; divisi lain memakai Groq. Hasil berupa usulan untuk disetujui Founder.</div></div>
  <div class="card"><h3>Jawaban</h3><pre id="ao" style="white-space:pre-wrap;font:inherit;margin:0">Belum ada tugas.</pre>
  <div id="ai-actions" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
    <div class="mut" style="margin-bottom:6px">Setujui &amp; terapkan usulan AI ke kantor:</div>
@@ -774,11 +781,25 @@ function place(key,t,name,sub,col,hi){let e=E[key];if(!e){e={g:null,tag:mkTag(),
  e.tag.s.position.set(t.x,t.pose==='lie'?1.9:t.pose==='stand'?2.6:2.4,t.z);drawTag(e.tag,name,sub,css(col))}
 
 const P=Math.PI;
-const HOME={'Agency 1':['sit',-11.2,-1.8,0],'Agency 5':['sit',-11.2,1.8,P],'Agency 2':['sit',-8.4,-1.8,0],'Agency 6':['sit',-8.4,1.8,P],
- 'Agency 3':['sit',0,-1.8,0],'Agency 7':['sit',0,1.8,P],'Agency 4':['sit',7.5,-1.8,0],'Agency 8':['sit',7.5,1.8,P],
- 'Produksi 1':['sit',-6.8,8,P],'Produksi 2':['sit',.8,8,P],'QC 1':['sit',-6.8,11.4,P],
- 'Recovery 1':['stand',10.4,-8.6,0],'Recovery 2':['stand',11.8,-8.6,0],'Recovery 3':['stand',17.4,-8.6,0],
- 'Agency Instalasi':['sit',-11,8.8,P],'Direktur':['sit',-14.5,-11.7,0],'Founder (Anda)':['sit',-5.5,-11.7,0]};
+const HOME={
+ 'Rama':['sit',-11.2,-1.8,0],
+ 'Dina':['sit',-11.2,1.8,P],
+ 'Sandy':['sit',-8.4,-1.8,0],
+ 'Fata':['sit',-8.4,1.8,P],
+ 'Yuli':['sit',0,-1.8,0],
+ 'Ana':['sit',0,1.8,P],
+ 'Tari':['sit',7.5,-1.8,0],
+ 'Yoga':['sit',7.5,1.8,P],
+ 'Daniel':['sit',-6.8,8,P],
+ 'Heru':['sit',.8,8,P],
+ 'Vina':['sit',-6.8,11.4,P],
+ 'Nisa':['stand',10.4,-8.6,0],
+ 'Mega':['stand',11.8,-8.6,0],
+ 'Lina':['stand',17.4,-8.6,0],
+ 'Dody':['sit',-11,8.8,P],
+ 'Gemini':['sit',-14.5,-11.7,0],
+ 'Founder (Anda)':['sit',-5.5,-11.7,0]
+};
 const SPOTS={'diskusi':['stand',4,-7.5,0,'Di R. Diskusi'],'direktur':['stand',-14.5,-7.5,0,'Menghadap Direktur'],'founder':['stand',-5.5,-7.5,0,'Menghadap Founder'],'gudang':['stand',10,6.5,0,'Cek Gudang'],'produksi':['stand',-3,9,0,'Cek Produksi']};
 const DVC={'Procurement':0xe08a1e,'Product Development':0xd9468f,'Finance':0x3b6fd4,'Marketing':0x7c5cd6,'Produksi':0x1fa97a,'Quality Control':0x74b816,'Recovery':0xe04b4b,'Instalasi':0x0e9fb8,'Direktur':0x9a7415,'Founder':0xc9a227};
 const BEDX=[10.4,11.8,17.4];
