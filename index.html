@@ -35,6 +35,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .row:last-child{border:0}.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto;margin:0}
 .chatbox{max-height:220px;overflow-y:auto;background:#faf8f3;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
 .msg{margin-bottom:8px;font-size:13px;line-height:1.4}.msg b{color:var(--pri)}.msg.u b{color:#2b2a28}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}
+.mod-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:#faf8f3;border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer;font:inherit;color:#2b2a28;text-align:left}
+.mod-btn.off{opacity:.65;background:#f1eee8}
+.mod-dot{font-size:18px;line-height:1;color:var(--mut)}
+.mod-btn.on .mod-dot{color:var(--ok)}
 #lock{display:none;position:fixed;inset:0;background:#f6f3ee center/cover no-repeat;z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center}
 .lock-box{width:100%;max-width:290px;background:rgba(255,253,248,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:0 12px 32px #00000024}
 footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:center;border-top:1px solid var(--line);color:#5b5446;font-size:13px;line-height:1.7}
@@ -67,7 +72,7 @@ footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:cente
 </footer>
 
 <script>
-const KEY='agencyHQ_v1',UNLOCK_K='agencyHQ_unlocked',TAB_K='agencyHQ_tab',$=id=>document.getElementById(id);
+const KEY='agencyHQ_v1',UNLOCK_K='agencyHQ_unlocked',TAB_K='agencyHQ_tab',MODK='agencyHQ_mods',$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -213,6 +218,26 @@ function applyLoginBg(){
 }
 const KEYST='agencyHQ_keys',keyst=()=>{try{return JSON.parse(localStorage.getItem(KEYST))||{}}catch(e){return {}}};
 const RL=()=>Object.assign({minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true},S.rules||{});
+
+const MOD_LOCKED=new Set(['ringkasan','set']);
+function getMods(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(MODK))||{}}catch(e){}
+  const out={};
+  T.forEach(([id])=>{out[id]=saved[id]!==false});
+  MOD_LOCKED.forEach(id=>{out[id]=true});
+  return out;
+}
+const visibleTabs=()=>T.filter(([id])=>getMods()[id]!==false);
+function togMod(id){
+  if(MOD_LOCKED.has(id))return;
+  const m=getMods();
+  m[id]=!m[id];
+  localStorage.setItem(MODK,JSON.stringify(m));
+  if(TAB===id)TAB='ringkasan';
+  draw();
+}
+
 async function hashPin(pin,salt){const d=new TextEncoder().encode(salt+':'+pin);const x=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(x)).map(b=>b.toString(16).padStart(2,'0')).join('')}
 const DEF_SALT='jkm_hq_def';
 const getDefPinHash=()=>hashPin(String.fromCharCode(52,52,52,48,51,51),DEF_SALT);
@@ -320,7 +345,7 @@ V.instalasi=()=>`<h2>Instalasi · Sistem &amp; Keamanan</h2><div class="card"><b
  <div class="card">${S.systems.map(s=>`<div class="row"><span><b>${s.name}</b><br><span class="mut">Dicek ${fmt(s.last)}</span></span><span><span class="tag ${s.status==='OK'?'ok':'bad'}">${s.status}</span> <button class="b ${s.status==='OK'?'d':'g'}" onclick="togSys('${s.name}')">${s.status==='OK'?'Simulasi gangguan':'Pulihkan'}</button></span></div>`).join('')}</div>
  <div class="card"><h3>Log insiden</h3>${S.logs.filter(l=>l.div==='Instalasi').slice(0,12).map(l=>`<div class="row"><span>${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')||empty('Belum ada insiden.')}</div>`;
 
-V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouseOn!==false;
+V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouseOn!==false,mods=getMods();
  const st=x=>{const m={valid:['ok','Valid'],expired:['bad','Kedaluwarsa'],invalid:['bad','Tidak valid'],limit:['warn','Limit tercapai'],missing:['warn','Belum diisi'],error:['warn','Gagal dicek']},z=m[x&&x.status]||['warn','Belum dicek'];return `<span class="tag ${z[0]}">${z[1]}</span>`};
  const kr=(n,x)=>`<div class="row"><span><b>${n}</b><br><span class="mut">${esc((x&&x.detail)||'-')}</span></span>${st(x)}</div>`;
  return `<h2>Pengaturan · Peraturan Kantor</h2>
@@ -331,6 +356,12 @@ V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouse
  <div><label class="mut">Energi wajib istirahat (di bawah)</label><input id="re" type="number" value="${r.lowEnergy}"></div>
  <div><label class="mut">Kas minimum yang dijaga (Rp)</label><input id="rr" type="number" value="${r.reserve}"></div></div>
  <button class="b" onclick="saveRules()">Simpan peraturan</button><div class="mut">Harga di bawah margin minimum dan produksi yang menghabiskan kas minimum akan ditolak Finance.</div></div>
+ <div class="card"><h3>Visibilitas Modul</h3>
+ <div class="mut" style="margin-bottom:8px"><b>•</b> menyala = tampil di menu · <b>•</b> mati = disembunyikan (Ringkasan &amp; Pengaturan selalu aktif).</div>
+ <div class="mod-grid">${T.map(([id,label])=>{
+  const on=mods[id]!==false,locked=MOD_LOCKED.has(id);
+  return `<button type="button" class="mod-btn ${on?'on':'off'}" ${locked?'disabled':''} onclick="togMod('${id}')"><span>${label}</span><span class="mod-dot">•</span></button>`;
+ }).join('')}</div></div>
  <div class="card"><h3>Kelola Gudang (ON / OFF)</h3>
  <div class="mut" style="margin-bottom:8px">Status saat ini: ${wh?'<span class="tag ok">ON (Terbuka)</span>':'<span class="tag bad">OFF (Terkunci)</span>'}<br>Jika <b>ON</b>, produk di gudang bisa dilihat, didownload, dan dihapus. Jika <b>OFF</b>, produk, deskripsi, dan harga tetap tampil, namun aksi dikunci.</div>
  <button class="b ${wh?'r':'g'}" onclick="togWarehouse()">${wh?'Matikan (OFF)':'Aktifkan (ON)'}</button></div>
@@ -557,9 +588,11 @@ function resetAll(){
 }
 
 function draw(){save();
+ const mods=getMods();
+ if(mods[TAB]===false)TAB='ringkasan';
  localStorage.setItem(TAB_K,TAB);
  if(location.hash!=='#'+TAB)history.replaceState(null,'','#'+TAB);
- $('nav').innerHTML=T.map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';draw()">${t[1]}${t[2]&&t[2]()?`<b>${t[2]()}</b>`:''}</button>`).join('');
+ $('nav').innerHTML=visibleTabs().map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';draw()">${t[1]}${t[2]&&t[2]()?`<b>${t[2]()}</b>`:''}</button>`).join('');
  $('brand').textContent=(S.co||'Joy Karya Mandiri').toUpperCase();
  const kb=keyst(),bk=['gemini','groq'].filter(k=>kb[k]&&['invalid','expired'].includes(kb[k].status));
  $('main').innerHTML=(bk.length?`<div class="card" style="border-color:#d64545"><span class="tag bad">Perhatian</span> API key ${bk.map(k=>k==='gemini'?'Gemini':'Groq').join(' &amp; ')} bermasalah. Buka Pengaturan lalu tekan Cek API key.</div>`:'')+V[TAB]();
@@ -573,11 +606,12 @@ function draw(){save();
  let active=false,pid=null,sx=0,sy=0,st=0,inStage=false,lockedDir=null;
 
  function goTab(dir){
-  const idx=T.findIndex(x=>x[0]===TAB);
+  const list=visibleTabs();
+  const idx=list.findIndex(x=>x[0]===TAB);
   if(idx<0)return;
   const next=idx+dir;
-  if(next<0||next>=T.length)return;
-  TAB=T[next][0];
+  if(next<0||next>=list.length)return;
+  TAB=list[next][0];
   draw();
   window.scrollTo({top:0,behavior:'instant'});
   mainEl.style.transform=`translateX(${dir>0?28:-28}px)`;
@@ -654,7 +688,7 @@ function draw(){save();
 })();
 
 const savedTab=(location.hash||'').replace(/^#/,'')||localStorage.getItem(TAB_K);
-if(savedTab&&T.some(t=>t[0]===savedTab))TAB=savedTab;
+if(savedTab&&T.some(t=>t[0]===savedTab)&&getMods()[savedTab]!==false)TAB=savedTab;
 
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
 applyLoginBg();
