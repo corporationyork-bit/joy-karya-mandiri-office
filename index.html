@@ -24,8 +24,8 @@ main{padding:12px;max-width:1100px;margin:auto;min-height:60vh;touch-action:pan-
 h2{margin:4px 0 12px;font-size:20px;font-family:Georgia,serif;font-weight:600}h3{margin:0 0 8px;font-size:15px}
 .mut{color:var(--mut);font-size:12px}.big{font-size:22px;font-weight:700}
 input,select,textarea{width:100%;background:#faf8f3;border:1px solid var(--line);color:#222;border-radius:10px;padding:9px;margin:4px 0 8px;font:inherit}
-button.b{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;margin:2px 4px 2px 0;font:inherit}
-button.g{background:var(--ok)}button.r{background:var(--bad)}button.w{background:#e6b64a;color:#2b2a28}button.d{background:#8a8578}
+button.b,a.b{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;margin:2px 4px 2px 0;font:inherit;text-decoration:none;display:inline-block}
+button.g,a.g{background:var(--ok)}button.r,a.r{background:var(--bad)}button.w,a.w{background:#e6b64a;color:#2b2a28}button.d,a.d{background:#8a8578}
 button.link{background:none;border:0;color:var(--pri);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;padding:6px 4px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
@@ -92,6 +92,8 @@ footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:cente
   <div>Lokasi: Rawa Buaya, Jakarta Barat</div>
   <div>Whatsapp: 081818120071</div>
   <div>Email: joykaryamandiri@gmail.com</div>
+  <div>PayPal: <a href="https://www.paypal.me/akurniasandy" target="_blank" rel="noopener" style="color:var(--pri)">paypal.me/akurniasandy</a></div>
+  <div>Bank Mandiri: <b>1180013000012</b></div>
 </footer>
 
 <script>
@@ -162,6 +164,10 @@ function downloadJson(obj,filename){
  const a=document.createElement('a');
  a.href=url;a.download=filename;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function copyText(txt,msg){
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(()=>{});
+ alert(msg||'Tersalin');
 }
 
 // ===== CLOUD SYNC SUPABASE =====
@@ -327,6 +333,12 @@ V.pdev=()=>`<h2>Product Development · Kerangka &amp; Penyempurnaan</h2>${inS('d
 
 V.finance=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt,0),out=S.ledger.filter(l=>l.type==='out').reduce((a,l)=>a+l.amt,0);
  return `<h2>Finance · Harga &amp; Pencatatan Keuangan</h2>
+ <div class="card"><h3>Kanal Pembayaran Resmi</h3>
+  <div class="row"><span><b>Bank Mandiri</b><br><span class="mut">1180013000012 · a.n. Ade Kurnia Sandy</span></span>
+   <button class="b d" onclick="copyText('1180013000012','No. rekening Bank Mandiri disalin')">Salin</button></div>
+  <div class="row"><span><b>PayPal</b><br><span class="mut">paypal.me/akurniasandy</span></span>
+   <span><button class="b d" onclick="copyText('https://www.paypal.me/akurniasandy','Link PayPal disalin')">Salin</button>
+   <a class="b g" href="https://www.paypal.me/akurniasandy" target="_blank" rel="noopener">Buka</a></span></div></div>
  ${inS('harga').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">HPP ${rp(p.cost)} · Catatan: ${esc(p.notes||'-')}</div>
  <div class="grid"><div><label class="mut">Margin (%)</label><input id="m${p.id}" type="number" value="40" oninput="sug(${p.id})"></div>
  <div><label class="mut">Harga jual (Rp)</label><input id="h${p.id}" type="number" value="${Math.round(p.cost*1.4)}"></div>
@@ -334,7 +346,7 @@ V.finance=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt
  <div class="mut">Saran harga: <b id="s${p.id}">${rp(p.cost*1.4)}</b> · Kas tersedia: ${rp(kas())}</div>
  <button class="b g" onclick="setHarga(${p.id})">Tetapkan &amp; kirim ke Produksi</button></div>`).join('')||'<div class="card">'+empty('Tidak ada produk menunggu harga.')+'</div>'}
  <div class="grid"><div class="card"><div class="mut">Pemasukan</div><div class="big">${rp(inc)}</div></div><div class="card"><div class="mut">Pengeluaran</div><div class="big">${rp(out)}</div></div><div class="card"><div class="mut">Saldo</div><div class="big">${rp(inc-out)}</div></div></div>
- <div class="card" style="margin-top:12px"><h3>Catat transaksi</h3><div class="grid"><select id="lt"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select><input id="ld" placeholder="Keterangan"><input id="la" type="number" placeholder="Jumlah (Rp)"></div><button class="b" onclick="addLedger()">Simpan</button></div>
+ <div class="card" style="margin-top:12px"><h3>Catat transaksi</h3><div class="grid"><select id="lt"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select><select id="lmeth"><option value="Bank Mandiri">Bank Mandiri</option><option value="PayPal">PayPal</option><option value="Kas Internal">Kas Internal</option></select><input id="ld" placeholder="Keterangan"><input id="la" type="number" placeholder="Jumlah (Rp)"></div><button class="b" onclick="addLedger()">Simpan</button></div>
  <div class="card"><h3>Buku kas</h3>${S.ledger.slice(0,25).map(l=>`<div class="row"><span>${esc(l.desc)}<br><span class="mut">${fmt(l.t)}</span></span><b style="color:${l.type==='in'?'#0f9d6b':'#d64545'}">${l.type==='in'?'+':'-'}${rp(l.amt)}</b></div>`).join('')}</div>`};
 
 V.produksi=()=>{const m=SY('Mesin Produksi'),ok=m&&m.status==='OK';
@@ -366,9 +378,9 @@ V.gudang=()=>{
 
 V.marketing=()=>{const g=inS('gudang').filter(p=>p.stock>0),sysApp=SY('Aplikasi & Login'),app=sysApp&&sysApp.status==='OK';
  return `<h2>Marketing · Penjualan &amp; Ide Customer</h2>${app?'':'<div class="card"><span class="tag bad">Aplikasi gangguan</span> Penjualan ditutup sementara.</div>'}
- <div class="card"><h3>Catat penjualan</h3><select id="sp">${g.map(p=>`<option value="${p.id}">${esc(p.name)} · stok ${p.stock} · ${rp(p.price)}</option>`).join('')}</select><div class="grid"><input id="sq" type="number" min="1" value="1"><input id="sb" placeholder="Nama pembeli / klien"></div><button class="b g" ${app&&g.length?'':'disabled'} onclick="sell()">Jual</button></div>
+ <div class="card"><h3>Catat penjualan</h3><select id="sp">${g.map(p=>`<option value="${p.id}">${esc(p.name)} · stok ${p.stock} · ${rp(p.price)}</option>`).join('')}</select><div class="grid"><input id="sq" type="number" min="1" value="1"><select id="sm"><option value="Bank Mandiri">Bank Mandiri (1180013000012)</option><option value="PayPal">PayPal (paypal.me/akurniasandy)</option></select><input id="sb" placeholder="Nama pembeli / klien"></div><button class="b g" ${app&&g.length?'':'disabled'} onclick="sell()">Jual</button></div>
  <div class="card"><h3>Ide produk dari kebutuhan customer</h3><input id="it" placeholder="Contoh: Customer butuh template laporan pajak UMKM"><input id="if" placeholder="Dari siapa / klien"><button class="b" onclick="addIdea()">Kirim ke Procurement</button></div>
- <div class="card"><h3>Riwayat penjualan</h3>${S.sales.slice(0,15).map(s=>`<div class="row"><span>${esc(s.name)} ×${s.qty}<br><span class="mut">${esc(s.buyer)} · ${fmt(s.t)}</span></span><b>${rp(s.total)}</b></div>`).join('')||empty('Belum ada penjualan.')}</div>`};
+ <div class="card"><h3>Riwayat penjualan</h3>${S.sales.slice(0,15).map(s=>`<div class="row"><span>${esc(s.name)} ×${s.qty}<br><span class="mut">${esc(s.buyer)} · ${esc(s.method||'Bank Mandiri')} · ${fmt(s.t)}</span></span><b>${rp(s.total)}</b></div>`).join('')||empty('Belum ada penjualan.')}</div>`};
 
 V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button class="b" onclick="checkAll()">Cek rutin semua agency</button><button class="b w" onclick="dayTick()">Simulasi 1 hari kerja</button><div class="mut">Agency dengan energi di bawah ${RL().lowEnergy} sebaiknya diistirahatkan. Agency Recovery siaga akan menggantikan sementara.</div></div>
  <div class="card">${S.agents.map(a=>{const low=a.energy<RL().lowEnergy,subAg=a.sub?AG(a.sub):null,forAg=a.subFor?AG(a.subFor):null;
@@ -469,7 +481,7 @@ function toFin(id){const p=P(id),c=+$('c'+id).value;if(!p)return;if(!(c>0))retur
 function sug(id){const p=P(id),m=+$('m'+id).value||0,v=Math.round(p.cost*(1+m/100));if(!p)return;$('s'+id).textContent=rp(v);$('h'+id).value=v}
 function setHarga(id){const p=P(id),h=+$('h'+id).value,q=+$('q'+id).value;if(!p)return;if(!(h>p.cost))return alert('Harga harus di atas HPP');if(h<p.cost*(1+RL().minMargin/100))return alert('Margin di bawah batas peraturan ('+RL().minMargin+'%)');if(!(q>0))return alert('Isi jumlah produksi');
  if(kas()-p.cost*q<RL().reserve)return alert('Kas tidak cukup. Biaya '+rp(p.cost*q)+', kas minimum yang dijaga '+rp(RL().reserve));p.price=h;p.qty=q;p.progress=0;p.stage='produksi';log('Finance',p.name+' harga '+rp(h)+', produksi '+q+' unit');done()}
-function addLedger(){const a=+$('la').value,d=$('ld').value.trim();if(!(a>0)||!d)return alert('Lengkapi data');money($('lt').value,d,a);log('Finance','Transaksi: '+d);done()}
+function addLedger(){const a=+$('la').value,d=$('ld').value.trim(),mt=$('lmeth')?$('lmeth').value:'Bank Mandiri';if(!(a>0)||!d)return alert('Lengkapi data');money($('lt').value,`${d} [${mt}]`,a);log('Finance',`Transaksi [${mt}]: ${d}`);done()}
 function step(id){const p=P(id),m=SY('Mesin Produksi');if(!p)return;if(!m||m.status!=='OK')return alert('Mesin produksi gangguan');p.progress=Math.min(100,p.progress+25);
  if(p.progress>=100){money('out','Biaya produksi '+p.name+' ×'+p.qty,p.cost*p.qty);p.stage='qc';p.qc=[0,0,0,0];log('Produksi',p.name+' selesai diproduksi, dikirim ke QC')}else log('Produksi',p.name+' progres '+p.progress+'%');done()}
 function qcTog(id,i,v){const p=P(id);if(!p)return;p.qc[i]=v?1:0;save();pushCloud();draw()}
@@ -479,8 +491,8 @@ function togWarehouse(){const cur=RL(),next=cur.warehouseOn===false;S.rules=Obje
 function viewProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;alert(`Detail Produk Gudang:\n\nNama: ${p.name}\nHarga: ${rp(p.price)}\nHPP: ${rp(p.cost)}\nStok: ${p.stock} unit\nDeskripsi: ${p.notes||'-'}`)}
 function dlProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;downloadJson(p,`produk-${p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`);log('Gudang','Download data produk: '+p.name);save();pushCloud()}
 function delProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p||!confirm(`Hapus produk "${p.name}" dari gudang?`))return;S.products=S.products.filter(x=>x.id!=id);log('Gudang','Produk dihapus dari gudang: '+p.name);done()}
-function sell(){const m=SY('Aplikasi & Login');if(!m||m.status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value;if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
- p.stock-=q;const total=q*p.price;S.sales.unshift({t:Date.now(),name:p.name,qty:q,buyer:$('sb').value||'Umum',total});money('in','Penjualan '+p.name+' ×'+q,total);log('Marketing','Terjual '+p.name+' ×'+q);done()}
+function sell(){const m=SY('Aplikasi & Login');if(!m||m.status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value,mt=$('sm')?$('sm').value:'Bank Mandiri';if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
+ p.stock-=q;const total=q*p.price;S.sales.unshift({t:Date.now(),name:p.name,qty:q,buyer:$('sb').value||'Umum',method:mt,total});money('in',`Penjualan ${p.name} ×${q} (${mt})`,total);log('Marketing',`Terjual ${p.name} ×${q} via ${mt}`);done()}
 function addIdea(){const t=$('it').value.trim();if(!t)return alert('Isi ide');S.ideas.push({id:uid(),text:t,from:$('if').value||'Customer',done:false});log('Marketing','Ide produk baru dikirim ke Procurement');done()}
 function checkAll(){const n=Date.now();let low=0;S.agents.forEach(a=>{a.last=n;if(a.energy<RL().lowEnergy&&a.status==='Sehat')low++});log('Recovery','Cek rutin selesai, '+low+' agency perlu istirahat');done();if(low)alert(low+' agency perlu istirahat')}
 function dayTick(){S.agents.forEach(a=>{a.energy=a.status==='Istirahat'?Math.min(100,a.energy+30):Math.max(0,a.energy-(10+Math.random()*20))});log('Recovery','Simulasi 1 hari kerja');done()}
@@ -768,7 +780,7 @@ function draw(){save();
 
 const savedTab=(location.hash||'').replace(/^#/,'')||localStorage.getItem(TAB_K);
 if(savedTab&&T.some(t=>t[0]===savedTab)&&getMods()[savedTab]!==false){
- TAB=savedTab==='set'? 'ringkasan' : savedTab;
+ TAB=savedTab==='set'?'ringkasan':savedTab;
 }
 
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
@@ -784,7 +796,6 @@ setInterval(()=>{if(!syncTimer)pullCloud()},15000);
 setTimeout(()=>{const k=keyst();if(cfg().url&&(!k.t||Date.now()-k.t>6*36e5))checkKeys(true)},1500);
 setInterval(()=>{if(cfg().url)checkKeys(true)},6*36e5);
 
-// Registrasi Service Worker PWA
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
