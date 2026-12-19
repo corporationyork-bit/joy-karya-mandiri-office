@@ -27,7 +27,7 @@ input,select,textarea{width:100%;background:#faf8f3;border:1px solid var(--line)
 button.b{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;margin:2px 4px 2px 0;font:inherit}
 button.g{background:var(--ok)}button.r{background:var(--bad)}button.w{background:#e6b64a;color:#2b2a28}button.d{background:#8a8578}
 button.link{background:none;border:0;color:var(--pri);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;padding:6px 4px}
-button:disabled{opacity:.4;cursor:not-allowed}
+button:disabled{opacity:.45;cursor:not-allowed}
 .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
 .ok{background:#0f9d6b1f;color:#0b7a53}.bad{background:#d645451f;color:#b42b2b}.warn{background:#c98a101f;color:#96640a}
 .bar{height:8px;background:#ece6d8;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
@@ -35,11 +35,21 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .row:last-child{border:0}.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto;margin:0}
 .chatbox{max-height:220px;overflow-y:auto;background:#faf8f3;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
 .msg{margin-bottom:8px;font-size:13px;line-height:1.4}.msg b{color:var(--pri)}.msg.u b{color:#2b2a28}
-.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}
-.mod-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:#faf8f3;border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer;font:inherit;color:#2b2a28;text-align:left}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
+.mod-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:#faf8f3;border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer;font:inherit;color:#2b2a28;text-align:left;min-height:42px}
+.mod-btn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mod-btn.off{opacity:.65;background:#f1eee8}
-.mod-dot{font-size:18px;line-height:1;color:var(--mut)}
-.mod-btn.on .mod-dot{color:var(--ok)}
+.dot{font-size:20px;line-height:1;color:#b8b2a6;flex-shrink:0}
+.dot.on{color:var(--ok)}
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;box-shadow:0 2px 10px #8a6f2d14;overflow:hidden}
+details.acc>summary{list-style:none;cursor:pointer;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:15px}
+details.acc>summary::-webkit-details-marker{display:none}
+.acc-title{display:flex;align-items:center;gap:8px;min-width:0}
+.acc-right{display:flex;align-items:center;gap:8px;flex-shrink:0;font-size:12px;color:var(--mut)}
+details.acc .acc-body{padding:0 15px 14px;border-top:1px solid var(--line)}
+.set-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pin-gate{position:fixed;inset:0;background:rgba(27,24,18,.55);backdrop-filter:blur(4px);z-index:80;display:none;align-items:center;justify-content:center;padding:20px}
+.pin-card{width:100%;max-width:320px;background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center;box-shadow:0 14px 34px #0003}
 #lock{display:none;position:fixed;inset:0;background:#f6f3ee center/cover no-repeat;z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center}
 .lock-box{width:100%;max-width:290px;background:rgba(255,253,248,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:0 12px 32px #00000024}
 footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:center;border-top:1px solid var(--line);color:#5b5446;font-size:13px;line-height:1.7}
@@ -59,6 +69,19 @@ footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:cente
   </div>
 </div>
 
+<div id="setGate" class="pin-gate">
+  <div class="pin-card">
+    <h3 style="margin-top:0">Akses Peraturan</h3>
+    <div class="mut">Masukkan PIN untuk membuka Pengaturan</div>
+    <input id="sgPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" style="text-align:center;font-size:20px" onkeydown="if(event.key==='Enter')verifySetPin()">
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="b d" onclick="cancelSetGate()">Batal</button>
+      <button class="b" onclick="verifySetPin()">Masuk</button>
+    </div>
+    <div id="sgErr" class="mut" style="color:#d64545;margin-top:6px"></div>
+  </div>
+</div>
+
 <nav id="nav"></nav><main id="main"></main>
 
 <footer>
@@ -72,7 +95,7 @@ footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:cente
 </footer>
 
 <script>
-const KEY='agencyHQ_v1',UNLOCK_K='agencyHQ_unlocked',TAB_K='agencyHQ_tab',MODK='agencyHQ_mods',$=id=>document.getElementById(id);
+const KEY='agencyHQ_v1',UNLOCK_K='agencyHQ_unlocked',SET_UNLOCK_K='agencyHQ_set_unlocked',TAB_K='agencyHQ_tab',MODK='agencyHQ_mods',ACCK='agencyHQ_set_acc',$=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -130,7 +153,7 @@ function seed(){
   systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))};
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?Object.assign(seed(),s):seed()}catch(e){return seed()}}
-let S=load(),TAB='ringkasan',LAST_AI=null,CHAT3D=[];
+let S=load(),TAB='ringkasan',LAST_AI=null,CHAT3D=[],pendingTab=null;
 const save=()=>{S.updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S))};
 
 function downloadJson(obj,filename){
@@ -236,6 +259,31 @@ function togMod(id){
   localStorage.setItem(MODK,JSON.stringify(m));
   if(TAB===id)TAB='ringkasan';
   draw();
+}
+
+function getAccState(){
+  try{return JSON.parse(localStorage.getItem(ACCK))||{}}catch(e){return {}}
+}
+function saveAccState(el){
+  const k=el?.dataset?.acc;
+  if(!k)return;
+  const st=getAccState();
+  st[k]=!!el.open;
+  localStorage.setItem(ACCK,JSON.stringify(st));
+  const dot=el.querySelector('.acc-dot');
+  const txt=el.querySelector('.acc-txt');
+  if(dot)dot.classList.toggle('on',!!el.open);
+  if(txt)txt.textContent=el.open?'Terbuka':'Tertutup';
+}
+function acc(key,title,badge,body){
+  const open=!!getAccState()[key];
+  return `<details class="acc" data-acc="${key}" ${open?'open':''} ontoggle="saveAccState(this)">
+    <summary>
+      <span class="acc-title"><span class="dot ${open?'on':''} acc-dot">•</span><span>${title}</span></span>
+      <span class="acc-right">${badge||''}<span class="acc-txt">${open?'Terbuka':'Tertutup'}</span></span>
+    </summary>
+    <div class="acc-body">${body}</div>
+  </details>`;
 }
 
 async function hashPin(pin,salt){const d=new TextEncoder().encode(salt+':'+pin);const x=await crypto.subtle.digest('SHA-256',d);return Array.from(new Uint8Array(x)).map(b=>b.toString(16).padStart(2,'0')).join('')}
@@ -348,47 +396,52 @@ V.instalasi=()=>`<h2>Instalasi · Sistem &amp; Keamanan</h2><div class="card"><b
 V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouseOn!==false,mods=getMods();
  const st=x=>{const m={valid:['ok','Valid'],expired:['bad','Kedaluwarsa'],invalid:['bad','Tidak valid'],limit:['warn','Limit tercapai'],missing:['warn','Belum diisi'],error:['warn','Gagal dicek']},z=m[x&&x.status]||['warn','Belum dicek'];return `<span class="tag ${z[0]}">${z[1]}</span>`};
  const kr=(n,x)=>`<div class="row"><span><b>${n}</b><br><span class="mut">${esc((x&&x.detail)||'-')}</span></span>${st(x)}</div>`;
- return `<h2>Pengaturan · Peraturan Kantor</h2>
- <div class="card"><h3>Profil perusahaan</h3><input id="co" value="${esc(S.co||'Joy Karya Mandiri')}"><button class="b" onclick="saveCo()">Simpan nama</button></div>
- <div class="card"><h3>Peraturan operasional</h3><div class="grid">
- <div><label class="mut">Margin minimum (%)</label><input id="rm" type="number" value="${r.minMargin}"></div>
- <div><label class="mut">Batas stok menipis (unit)</label><input id="rs" type="number" value="${r.lowStock}"></div>
- <div><label class="mut">Energi wajib istirahat (di bawah)</label><input id="re" type="number" value="${r.lowEnergy}"></div>
- <div><label class="mut">Kas minimum yang dijaga (Rp)</label><input id="rr" type="number" value="${r.reserve}"></div></div>
- <button class="b" onclick="saveRules()">Simpan peraturan</button><div class="mut">Harga di bawah margin minimum dan produksi yang menghabiskan kas minimum akan ditolak Finance.</div></div>
- <div class="card"><h3>Visibilitas Modul</h3>
- <div class="mut" style="margin-bottom:8px"><b>•</b> menyala = tampil di menu · <b>•</b> mati = disembunyikan (Ringkasan &amp; Pengaturan selalu aktif).</div>
- <div class="mod-grid">${T.map(([id,label])=>{
-  const on=mods[id]!==false,locked=MOD_LOCKED.has(id);
-  return `<button type="button" class="mod-btn ${on?'on':'off'}" ${locked?'disabled':''} onclick="togMod('${id}')"><span>${label}</span><span class="mod-dot">•</span></button>`;
- }).join('')}</div></div>
- <div class="card"><h3>Kelola Gudang (ON / OFF)</h3>
- <div class="mut" style="margin-bottom:8px">Status saat ini: ${wh?'<span class="tag ok">ON (Terbuka)</span>':'<span class="tag bad">OFF (Terkunci)</span>'}<br>Jika <b>ON</b>, produk di gudang bisa dilihat, didownload, dan dihapus. Jika <b>OFF</b>, produk, deskripsi, dan harga tetap tampil, namun aksi dikunci.</div>
- <button class="b ${wh?'r':'g'}" onclick="togWarehouse()">${wh?'Matikan (OFF)':'Aktifkan (ON)'}</button></div>
- <div class="card"><h3>Keamanan · Ganti PIN &amp; Kunci Otomatis</h3>
- <div class="grid">
-  <div><label class="mut">PIN lama</label><input id="pc" type="password" inputmode="numeric" maxlength="6" placeholder="PIN lama"></div>
-  <div><label class="mut">PIN baru (maksimal 4 angka)</label><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="4 angka"></div>
-  <div><label class="mut">Ulangi PIN baru</label><input id="pr" type="password" inputmode="numeric" maxlength="4" placeholder="4 angka"></div>
+ const aktifCount=T.filter(([id])=>mods[id]!==false).length;
+ return `<div class="set-top">
+   <h2 style="margin:0">Pengaturan · Peraturan Kantor</h2>
+   <button class="b d" onclick="lockSettings()">Kunci Pengaturan</button>
  </div>
- <button class="b g" onclick="savePinSet()">Ganti PIN</button>
- <label class="mut" style="display:block;margin-top:8px">Kunci otomatis saat tidak dipakai</label>
- <select id="pa" onchange="saveAuto()">${[[0,'Mati'],[1,'1 menit'],[5,'5 menit'],[15,'15 menit']].map(o=>`<option value="${o[0]}" ${(+s.auto||0)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
- <button class="b d" onclick="lockNow()">Kunci Kantor Sekarang</button></div>
- <div class="card"><h3>Tampilan Login · Background</h3>
- <div class="mut" style="margin-bottom:6px">Pilih preset atau upload gambar dari perangkat untuk background layar login:</div>
- <div>${BG_PRESETS.map(p=>`<button class="b d" onclick="setBgPreset('${esc(p[0])}')">${esc(p[1])}</button>`).join('')}</div>
- <label class="b w" style="display:inline-block;margin-top:6px">Upload Gambar Background<input type="file" accept="image/*" hidden onchange="uploadLoginBg(this)"></label>
- <button class="b d" onclick="setBgPreset('#f6f3ee')">Reset Background</button>
- <div class="mut" style="margin-top:4px">Aktif: ${bg.startsWith('data:image/')?'Gambar kustom':esc(bg)}</div></div>
- <div class="card"><h3>Koneksi AI &amp; status API key</h3><input id="cu" placeholder="URL fungsi, contoh https://abcd.supabase.co/functions/v1/office-agent" value="${esc(c.url||'')}"><input id="cp" type="password" placeholder="Password kantor (OFFICE_PASS)" value="${esc(c.pass||'')}">
- <button class="b" onclick="saveCfg()">Simpan koneksi</button><button class="b g" onclick="checkKeys()">Cek API key sekarang</button>
- ${kr('Server fungsi',k.server)}${kr('Gemini',k.gemini)}${kr('Groq',k.groq)}
- <div class="mut">Terakhir dicek: ${k.t?fmt(k.t):'belum pernah'} · pengecekan otomatis saat dibuka dan tiap 6 jam.</div>
- <div class="mut">Mengganti key: buka Supabase → Edge Functions → Secrets, ubah GEMINI_API_KEY atau GROQ_API_KEY, lalu tekan Cek. Key tidak pernah disimpan di aplikasi ini.</div></div>
- <div class="card"><h3>Reset Data</h3>
- <div class="mut">Mengembalikan state ke data awal bawaan (27 kerangka produk digital). Backup dulu di tab Instalasi jika perlu.</div>
- <button class="b r" onclick="resetAll()">Reset ke data awal</button></div>`};
+ <div class="mut" style="margin-bottom:10px">Klik bagian untuk buka/tutup: <b><span class="dot on" style="font-size:16px">•</span></b> menyala = terbuka · <b><span class="dot" style="font-size:16px">•</span></b> mati = tertutup.</div>
+ ${acc('profil','Profil perusahaan','',`<input id="co" value="${esc(S.co||'Joy Karya Mandiri')}"><button class="b" onclick="saveCo()">Simpan nama</button>`)}
+ ${acc('ops','Peraturan operasional',`<span class="tag warn">Margin ${r.minMargin}%</span>`,
+  `<div class="grid">
+   <div><label class="mut">Margin minimum (%)</label><input id="rm" type="number" value="${r.minMargin}"></div>
+   <div><label class="mut">Batas stok menipis (unit)</label><input id="rs" type="number" value="${r.lowStock}"></div>
+   <div><label class="mut">Energi wajib istirahat (di bawah)</label><input id="re" type="number" value="${r.lowEnergy}"></div>
+   <div><label class="mut">Kas minimum yang dijaga (Rp)</label><input id="rr" type="number" value="${r.reserve}"></div></div>
+   <button class="b" onclick="saveRules()">Simpan peraturan</button><div class="mut">Harga di bawah margin minimum dan produksi yang menghabiskan kas minimum akan ditolak Finance.</div>`)}
+ ${acc('mods','Visibilitas Modul',`<span class="tag ok">${aktifCount}/${T.length}</span>`,
+  `<div class="mut" style="margin-bottom:8px"><b>•</b> menyala = tampil di menu · <b>•</b> mati = disembunyikan (Ringkasan &amp; Pengaturan selalu aktif).</div>
+   <div class="mod-grid">${T.map(([id,label])=>{
+    const on=mods[id]!==false,locked=MOD_LOCKED.has(id);
+    return `<button type="button" class="mod-btn ${on?'on':'off'}" ${locked?'disabled':''} onclick="togMod('${id}')"><span>${label}</span><span class="dot ${on?'on':''}">•</span></button>`;
+   }).join('')}</div>`)}
+ ${acc('gudang','Kelola Gudang',wh?'<span class="tag ok">ON</span>':'<span class="tag bad">OFF</span>',
+  `<div class="mut" style="margin-bottom:8px">Jika <b>ON</b>, produk di gudang bisa dilihat, didownload, dan dihapus. Jika <b>OFF</b>, produk, deskripsi, dan harga tetap tampil, namun aksi dikunci.</div>
+   <button class="b ${wh?'r':'g'}" onclick="togWarehouse()">${wh?'Matikan (OFF)':'Aktifkan (ON)'}</button>`)}
+ ${acc('pin','Keamanan · PIN & Kunci Otomatis',`<span class="tag ok">${(+s.auto||0)?(+s.auto+'m'):'Manual'}</span>`,
+  `<div class="grid">
+    <div><label class="mut">PIN lama</label><input id="pc" type="password" inputmode="numeric" maxlength="6" placeholder="PIN lama"></div>
+    <div><label class="mut">PIN baru (maksimal 4 angka)</label><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="4 angka"></div>
+    <div><label class="mut">Ulangi PIN baru</label><input id="pr" type="password" inputmode="numeric" maxlength="4" placeholder="4 angka"></div>
+   </div>
+   <button class="b g" onclick="savePinSet()">Ganti PIN</button>
+   <label class="mut" style="display:block;margin-top:8px">Kunci otomatis saat tidak dipakai</label>
+   <select id="pa" onchange="saveAuto()">${[[0,'Mati'],[1,'1 menit'],[5,'5 menit'],[15,'15 menit']].map(o=>`<option value="${o[0]}" ${(+s.auto||0)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+   <button class="b d" onclick="lockNow()">Kunci Kantor Sekarang</button>`)}
+ ${acc('bg','Tampilan Login · Background',bg.startsWith('data:image/')?'<span class="tag ok">Kustom</span>':'<span class="tag warn">Preset</span>',
+  `<div class="mut" style="margin-bottom:6px">Pilih preset atau upload gambar dari perangkat untuk background layar login:</div>
+   <div>${BG_PRESETS.map(p=>`<button class="b d" onclick="setBgPreset('${esc(p[0])}')">${esc(p[1])}</button>`).join('')}</div>
+   <label class="b w" style="display:inline-block;margin-top:6px">Upload Gambar Background<input type="file" accept="image/*" hidden onchange="uploadLoginBg(this)"></label>
+   <button class="b d" onclick="setBgPreset('#f6f3ee')">Reset Background</button>`)}
+ ${acc('ai','Koneksi AI & API Key',k.server&&k.server.status==='valid'?'<span class="tag ok">OK</span>':'<span class="tag warn">Cek</span>',
+  `<input id="cu" placeholder="URL fungsi, contoh https://abcd.supabase.co/functions/v1/office-agent" value="${esc(c.url||'')}"><input id="cp" type="password" placeholder="Password kantor (OFFICE_PASS)" value="${esc(c.pass||'')}">
+   <button class="b" onclick="saveCfg()">Simpan koneksi</button><button class="b g" onclick="checkKeys()">Cek API key sekarang</button>
+   ${kr('Server fungsi',k.server)}${kr('Gemini',k.gemini)}${kr('Groq',k.groq)}
+   <div class="mut">Terakhir dicek: ${k.t?fmt(k.t):'belum pernah'} · pengecekan otomatis saat dibuka dan tiap 6 jam.</div>`)}
+ ${acc('reset','Reset Data','<span class="tag bad">Hati-hati</span>',
+  `<div class="mut">Mengembalikan state ke data awal bawaan (27 kerangka produk digital). Backup dulu di tab Instalasi jika perlu.</div>
+   <button class="b r" onclick="resetAll()">Reset ke data awal</button>`)}`};
 
 V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Founder'),vs=['Atas','Ruang Kerja','Direktur','Founder','Diskusi','Recovery','Instalasi','Produksi','Gudang'],mach=SY('Mesin Produksi');
  const ch=CHAT3D.map(m=>`<div class="msg ${m.u?'u':''}"><b>${esc(m.who)}:</b> ${esc(m.text)}</div>`).join('')||'<div class="mut">Pilih agency lalu ketik perintah atau pertanyaan (contoh: "istirahat", "ke ruang diskusi", "cek gudang", atau tanya strategi).</div>';
@@ -520,24 +573,51 @@ function saveCo(){S.co=$('co').value.trim()||'Joy Karya Mandiri';log('Direktur',
 function saveRules(){S.rules=Object.assign({},RL(),{minMargin:Math.max(0,+$('rm').value||0),lowStock:Math.max(0,+$('rs').value||0),lowEnergy:Math.min(100,Math.max(0,+$('re').value||0)),reserve:Math.max(0,+$('rr').value||0)});log('Direktur','Peraturan kantor diperbarui');done()}
 function saveAuto(){setSec({auto:+$('pa').value});alert('Kunci otomatis tersimpan')}
 
-// ===== KEAMANAN PIN (GANTI PIN DI PENGATURAN, LUPA PIN DI LOGIN) =====
+// ===== KEAMANAN PIN =====
+async function checkPinVal(val){
+ const s=sec();
+ if(s.hash)return(await hashPin(val,s.salt))===s.hash;
+ return(await hashPin(val,DEF_SALT))===(await getDefPinHash());
+}
+function openSetGate(){
+ const g=$('setGate');if(!g)return;
+ $('sgPin').value='';$('sgErr').textContent='';g.style.display='flex';
+ setTimeout(()=>$('sgPin')?.focus(),50);
+}
+function cancelSetGate(){
+ $('setGate').style.display='none';pendingTab=null;
+ if(TAB==='set')TAB='ringkasan';
+ draw();
+}
+async function verifySetPin(){
+ let ok=false;try{ok=await checkPinVal($('sgPin').value)}catch(e){}
+ if(!ok){$('sgErr').textContent='PIN salah';$('sgPin').value='';return}
+ sessionStorage.setItem(SET_UNLOCK_K,'1');
+ $('setGate').style.display='none';
+ TAB=pendingTab||'set';pendingTab=null;
+ draw();
+}
+function lockSettings(){
+ sessionStorage.removeItem(SET_UNLOCK_K);
+ TAB='ringkasan';draw();
+}
+function requestTab(tab){
+ if(tab==='set'&&sessionStorage.getItem(SET_UNLOCK_K)!=='1'){pendingTab='set';openSetGate();return}
+ if(TAB==='set'&&tab!=='set')sessionStorage.removeItem(SET_UNLOCK_K);
+ TAB=tab;draw();
+}
 async function forgotPin(){
  if(!confirm('Reset PIN ke pengaturan dasar?'))return;
  try{
   const h=await getDefPinHash();
   setSec({salt:DEF_SALT,hash:h});
   log('Instalasi','PIN direset ke pengaturan dasar');save();pushCloud();
-  $('lm').style.color='#0f9d6b';
-  $('lm').textContent='PIN berhasil direset. Silakan masuk.';
+  $('lm').style.color='#0f9d6b';$('lm').textContent='PIN berhasil direset. Silakan masuk.';
  }catch(e){$('lm').style.color='#d64545';$('lm').textContent='Gagal mereset PIN di browser ini.'}
 }
 async function savePinSet(){
- const cur=$('pc').value,n1=$('pn').value,n2=$('pr').value,s=sec();
- let ok=false;
- try{
-  if(s.hash)ok=(await hashPin(cur,s.salt))===s.hash;
-  else ok=(await hashPin(cur,DEF_SALT))===(await getDefPinHash());
- }catch(e){}
+ const cur=$('pc').value,n1=$('pn').value,n2=$('pr').value;
+ let ok=false;try{ok=await checkPinVal(cur)}catch(e){}
  if(!ok)return alert('PIN lama salah');
  if(!/^\d{4}$/.test(n1))return alert('PIN baru harus 4 angka');
  if(n1!==n2)return alert('Konfirmasi PIN tidak sama');
@@ -548,19 +628,14 @@ async function savePinSet(){
 }
 let fails=0,until=0,idle=Date.now();const bump=()=>{idle=Date.now()};
 function lockNow(){
- sessionStorage.removeItem(UNLOCK_K);
+ sessionStorage.removeItem(UNLOCK_K);sessionStorage.removeItem(SET_UNLOCK_K);
  applyLoginBg();$('lock').style.display='flex';$('lp').value='';$('lm').textContent='';
 }
 async function unlock(){
  if(Date.now()<until){$('lm').style.color='#d64545';$('lm').textContent='Tunggu '+Math.ceil((until-Date.now())/1000)+' detik';return}
- const s=sec(),val=$('lp').value;let ok=false;
- try{
-  if(s.hash)ok=(await hashPin(val,s.salt))===s.hash;
-  else ok=(await hashPin(val,DEF_SALT))===(await getDefPinHash());
- }catch(e){}
+ let ok=false;try{ok=await checkPinVal($('lp').value)}catch(e){}
  if(ok){
-  fails=0;
-  sessionStorage.setItem(UNLOCK_K,'1');
+  fails=0;sessionStorage.setItem(UNLOCK_K,'1');
   $('lock').style.display='none';$('lm').textContent='';bump();
  }else{
   fails++;$('lm').style.color='#d64545';$('lm').textContent='PIN salah ('+fails+')';$('lp').value='';
@@ -590,9 +665,10 @@ function resetAll(){
 function draw(){save();
  const mods=getMods();
  if(mods[TAB]===false)TAB='ringkasan';
+ if(TAB==='set'&&sessionStorage.getItem(SET_UNLOCK_K)!=='1'){pendingTab='set';openSetGate();return}
  localStorage.setItem(TAB_K,TAB);
  if(location.hash!=='#'+TAB)history.replaceState(null,'','#'+TAB);
- $('nav').innerHTML=visibleTabs().map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="TAB='${t[0]}';draw()">${t[1]}${t[2]&&t[2]()?`<b>${t[2]()}</b>`:''}</button>`).join('');
+ $('nav').innerHTML=visibleTabs().map(t=>`<button class="${TAB===t[0]?'on':''}" onclick="requestTab('${t[0]}')">${t[1]}${t[2]&&t[2]()?`<b>${t[2]()}</b>`:''}</button>`).join('');
  $('brand').textContent=(S.co||'Joy Karya Mandiri').toUpperCase();
  const kb=keyst(),bk=['gemini','groq'].filter(k=>kb[k]&&['invalid','expired'].includes(kb[k].status));
  $('main').innerHTML=(bk.length?`<div class="card" style="border-color:#d64545"><span class="tag bad">Perhatian</span> API key ${bk.map(k=>k==='gemini'?'Gemini':'Groq').join(' &amp; ')} bermasalah. Buka Pengaturan lalu tekan Cek API key.</div>`:'')+V[TAB]();
@@ -611,7 +687,10 @@ function draw(){save();
   if(idx<0)return;
   const next=idx+dir;
   if(next<0||next>=list.length)return;
-  TAB=list[next][0];
+  const targetTab=list[next][0];
+  if(targetTab==='set'&&sessionStorage.getItem(SET_UNLOCK_K)!=='1'){pendingTab='set';openSetGate();return}
+  if(TAB==='set')sessionStorage.removeItem(SET_UNLOCK_K);
+  TAB=targetTab;
   draw();
   window.scrollTo({top:0,behavior:'instant'});
   mainEl.style.transform=`translateX(${dir>0?28:-28}px)`;
@@ -688,7 +767,9 @@ function draw(){save();
 })();
 
 const savedTab=(location.hash||'').replace(/^#/,'')||localStorage.getItem(TAB_K);
-if(savedTab&&T.some(t=>t[0]===savedTab)&&getMods()[savedTab]!==false)TAB=savedTab;
+if(savedTab&&T.some(t=>t[0]===savedTab)&&getMods()[savedTab]!==false){
+ TAB=savedTab==='set'? 'ringkasan' : savedTab;
+}
 
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
 applyLoginBg();
