@@ -31,7 +31,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
 .ok{background:#0f9d6b1f;color:#0b7a53}.bad{background:#d645451f;color:#b42b2b}.warn{background:#c98a101f;color:#96640a}
 .bar{height:8px;background:#ece6d8;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
-.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
 .row:last-child{border:0}.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto;margin:0}
 .chatbox{max-height:220px;overflow-y:auto;background:#faf8f3;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
 .msg{margin-bottom:8px;font-size:13px;line-height:1.4}.msg b{color:var(--pri)}.msg.u b{color:#2b2a28}
@@ -88,7 +88,7 @@ footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:cente
   <div style="font-family:Georgia,serif;font-weight:700;font-size:15px;color:var(--pri);margin-bottom:6px">Profil Kantor</div>
   <div style="font-style:italic;margin-bottom:4px">"Ubah uang menjadi aset dan bangun ekosistem digital yang membuat uang bekerja untuk Anda"</div>
   <div><b>Joy Karya Mandiri - Usaha Jasa Digital</b></div>
-  <div>Founder: Joy ( Ade Kurnia Sandy )</div>
+  <div>Direktur &amp; Asisten Founder: Gemini · Founder: Joy (Ade Kurnia Sandy)</div>
   <div>Lokasi: Rawa Buaya, Jakarta Barat</div>
   <div>Whatsapp: 081818120071</div>
   <div>Email: joykaryamandiri@gmail.com</div>
@@ -101,7 +101,7 @@ const KEY='agencyHQ_v1',UNLOCK_K='agencyHQ_unlocked',SET_UNLOCK_K='agencyHQ_set_
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-const mk=(id,name,stage,o)=>Object.assign({id,name,stage,trend:7,turn:7,cost:0,price:0,qty:0,stock:0,notes:'',progress:0,qc:[0,0,0,0]},o||{});
+const mk=(id,name,stage,o)=>Object.assign({id,name,stage,trend:7,turn:7,cost:0,price:0,qty:0,stock:0,notes:'',progress:0,qc:[0,0,0,0,0],qcScore:0},o||{});
 
 const CATALOG_27=[
   ['01','E-book / PDF','Dokumen, Panduan & Pembelajaran','01_Ebook_PDF.zip','gudang'],
@@ -135,24 +135,33 @@ const CATALOG_27=[
 
 function seed(){
  const A=[];let n=0;
- const add=(name,div)=>A.push({id:++n,name,div,status:'Sehat',energy:100,last:null,sub:null,subFor:null});
- add('Rama','Procurement');add('Dina','Procurement');
- add('Sandy','Product Development');add('Fata','Product Development');
- add('Yuli','Finance');add('Ana','Finance');
- add('Tari','Marketing');add('Yoga','Marketing');
- add('Daniel','Produksi');add('Heru','Produksi');
- add('Vina','Quality Control');
- add('Nisa','Recovery');add('Mega','Recovery');add('Lina','Recovery');
- add('Dody','Instalasi');
- add('Gemini','Direktur');add('Founder (Anda)','Founder');
+ const add=(name,div,role)=>A.push({id:++n,name,div,role:role||'Staff',status:'Sehat',energy:100,last:null,sub:null,subFor:null});
+ add('Rama','Procurement','Analis Riset');add('Dina','Procurement','Kurator Sumber');
+ add('Sandy','Product Development','Arsitek Produk');add('Fata','Product Development','Spesialis Aset');
+ add('Yuli','Finance','Akuntan Kas');add('Ana','Finance','Rekonsiliasi & Pajak');
+ add('Tari','Marketing','Lead Funnel');add('Yoga','Marketing','Client Relation');
+ add('Daniel','Produksi','Engineer Rilis');add('Heru','Produksi','Spesialis Paket');
+ add('Vina','Quality Control','Lead QA & Standar');
+ add('Nisa','Recovery','Cadangan Operasional');add('Mega','Recovery','Cadangan Operasional');add('Lina','Recovery','Cadangan Operasional');
+ add('Dody','Instalasi','Infra & Keamanan');
+ add('Gemini','Direktur','Direktur & Asisten Founder');add('Founder (Anda)','Founder','Pemilik & Otoritas Tertinggi');
  const prods=CATALOG_27.map((c,i)=>mk(i+1,`[${c[0]}] ${c[1]}`,c[4],{
   trend:8,turn:8,cost:25000,price:99000,qty:20,stock:c[4]==='gudang'?20:0,
-  progress:c[4]==='produksi'?50:0,
+  progress:c[4]==='produksi'?50:0,qcScore:c[4]==='gudang'?95:0,
   notes:`Kelompok: ${c[2]} | Paket: ${c[3]}`
  }));
- return {seq:40,updatedAt:Date.now(),agents:A,products:prods,rules:{minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true},
-  ledger:[{id:1,t:Date.now(),type:'in',desc:'Modal awal operasional digital',amt:50000000}],sales:[],ideas:[],logs:[{t:Date.now(),div:'Direktur',msg:'Kantor digital Joy Karya Mandiri dibuka (27 kerangka produk digital siap)'}],note:'',
-  systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))};
+ return {
+  seq:60,updatedAt:Date.now(),agents:A,products:prods,
+  rules:{minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true,minQcScore:85,founderGateOn:true},
+  approvals:[
+   {id:1,t:Date.now(),cat:'Regulasi',title:'Wajib persetujuan Founder untuk regulasi, harga, kritik & pengeluaran non-rutin',by:'Gemini (Direktur)',impact:'Melindungi kas & standar kualitas Joy Karya Mandiri',rec:'Setujui agar semua perubahan melewati gerbang Founder',status:'PENDING',note:''}
+  ],
+  ledger:[{id:1,t:Date.now(),type:'in',desc:'Modal awal operasional digital [Bank Mandiri]',amt:50000000}],
+  sales:[],ideas:[],
+  logs:[{t:Date.now(),div:'Direktur',msg:'Gemini aktif sebagai Direktur & Asisten Founder · Gerbang persetujuan Founder diaktifkan'}],
+  note:'Prioritas: kualitas produk digital di atas kecepatan, setiap regulasi/ide/kritik wajib dilaporkan Direktur ke Founder.',
+  systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))
+ };
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?Object.assign(seed(),s):seed()}catch(e){return seed()}}
 let S=load(),TAB='ringkasan',LAST_AI=null,CHAT3D=[],pendingTab=null;
@@ -246,7 +255,7 @@ function applyLoginBg(){
   }
 }
 const KEYST='agencyHQ_keys',keyst=()=>{try{return JSON.parse(localStorage.getItem(KEYST))||{}}catch(e){return {}}};
-const RL=()=>Object.assign({minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true},S.rules||{});
+const RL=()=>Object.assign({minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true,minQcScore:85,founderGateOn:true},S.rules||{});
 
 const MOD_LOCKED=new Set(['ringkasan','set']);
 function getMods(){
@@ -304,22 +313,84 @@ const kas=()=>S.ledger.reduce((a,l)=>a+(l.type==='in'?l.amt:-l.amt),0);
 const SY=n=>S.systems.find(s=>s.name===n);
 const money=(type,desc,amt)=>S.ledger.unshift({id:uid(),t:Date.now(),type,desc,amt});
 const empty=t=>`<p class="mut">${t}</p>`;
-const T=[['ringkasan','Ringkasan'],['kantor','Kantor 3D'],['ai','Tanya AI'],['procurement','Procurement',()=>inS('riset').length+S.ideas.filter(i=>!i.done).length],['pdev','Product Dev',()=>inS('dev').length],['finance','Finance',()=>inS('harga').length],['produksi','Produksi',()=>inS('produksi').length],['qc','QC',()=>inS('qc').length],['gudang','Gudang'],['marketing','Marketing'],['recovery','Recovery'],['instalasi','Instalasi'],['set','Pengaturan']];
+const pendingApprovals=()=>((S.approvals||[]).filter(a=>a.status==='PENDING').length);
+
+const T=[
+ ['ringkasan','Ringkasan'],
+ ['direksi','Persetujuan Founder',()=>pendingApprovals()],
+ ['kantor','Kantor 3D'],
+ ['ai','Tanya AI'],
+ ['procurement','Procurement',()=>inS('riset').length+S.ideas.filter(i=>!i.done).length],
+ ['pdev','Product Dev',()=>inS('dev').length],
+ ['finance','Finance',()=>inS('harga').length],
+ ['produksi','Produksi',()=>inS('produksi').length],
+ ['qc','QC',()=>inS('qc').length],
+ ['gudang','Gudang'],
+ ['marketing','Marketing'],
+ ['recovery','Recovery'],
+ ['instalasi','Instalasi'],
+ ['set','Pengaturan']
+];
 
 const V={};
-V.ringkasan=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt,0),out=S.ledger.filter(l=>l.type==='out').reduce((a,l)=>a+l.amt,0);
+V.ringkasan=()=>{
+ const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt,0);
+ const out=S.ledger.filter(l=>l.type==='out').reduce((a,l)=>a+l.amt,0);
  const st=['riset','dev','harga','produksi','qc','gudang'],nm=['Riset','Dev','Harga','Produksi','QC','Gudang'];
- const sehat=S.agents.filter(a=>a.status==='Sehat'||a.status==='Bertugas').length,bad=S.systems.filter(s=>s.status!=='OK');
- return `<h2>Ringkasan Direktur &amp; Founder</h2><div class="grid">
- <div class="card"><div class="mut">Kas</div><div class="big">${rp(kas())}</div></div>
- <div class="card"><div class="mut">Pendapatan</div><div class="big">${rp(inc)}</div></div>
- <div class="card"><div class="mut">Pengeluaran</div><div class="big">${rp(out)}</div></div>
- <div class="card"><div class="mut">Laba</div><div class="big">${rp(inc-out)}</div></div>
- <div class="card"><div class="mut">Agency aktif</div><div class="big">${sehat}/${S.agents.length}</div></div>
- <div class="card"><div class="mut">Sistem</div><div class="big">${bad.length?`<span class="tag bad">${bad.length} gangguan</span>`:'<span class="tag ok">Semua OK</span>'}</div></div></div>
+ const sehat=S.agents.filter(a=>a.status==='Sehat'||a.status==='Bertugas').length;
+ const bad=S.systems.filter(s=>s.status!=='OK');
+ const pend=pendingApprovals();
+ return `<h2>Ringkasan Direktur (Gemini) &amp; Founder</h2>
+ <div class="grid">
+  <div class="card"><div class="mut">Kas</div><div class="big">${rp(kas())}</div></div>
+  <div class="card"><div class="mut">Pendapatan</div><div class="big">${rp(inc)}</div></div>
+  <div class="card"><div class="mut">Pengeluaran</div><div class="big">${rp(out)}</div></div>
+  <div class="card"><div class="mut">Laba</div><div class="big">${rp(inc-out)}</div></div>
+  <div class="card"><div class="mut">Persetujuan Founder</div><div class="big">${pend?`<span class="tag warn">${pend} menunggu</span>`:'<span class="tag ok">Tuntas</span>'}</div></div>
+  <div class="card"><div class="mut">Agency aktif / Sistem</div><div class="big">${sehat}/${S.agents.length} · ${bad.length?`<span class="tag bad">${bad.length} gangguan</span>`:'<span class="tag ok">OK</span>'}</div></div>
+ </div>
  <div class="card" style="margin-top:12px"><h3>Pipeline produk digital (${S.products.length} item)</h3>${st.map((s,i)=>`<div class="row"><span>${nm[i]}</span><b>${inS(s).length} produk</b></div>`).join('')}</div>
- <div class="card"><h3>Catatan Direktur untuk Founder</h3><textarea id="note" rows="3" onblur="S.note=this.value;save();pushCloud()">${esc(S.note)}</textarea></div>
- <div class="card"><h3>Aktivitas terbaru</h3>${S.logs.slice(0,8).map(l=>`<div class="row"><span><span class="tag warn">${esc(l.div)}</span> ${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')}</div>`};
+ <div class="card"><h3>Catatan Direktur (Gemini) untuk Founder</h3><textarea id="note" rows="3" onblur="S.note=this.value;save();pushCloud()">${esc(S.note)}</textarea></div>
+ <div class="card"><h3>Aktivitas terbaru (maks. 8)</h3>${S.logs.slice(0,8).map(l=>`<div class="row"><span><span class="tag warn">${esc(l.div)}</span> ${esc(l.msg)}</span><span class="mut">${fmt(l.t)}</span></div>`).join('')}</div>`;
+};
+
+V.direksi=()=>{
+ S.approvals=S.approvals||[];
+ const list=S.approvals;
+ const badge=s=>s==='APPROVED'?'<span class="tag ok">Disetujui</span>':s==='REJECTED'?'<span class="tag bad">Ditolak</span>':s==='REVISION'?'<span class="tag warn">Revisi</span>':'<span class="tag warn">Menunggu Founder</span>';
+ return `<h2>Persetujuan Founder · Gerbang Direktur (Gemini)</h2>
+ <div class="card"><h3>Ajukan Laporan / Usulan Baru ke Founder</h3>
+  <div class="grid">
+   <select id="apCat">
+    <option value="Regulasi">Regulasi / Kebijakan</option>
+    <option value="Ide Produk">Ide Produk Digital</option>
+    <option value="Harga & Margin">Harga &amp; Margin</option>
+    <option value="Pengeluaran">Pengeluaran Non-Rutin</option>
+    <option value="Kritik & Masukan">Kritik &amp; Masukan</option>
+   </select>
+   <input id="apBy" placeholder="Pengaju (mis. Vina · QC / Gemini)" value="Gemini (Direktur)">
+  </div>
+  <input id="apTitle" placeholder="Ringkasan keputusan (contoh: Tambah checklist lisensi komersial pada QC)">
+  <input id="apImpact" placeholder="Dampak kualitas, kas, atau risiko">
+  <input id="apRec" placeholder="Rekomendasi Direktur (Gemini)">
+  <button class="b" onclick="submitApproval()">Kirim ke Antrean Founder</button>
+ </div>
+ <div class="card"><h3>Daftar Keputusan (${list.length})</h3>
+  ${list.map(a=>`<div class="row">
+   <span style="flex:1;min-width:240px">
+    ${badge(a.status)} <span class="tag warn">${esc(a.cat)}</span> <b>${esc(a.title)}</b><br>
+    <span class="mut">Pengaju: ${esc(a.by)} · ${fmt(a.t)}</span><br>
+    <span class="mut">Dampak: ${esc(a.impact||'-')} · Rekomendasi Direktur: ${esc(a.rec||'-')}</span>
+    ${a.note?`<br><span class="mut"><b>Catatan Founder:</b> ${esc(a.note)}</span>`:''}
+   </span>
+   <span>
+    <button class="b g" onclick="decideApproval(${a.id},'APPROVED')">Setuju</button>
+    <button class="b w" onclick="decideApproval(${a.id},'REVISION')">Revisi</button>
+    <button class="b r" onclick="decideApproval(${a.id},'REJECTED')">Tolak</button>
+   </span>
+  </div>`).join('')||empty('Belum ada laporan masuk.')}
+ </div>`;
+};
 
 V.procurement=()=>`<h2>Procurement · Riset Produk Digital Tren</h2>
  <div class="card"><h3>Tambah hasil riset</h3><input id="rn" placeholder="Nama produk digital"><div class="grid"><div><label class="mut">Tingkat tren pasar (1-10)</label><input id="rt" type="number" min="1" max="10" value="7"></div><div><label class="mut">Kecepatan perputaran jual (1-10)</label><input id="ru" type="number" min="1" max="10" value="7"></div></div><button class="b" onclick="addRiset()">Simpan riset</button><div class="mut">Skor layak = tren + perputaran ≥ 12.</div></div>
@@ -327,7 +398,7 @@ V.procurement=()=>`<h2>Procurement · Riset Produk Digital Tren</h2>
  <div class="card"><h3>Hasil riset</h3>${inS('riset').map(p=>{const sc=p.trend+p.turn;return `<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">Tren ${p.trend} · Perputaran ${p.turn} · Skor ${sc}</span></span><span>${sc>=12?`<span class="tag ok">Layak</span> <button class="b g" onclick="toDev(${p.id})">Kirim ke Product Dev</button>`:'<span class="tag bad">Kurang layak</span>'} <button class="b d" onclick="delP(${p.id})">Hapus</button></span></div>`}).join('')||empty('Tidak ada riset.')}</div>`;
 
 V.pdev=()=>`<h2>Product Development · Kerangka &amp; Penyempurnaan</h2>${inS('dev').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">Tren ${p.trend} · Perputaran ${p.turn}</div>
- <label class="mut">Catatan perbaikan (kerangka, fitur, aset)</label><textarea id="n${p.id}" rows="3">${esc(p.notes)}</textarea>
+ <label class="mut">Catatan perbaikan (kerangka, fitur, aset, lisensi)</label><textarea id="n${p.id}" rows="3">${esc(p.notes)}</textarea>
  <label class="mut">Estimasi HPP per lisensi/unit (Rp)</label><input id="c${p.id}" type="number" value="${p.cost||''}">
  <button class="b" onclick="toFin(${p.id})">Simpan &amp; kirim ke Finance</button></div>`).join('')||empty('Tidak ada produk di tahap pengembangan.')}`;
 
@@ -347,17 +418,33 @@ V.finance=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt
  <button class="b g" onclick="setHarga(${p.id})">Tetapkan &amp; kirim ke Produksi</button></div>`).join('')||'<div class="card">'+empty('Tidak ada produk menunggu harga.')+'</div>'}
  <div class="grid"><div class="card"><div class="mut">Pemasukan</div><div class="big">${rp(inc)}</div></div><div class="card"><div class="mut">Pengeluaran</div><div class="big">${rp(out)}</div></div><div class="card"><div class="mut">Saldo</div><div class="big">${rp(inc-out)}</div></div></div>
  <div class="card" style="margin-top:12px"><h3>Catat transaksi</h3><div class="grid"><select id="lt"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select><select id="lmeth"><option value="Bank Mandiri">Bank Mandiri</option><option value="PayPal">PayPal</option><option value="Kas Internal">Kas Internal</option></select><input id="ld" placeholder="Keterangan"><input id="la" type="number" placeholder="Jumlah (Rp)"></div><button class="b" onclick="addLedger()">Simpan</button></div>
- <div class="card"><h3>Buku kas</h3>${S.ledger.slice(0,25).map(l=>`<div class="row"><span>${esc(l.desc)}<br><span class="mut">${fmt(l.t)}</span></span><b style="color:${l.type==='in'?'#0f9d6b':'#d64545'}">${l.type==='in'?'+':'-'}${rp(l.amt)}</b></div>`).join('')}</div>`};
+ <div class="card"><h3>Buku kas</h3>${S.ledger.slice(0,20).map(l=>`<div class="row"><span>${esc(l.desc)}<br><span class="mut">${fmt(l.t)}</span></span><b style="color:${l.type==='in'?'#0f9d6b':'#d64545'}">${l.type==='in'?'+':'-'}${rp(l.amt)}</b></div>`).join('')}</div>`};
 
 V.produksi=()=>{const m=SY('Mesin Produksi'),ok=m&&m.status==='OK';
  return `<h2>Produksi · Membangun Produk Digital</h2><div class="card">Mesin produksi: <span class="tag ${ok?'ok':'bad'}">${m?m.status:'OK'}</span> ${ok?'':'<span class="mut">Produksi terjeda. Tunggu Instalasi memulihkan, lalu lanjut dari progres terakhir.</span>'}</div>
  ${inS('produksi').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">Target ${p.qty} unit · Biaya ${rp(p.cost*p.qty)}</div><div class="bar"><i style="width:${p.progress}%"></i></div><div>${p.progress}% ${!ok&&p.progress<100?'<span class="tag warn">Terjeda</span>':''}</div>
  <button class="b" ${ok?'':'disabled'} onclick="step(${p.id})">${p.progress?'Lanjutkan produksi +25%':'Mulai produksi +25%'}</button></div>`).join('')||'<div class="card">'+empty('Tidak ada order produksi.')+'</div>'}`};
 
-V.qc=()=>{const L=['Kerangka induk & panduan lengkap','Tidak ada error/cacat file','Prompt AI & aset pendukung teruji','Checklist QC lulus & siap rilis'];
- return `<h2>Quality Control · Pengecekan &amp; Rilis</h2>${inS('qc').map(p=>`<div class="card"><h3>${esc(p.name)} <span class="mut">(${p.qty} unit)</span></h3>
- ${L.map((l,i)=>`<label class="chk"><input type="checkbox" ${p.qc[i]?'checked':''} onchange="qcTog(${p.id},${i},this.checked)">${l}</label>`).join('')}
- <button class="b g" ${p.qc.every(x=>x)?'':'disabled'} onclick="release(${p.id})">Rilis ke Gudang</button><button class="b r" onclick="reject(${p.id})">Tolak &amp; kembalikan ke Produksi</button></div>`).join('')||'<div class="card">'+empty('Tidak ada produk menunggu QC.')+'</div>'}`};
+V.qc=()=>{
+ const L=[
+  'Kerangka induk, struktur & panduan penggunaan lengkap',
+  'Tidak ada error, file korup, atau link rusak',
+  'Prompt AI, aset pendukung & hak lisensi teruji',
+  'Konsistensi visual, tipografi & format ekspor standar',
+  'Review akhir Direktur (Gemini) sebelum rilis'
+ ];
+ const minS=RL().minQcScore||85;
+ return `<h2>Quality Control · Standar Kualitas Produk Digital (Min. ${minS}/100)</h2>
+ ${inS('qc').map(p=>{
+  const arr=p.qc||[0,0,0,0,0];
+  const score=Math.round((arr.filter(Boolean).length/L.length)*100);
+  const pass=score>=minS;
+  return `<div class="card"><h3>${esc(p.name)} <span class="mut">(${p.qty} unit)</span> <span class="tag ${pass?'ok':'warn'}">Skor ${score}/100</span></h3>
+  ${L.map((l,i)=>`<label class="chk"><input type="checkbox" ${arr[i]?'checked':''} onchange="qcTog(${p.id},${i},this.checked)">${l}</label>`).join('')}
+  <button class="b g" ${pass?'':'disabled'} onclick="release(${p.id})">Rilis ke Gudang</button>
+  <button class="b r" onclick="reject(${p.id})">Tolak &amp; kembalikan ke Produksi</button></div>`;
+ }).join('')||'<div class="card">'+empty('Tidak ada produk menunggu QC.')+'</div>'}`;
+};
 
 V.gudang=()=>{
  const on=RL().warehouseOn!==false;
@@ -365,7 +452,7 @@ V.gudang=()=>{
  return `<h2>Gudang Penyimpanan (${g.length} produk jadi)</h2>
   ${!on?`<div class="card" style="border-color:#d64545"><span class="tag bad">Kelola Gudang OFF</span> <span class="mut">Mode lihat-saja aktif: produk, deskripsi, dan harga tetap tampil, namun aksi Lihat, Download, dan Hapus dikunci.</span></div>`:''}
   <div class="card">${g.map(p=>`<div class="row">
-   <span><b>${esc(p.name)}</b><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span><br><span class="mut">${esc(p.notes||'Belum ada deskripsi.')}</span></span>
+   <span><b>${esc(p.name)}</b> <span class="tag ok">QC ${p.qcScore||85}/100</span><br><span class="mut">Harga ${rp(p.price)} · Nilai stok ${rp(p.stock*p.cost)}</span><br><span class="mut">${esc(p.notes||'Belum ada deskripsi.')}</span></span>
    <span style="text-align:right"><b>${p.stock} unit</b> ${p.stock<RL().lowStock?'<span class="tag bad">Stok menipis</span>':'<span class="tag ok">Aman</span>'}<br>
     <div style="margin-top:4px">
      <button class="b d" ${on?'':'disabled'} onclick="viewProd(${p.id})">Lihat</button>
@@ -384,12 +471,12 @@ V.marketing=()=>{const g=inS('gudang').filter(p=>p.stock>0),sysApp=SY('Aplikasi 
 
 V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button class="b" onclick="checkAll()">Cek rutin semua agency</button><button class="b w" onclick="dayTick()">Simulasi 1 hari kerja</button><div class="mut">Agency dengan energi di bawah ${RL().lowEnergy} sebaiknya diistirahatkan. Agency Recovery siaga akan menggantikan sementara.</div></div>
  <div class="card">${S.agents.map(a=>{const low=a.energy<RL().lowEnergy,subAg=a.sub?AG(a.sub):null,forAg=a.subFor?AG(a.subFor):null;
- return `<div class="row"><span><b>${esc(a.name)}</b> <span class="mut">${esc(a.div)}</span><div class="bar" style="width:140px"><i style="width:${a.energy}%;background:${low?'#d64545':'#0f9d6b'}"></i></div><span class="mut">Energi ${Math.round(a.energy)}${a.last?' · cek '+fmt(a.last):''}</span>${subAg?`<br><span class="tag warn">Digantikan ${esc(subAg.name)}</span>`:''}${forAg?`<br><span class="tag warn">Menggantikan ${esc(forAg.name)}</span>`:''}</span>
+ return `<div class="row"><span><b>${esc(a.name)}</b> <span class="mut">${esc(a.div)} · ${esc(a.role||'')}</span><div class="bar" style="width:140px"><i style="width:${a.energy}%;background:${low?'#d64545':'#0f9d6b'}"></i></div><span class="mut">Energi ${Math.round(a.energy)}${a.last?' · cek '+fmt(a.last):''}</span>${subAg?`<br><span class="tag warn">Digantikan ${esc(subAg.name)}</span>`:''}${forAg?`<br><span class="tag warn">Menggantikan ${esc(forAg.name)}</span>`:''}</span>
  <span><span class="tag ${a.status==='Istirahat'?'bad':a.status==='Bertugas'?'warn':'ok'}">${a.status==='Sehat'&&a.div==='Recovery'?'Siaga':a.status}</span> ${a.status==='Sehat'&&a.div!=='Recovery'&&a.div!=='Founder'?`<button class="b ${low?'r':'d'}" onclick="rest(${a.id})">Istirahatkan</button>`:''}${a.status==='Istirahat'?`<button class="b g" onclick="heal(${a.id})">Pulihkan</button>`:''}</span></div>`}).join('')}</div>`;
 
 V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
  return `<h2>Tanya Agency · AI Sungguhan</h2><div class="card"><label class="mut">Pilih agency</label><select id="ag">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})</option>`).join('')}</select>
- <label class="mut">Tugas</label><textarea id="at" rows="4" placeholder="Contoh: Buatkan outline & harga untuk [01] E-book / PDF"></textarea>
+ <label class="mut">Tugas</label><textarea id="at" rows="4" placeholder="Contoh: Buatkan outline & standar QC untuk [01] E-book / PDF"></textarea>
  <button class="b" id="ab" onclick="askAgent()">Kirim tugas</button><div class="mut">Direktur (Gemini), Finance, Procurement &amp; Product Dev memakai Gemini; divisi lain memakai Groq. Hasil berupa usulan untuk disetujui Founder.</div></div>
  <div class="card"><h3>Jawaban</h3><pre id="ao" style="white-space:pre-wrap;font:inherit;margin:0">Belum ada tugas.</pre>
  <div id="ai-actions" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
@@ -397,6 +484,7 @@ V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
    <button class="b g" onclick="applyAI('riset')">+ Jadikan Riset Produk</button>
    <button class="b" onclick="applyAI('note')">+ Simpan ke Catatan Direktur</button>
    <button class="b w" onclick="applyAI('idea')">+ Kirim sebagai Ide Customer</button>
+   <button class="b d" onclick="applyAI('approval')">+ Ajukan ke Persetujuan Founder</button>
  </div></div>
  <div class="card"><h3>Riwayat tugas AI</h3>${(S.ai||[]).slice(0,8).map(x=>`<div class="row"><span><b>${esc(x.agent)}</b><br><span class="mut">${esc(x.task)}</span></span><span class="mut">${fmt(x.t)}</span></div>`).join('')||empty('Belum ada.')}</div>`};
 
@@ -415,13 +503,15 @@ V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouse
  </div>
  <div class="mut" style="margin-bottom:10px">Klik bagian untuk buka/tutup: <b><span class="dot on" style="font-size:16px">•</span></b> menyala = terbuka · <b><span class="dot" style="font-size:16px">•</span></b> mati = tertutup.</div>
  ${acc('profil','Profil perusahaan','',`<input id="co" value="${esc(S.co||'Joy Karya Mandiri')}"><button class="b" onclick="saveCo()">Simpan nama</button>`)}
- ${acc('ops','Peraturan operasional',`<span class="tag warn">Margin ${r.minMargin}%</span>`,
+ ${acc('ops','Peraturan operasional & kualitas',`<span class="tag warn">Margin ${r.minMargin}% · QC ${r.minQcScore||85}</span>`,
   `<div class="grid">
    <div><label class="mut">Margin minimum (%)</label><input id="rm" type="number" value="${r.minMargin}"></div>
    <div><label class="mut">Batas stok menipis (unit)</label><input id="rs" type="number" value="${r.lowStock}"></div>
    <div><label class="mut">Energi wajib istirahat (di bawah)</label><input id="re" type="number" value="${r.lowEnergy}"></div>
-   <div><label class="mut">Kas minimum yang dijaga (Rp)</label><input id="rr" type="number" value="${r.reserve}"></div></div>
-   <button class="b" onclick="saveRules()">Simpan peraturan</button><div class="mut">Harga di bawah margin minimum dan produksi yang menghabiskan kas minimum akan ditolak Finance.</div>`)}
+   <div><label class="mut">Kas minimum yang dijaga (Rp)</label><input id="rr" type="number" value="${r.reserve}"></div>
+   <div><label class="mut">Skor minimum QC rilis (0-100)</label><input id="rq" type="number" min="0" max="100" value="${r.minQcScore||85}"></div></div>
+   <label class="chk"><input id="rf" type="checkbox" ${r.founderGateOn!==false?'checked':''}>Wajibkan persetujuan Founder untuk regulasi, ide, kritik &amp; pengeluaran non-rutin</label>
+   <button class="b" onclick="saveRules()">Simpan peraturan</button>`)}
  ${acc('mods','Visibilitas Modul',`<span class="tag ok">${aktifCount}/${T.length}</span>`,
   `<div class="mut" style="margin-bottom:8px"><b>•</b> menyala = tampil di menu · <b>•</b> mati = disembunyikan (Ringkasan &amp; Pengaturan selalu aktif).</div>
    <div class="mod-grid">${T.map(([id,label])=>{
@@ -473,6 +563,27 @@ V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Founder'),vs=['Atas','Ruang K
 
 // ===== AKSI =====
 const done=()=>{save();pushCloud();draw()};
+function submitApproval(){
+ const title=$('apTitle').value.trim();if(!title)return alert('Isi ringkasan keputusan');
+ S.approvals=S.approvals||[];
+ S.approvals.unshift({
+  id:uid(),t:Date.now(),
+  cat:$('apCat').value,
+  by:$('apBy').value.trim()||'Gemini (Direktur)',
+  title,
+  impact:$('apImpact').value.trim(),
+  rec:$('apRec').value.trim()||'Menunggu arahan Founder',
+  status:'PENDING',note:''
+ });
+ log('Direktur','Usulan baru ke Founder: '+title);done();
+}
+function decideApproval(id,status){
+ const item=(S.approvals||[]).find(x=>x.id==id);if(!item)return;
+ const note=prompt(`Catatan Founder untuk "${item.title}" (opsional):`,item.note||'')||'';
+ item.status=status;item.note=note.trim();
+ const label=status==='APPROVED'?'DISETUJUI':status==='REJECTED'?'DITOLAK':'REVISI';
+ log('Direktur',`Keputusan Founder [${label}]: ${item.title}`);done();
+}
 function addRiset(){const n=$('rn').value.trim();if(!n)return alert('Isi nama produk');S.products.push(mk(uid(),n,'riset',{trend:+$('rt').value||5,turn:+$('ru').value||5}));log('Procurement','Riset baru: '+n);done()}
 function ideaToRiset(id){const i=S.ideas.find(x=>x.id==id);if(!i)return;i.done=true;S.products.push(mk(uid(),i.text,'riset',{trend:6,turn:6}));log('Procurement','Ide customer dijadikan riset: '+i.text);done()}
 function toDev(id){const p=P(id);if(!p)return;p.stage='dev';log('Procurement',p.name+' dikirim ke Product Development');done()}
@@ -480,20 +591,35 @@ function delP(id){S.products=S.products.filter(p=>p.id!=id);done()}
 function toFin(id){const p=P(id),c=+$('c'+id).value;if(!p)return;if(!(c>0))return alert('Isi estimasi HPP');p.notes=$('n'+id).value;p.cost=c;p.stage='harga';log('Product Development',p.name+' disempurnakan, dikirim ke Finance');done()}
 function sug(id){const p=P(id),m=+$('m'+id).value||0,v=Math.round(p.cost*(1+m/100));if(!p)return;$('s'+id).textContent=rp(v);$('h'+id).value=v}
 function setHarga(id){const p=P(id),h=+$('h'+id).value,q=+$('q'+id).value;if(!p)return;if(!(h>p.cost))return alert('Harga harus di atas HPP');if(h<p.cost*(1+RL().minMargin/100))return alert('Margin di bawah batas peraturan ('+RL().minMargin+'%)');if(!(q>0))return alert('Isi jumlah produksi');
- if(kas()-p.cost*q<RL().reserve)return alert('Kas tidak cukup. Biaya '+rp(p.cost*q)+', kas minimum yang dijaga '+rp(RL().reserve));p.price=h;p.qty=q;p.progress=0;p.stage='produksi';log('Finance',p.name+' harga '+rp(h)+', produksi '+q+' unit');done()}
-function addLedger(){const a=+$('la').value,d=$('ld').value.trim(),mt=$('lmeth')?$('lmeth').value:'Bank Mandiri';if(!(a>0)||!d)return alert('Lengkapi data');money($('lt').value,`${d} [${mt}]`,a);log('Finance',`Transaksi [${mt}]: ${d}`);done()}
+ const costTotal=p.cost*q;
+ if(kas()-costTotal<RL().reserve)return alert('Kas tidak cukup. Biaya '+rp(costTotal)+', kas minimum yang dijaga '+rp(RL().reserve));
+ if(RL().founderGateOn!==false&&costTotal>=2000000){
+  S.approvals=S.approvals||[];
+  S.approvals.unshift({id:uid(),t:Date.now(),cat:'Pengeluaran',by:'Finance & Gemini',title:`Produksi ${p.name} ×${q} (${rp(costTotal)})`,impact:`Harga ${rp(h)} · Kas tersisa ${rp(kas()-costTotal)}`,rec:'Setujui untuk eksekusi produksi',status:'PENDING',note:''});
+  log('Direktur',`Produksi ${p.name} masuk antrean Persetujuan Founder`);done();
+  return alert('Biaya ≥ Rp2.000.000: dikirim ke Persetujuan Founder dulu.');
+ }
+ p.price=h;p.qty=q;p.progress=0;p.stage='produksi';log('Finance',p.name+' harga '+rp(h)+', produksi '+q+' unit');done()}
+function addLedger(){const a=+$('la').value,d=$('ld').value.trim(),mt=$('lmeth')?$('lmeth').value:'Bank Mandiri',tp=$('lt').value;if(!(a>0)||!d)return alert('Lengkapi data');
+ if(tp==='out'&&RL().founderGateOn!==false&&a>=1000000){
+  S.approvals=S.approvals||[];
+  S.approvals.unshift({id:uid(),t:Date.now(),cat:'Pengeluaran',by:'Finance & Gemini',title:`${d} [${mt}] (${rp(a)})`,impact:'Pengeluaran non-rutin di atas Rp1.000.000',rec:'Minta persetujuan Founder sebelum dicatat keluar',status:'PENDING',note:''});
+  log('Direktur',`Pengeluaran ${rp(a)} diajukan ke Founder`);done();
+  return alert('Pengeluaran ≥ Rp1.000.000 masuk ke Persetujuan Founder.');
+ }
+ money(tp,`${d} [${mt}]`,a);log('Finance',`Transaksi [${mt}]: ${d}`);done()}
 function step(id){const p=P(id),m=SY('Mesin Produksi');if(!p)return;if(!m||m.status!=='OK')return alert('Mesin produksi gangguan');p.progress=Math.min(100,p.progress+25);
- if(p.progress>=100){money('out','Biaya produksi '+p.name+' ×'+p.qty,p.cost*p.qty);p.stage='qc';p.qc=[0,0,0,0];log('Produksi',p.name+' selesai diproduksi, dikirim ke QC')}else log('Produksi',p.name+' progres '+p.progress+'%');done()}
-function qcTog(id,i,v){const p=P(id);if(!p)return;p.qc[i]=v?1:0;save();pushCloud();draw()}
-function release(id){const p=P(id);if(!p)return;p.stock+=p.qty;p.stage='gudang';log('Quality Control',p.name+' lolos QC, masuk gudang ('+p.qty+' unit)');done()}
-function reject(id){const p=P(id);if(!p)return;p.stage='produksi';p.progress=50;p.qc=[0,0,0,0];log('Quality Control',p.name+' ditolak, kembali ke produksi untuk perbaikan');done()}
+ if(p.progress>=100){money('out','Biaya produksi '+p.name+' ×'+p.qty,p.cost*p.qty);p.stage='qc';p.qc=[0,0,0,0,0];p.qcScore=0;log('Produksi',p.name+' selesai diproduksi, dikirim ke QC')}else log('Produksi',p.name+' progres '+p.progress+'%');done()}
+function qcTog(id,i,v){const p=P(id);if(!p)return;p.qc=p.qc||[0,0,0,0,0];p.qc[i]=v?1:0;p.qcScore=Math.round((p.qc.filter(Boolean).length/5)*100);save();pushCloud();draw()}
+function release(id){const p=P(id);if(!p)return;const score=p.qcScore||Math.round(((p.qc||[]).filter(Boolean).length/5)*100);if(score<(RL().minQcScore||85))return alert('Skor QC belum memenuhi standar rilis');p.qcScore=score;p.stock+=p.qty;p.stage='gudang';log('Quality Control',`${p.name} lolos QC (${score}/100), masuk gudang (${p.qty} unit)`);done()}
+function reject(id){const p=P(id);if(!p)return;p.stage='produksi';p.progress=50;p.qc=[0,0,0,0,0];p.qcScore=0;log('Quality Control',p.name+' ditolak QC, kembali ke produksi untuk perbaikan');done()}
 function togWarehouse(){const cur=RL(),next=cur.warehouseOn===false;S.rules=Object.assign({},cur,{warehouseOn:next});log('Direktur','Kelola Gudang diubah ke '+(next?'ON':'OFF'));done()}
-function viewProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;alert(`Detail Produk Gudang:\n\nNama: ${p.name}\nHarga: ${rp(p.price)}\nHPP: ${rp(p.cost)}\nStok: ${p.stock} unit\nDeskripsi: ${p.notes||'-'}`)}
+function viewProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;alert(`Detail Produk Gudang:\n\nNama: ${p.name}\nHarga: ${rp(p.price)}\nHPP: ${rp(p.cost)}\nStok: ${p.stock} unit\nSkor QC: ${p.qcScore||85}/100\nDeskripsi: ${p.notes||'-'}`)}
 function dlProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;downloadJson(p,`produk-${p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`);log('Gudang','Download data produk: '+p.name);save();pushCloud()}
 function delProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p||!confirm(`Hapus produk "${p.name}" dari gudang?`))return;S.products=S.products.filter(x=>x.id!=id);log('Gudang','Produk dihapus dari gudang: '+p.name);done()}
 function sell(){const m=SY('Aplikasi & Login');if(!m||m.status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value,mt=$('sm')?$('sm').value:'Bank Mandiri';if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
  p.stock-=q;const total=q*p.price;S.sales.unshift({t:Date.now(),name:p.name,qty:q,buyer:$('sb').value||'Umum',method:mt,total});money('in',`Penjualan ${p.name} ×${q} (${mt})`,total);log('Marketing',`Terjual ${p.name} ×${q} via ${mt}`);done()}
-function addIdea(){const t=$('it').value.trim();if(!t)return alert('Isi ide');S.ideas.push({id:uid(),text:t,from:$('if').value||'Customer',done:false});log('Marketing','Ide produk baru dikirim ke Procurement');done()}
+function addIdea(){const t=$('it').value.trim();if(!t)return alert('Isi ide');const from=$('if').value||'Customer';S.ideas.push({id:uid(),text:t,from,done:false});S.approvals=S.approvals||[];S.approvals.unshift({id:uid(),t:Date.now(),cat:'Ide Produk',by:from,title:t,impact:'Perlu evaluasi tren & kelayakan produk digital',rec:'Direktur menyarankan riset di Procurement',status:'PENDING',note:''});log('Marketing','Ide baru masuk ke Procurement & Persetujuan Founder');done()}
 function checkAll(){const n=Date.now();let low=0;S.agents.forEach(a=>{a.last=n;if(a.energy<RL().lowEnergy&&a.status==='Sehat')low++});log('Recovery','Cek rutin selesai, '+low+' agency perlu istirahat');done();if(low)alert(low+' agency perlu istirahat')}
 function dayTick(){S.agents.forEach(a=>{a.energy=a.status==='Istirahat'?Math.min(100,a.energy+30):Math.max(0,a.energy-(10+Math.random()*20))});log('Recovery','Simulasi 1 hari kerja');done()}
 function rest(id){const a=AG(id),r=S.agents.find(x=>x.div==='Recovery'&&x.status==='Sehat'&&!x.subFor);if(!a)return;if(!r)return alert('Tidak ada agency Recovery siaga');
@@ -580,9 +706,20 @@ function applyAI(kind){if(!LAST_AI)return alert('Belum ada usulan AI.');
  }else if(kind==='idea'){
   S.ideas.push({id:uid(),text:task.trim()||reply.slice(0,120),from:`AI · ${agent}`,done:false});
   log('Marketing',`Ide baru dari ${agent} dikirim ke Procurement`);done();alert('Masuk ke daftar Ide Customer di Procurement.');
+ }else if(kind==='approval'){
+  S.approvals=S.approvals||[];
+  S.approvals.unshift({id:uid(),t:Date.now(),cat:'Ide Produk',by:`${agent} (AI)`,title:task.slice(0,90),impact:reply.slice(0,160),rec:'Direktur meneruskan ke Founder untuk persetujuan',status:'PENDING',note:''});
+  log('Direktur',`Usulan AI dari ${agent} masuk ke Persetujuan Founder`);done();alert('Masuk ke tab Persetujuan Founder.');
  }}
 function saveCo(){S.co=$('co').value.trim()||'Joy Karya Mandiri';log('Direktur','Nama perusahaan: '+S.co);done()}
-function saveRules(){S.rules=Object.assign({},RL(),{minMargin:Math.max(0,+$('rm').value||0),lowStock:Math.max(0,+$('rs').value||0),lowEnergy:Math.min(100,Math.max(0,+$('re').value||0)),reserve:Math.max(0,+$('rr').value||0)});log('Direktur','Peraturan kantor diperbarui');done()}
+function saveRules(){S.rules=Object.assign({},RL(),{
+ minMargin:Math.max(0,+$('rm').value||0),
+ lowStock:Math.max(0,+$('rs').value||0),
+ lowEnergy:Math.min(100,Math.max(0,+$('re').value||0)),
+ reserve:Math.max(0,+$('rr').value||0),
+ minQcScore:Math.min(100,Math.max(0,+$('rq').value||85)),
+ founderGateOn:$('rf')?!!$('rf').checked:true
+});log('Direktur','Peraturan operasional & kualitas diperbarui');done()}
 function saveAuto(){setSec({auto:+$('pa').value});alert('Kunci otomatis tersimpan')}
 
 // ===== KEAMANAN PIN =====
@@ -688,11 +825,10 @@ function draw(){save();
  if(activeBtn)activeBtn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
  if(TAB==='kantor'){if(window.O3)O3.mount($('stage'),S);else $('stage').innerHTML='<p class="mut" style="padding:20px">3D belum termuat (butuh koneksi internet).</p>'}}
 
-// Swipe kiri/kanan untuk pindah modul ke sebelahnya (PointerEvent + Touch fallback)
+// Swipe kiri/kanan untuk pindah modul ke sebelahnya
 (()=>{
  const mainEl=$('main');
  let active=false,pid=null,sx=0,sy=0,st=0,inStage=false,lockedDir=null;
-
  function goTab(dir){
   const list=visibleTabs();
   const idx=list.findIndex(x=>x[0]===TAB);
@@ -702,79 +838,18 @@ function draw(){save();
   const targetTab=list[next][0];
   if(targetTab==='set'&&sessionStorage.getItem(SET_UNLOCK_K)!=='1'){pendingTab='set';openSetGate();return}
   if(TAB==='set')sessionStorage.removeItem(SET_UNLOCK_K);
-  TAB=targetTab;
-  draw();
-  window.scrollTo({top:0,behavior:'instant'});
-  mainEl.style.transform=`translateX(${dir>0?28:-28}px)`;
-  mainEl.style.opacity='.65';
-  requestAnimationFrame(()=>{
-   mainEl.style.transform='';
-   mainEl.style.opacity='';
-  });
+  TAB=targetTab;draw();window.scrollTo({top:0,behavior:'instant'});
+  mainEl.style.transform=`translateX(${dir>0?28:-28}px)`;mainEl.style.opacity='.65';
+  requestAnimationFrame(()=>{mainEl.style.transform='';mainEl.style.opacity=''});
  }
-
- function onStart(x,y,target){
-  inStage=!!(target&&target.closest&&(target.closest('#stage')||target.closest('input,textarea,select,.chatbox,nav')));
-  active=!inStage;
-  lockedDir=null;
-  sx=x;sy=y;st=Date.now();
- }
-
- function onMove(x,y,e){
-  if(!active)return;
-  const dx=x-sx,dy=y-sy;
-  if(!lockedDir&&(Math.abs(dx)>12||Math.abs(dy)>12)){
-   lockedDir=Math.abs(dx)>Math.abs(dy)?'h':'v';
-  }
-  if(lockedDir==='h'){
-   const clamped=Math.max(-90,Math.min(90,dx*0.35));
-   mainEl.style.transform=`translateX(${clamped}px)`;
-   if(e&&e.cancelable)e.preventDefault();
-  }
- }
-
- function onEnd(x,y){
-  if(!active){active=false;return}
-  const dx=x-sx,dy=y-sy,dt=Date.now()-st;
-  mainEl.style.transform='';
-  mainEl.style.opacity='';
-  active=false;
-  if(lockedDir!=='h')return;
-  if(dt>1500)return;
-  if(Math.abs(dx)>=55&&Math.abs(dx)>=Math.abs(dy)*1.05){
-   goTab(dx<0?1:-1);
-  }
- }
-
+ function onStart(x,y,target){inStage=!!(target&&target.closest&&(target.closest('#stage')||target.closest('input,textarea,select,.chatbox,nav')));active=!inStage;lockedDir=null;sx=x;sy=y;st=Date.now()}
+ function onMove(x,y,e){if(!active)return;const dx=x-sx,dy=y-sy;if(!lockedDir&&(Math.abs(dx)>12||Math.abs(dy)>12))lockedDir=Math.abs(dx)>Math.abs(dy)?'h':'v';if(lockedDir==='h'){mainEl.style.transform=`translateX(${Math.max(-90,Math.min(90,dx*0.35))}px)`;if(e&&e.cancelable)e.preventDefault()}}
+ function onEnd(x,y){if(!active){active=false;return}const dx=x-sx,dy=y-sy,dt=Date.now()-st;mainEl.style.transform='';mainEl.style.opacity='';active=false;if(lockedDir==='h'&&dt<=1500&&Math.abs(dx)>=55&&Math.abs(dx)>=Math.abs(dy)*1.05)goTab(dx<0?1:-1)}
  if(window.PointerEvent){
-  mainEl.addEventListener('pointerdown',e=>{
-   if(e.pointerType==='mouse'&&e.button!==0)return;
-   pid=e.pointerId;
-   onStart(e.clientX,e.clientY,e.target);
-  },{passive:true});
-  mainEl.addEventListener('pointermove',e=>{
-   if(e.pointerId!==pid)return;
-   onMove(e.clientX,e.clientY,e);
-  },{passive:false});
+  mainEl.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;pid=e.pointerId;onStart(e.clientX,e.clientY,e.target)},{passive:true});
+  mainEl.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;onMove(e.clientX,e.clientY,e)},{passive:false});
   const endP=e=>{if(e.pointerId!==pid)return;pid=null;onEnd(e.clientX,e.clientY)};
-  mainEl.addEventListener('pointerup',endP,{passive:true});
-  mainEl.addEventListener('pointercancel',endP,{passive:true});
- }else{
-  mainEl.addEventListener('touchstart',e=>{
-   if(e.touches.length!==1)return;
-   const t=e.touches[0];
-   onStart(t.clientX,t.clientY,e.target);
-  },{passive:true});
-  mainEl.addEventListener('touchmove',e=>{
-   if(e.touches.length!==1)return;
-   const t=e.touches[0];
-   onMove(t.clientX,t.clientY,e);
-  },{passive:false});
-  mainEl.addEventListener('touchend',e=>{
-   if(!e.changedTouches.length)return;
-   const t=e.changedTouches[0];
-   onEnd(t.clientX,t.clientY);
-  },{passive:true});
+  mainEl.addEventListener('pointerup',endP,{passive:true});mainEl.addEventListener('pointercancel',endP,{passive:true});
  }
 })();
 
@@ -785,20 +860,13 @@ if(savedTab&&T.some(t=>t[0]===savedTab)&&getMods()[savedTab]!==false){
 
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('id-ID',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})},1000);
 applyLoginBg();
-if(sec().hash && sessionStorage.getItem(UNLOCK_K)!=='1'){
- lockNow();
-}else{
- $('lock').style.display='none';
-}
+if(sec().hash && sessionStorage.getItem(UNLOCK_K)!=='1'){lockNow()}else{$('lock').style.display='none'}
 draw();
 pullCloud();
 setInterval(()=>{if(!syncTimer)pullCloud()},15000);
 setTimeout(()=>{const k=keyst();if(cfg().url&&(!k.t||Date.now()-k.t>6*36e5))checkKeys(true)},1500);
 setInterval(()=>{if(cfg().url)checkKeys(true)},6*36e5);
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+if ('serviceWorker' in navigator) {navigator.serviceWorker.register('sw.js').catch(() => {});}
 </script><script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -908,23 +976,11 @@ function place(key,t,name,sub,col,hi){let e=E[key];if(!e){e={g:null,tag:mkTag(),
 
 const P=Math.PI;
 const HOME={
- 'Rama':['sit',-11.2,-1.8,0],
- 'Dina':['sit',-11.2,1.8,P],
- 'Sandy':['sit',-8.4,-1.8,0],
- 'Fata':['sit',-8.4,1.8,P],
- 'Yuli':['sit',0,-1.8,0],
- 'Ana':['sit',0,1.8,P],
- 'Tari':['sit',7.5,-1.8,0],
- 'Yoga':['sit',7.5,1.8,P],
- 'Daniel':['sit',-6.8,8,P],
- 'Heru':['sit',.8,8,P],
- 'Vina':['sit',-6.8,11.4,P],
- 'Nisa':['stand',10.4,-8.6,0],
- 'Mega':['stand',11.8,-8.6,0],
- 'Lina':['stand',17.4,-8.6,0],
- 'Dody':['sit',-11,8.8,P],
- 'Gemini':['sit',-14.5,-11.7,0],
- 'Founder (Anda)':['sit',-5.5,-11.7,0]
+ 'Rama':['sit',-11.2,-1.8,0],'Dina':['sit',-11.2,1.8,P],'Sandy':['sit',-8.4,-1.8,0],'Fata':['sit',-8.4,1.8,P],
+ 'Yuli':['sit',0,-1.8,0],'Ana':['sit',0,1.8,P],'Tari':['sit',7.5,-1.8,0],'Yoga':['sit',7.5,1.8,P],
+ 'Daniel':['sit',-6.8,8,P],'Heru':['sit',.8,8,P],'Vina':['sit',-6.8,11.4,P],
+ 'Nisa':['stand',10.4,-8.6,0],'Mega':['stand',11.8,-8.6,0],'Lina':['stand',17.4,-8.6,0],
+ 'Dody':['sit',-11,8.8,P],'Gemini':['sit',-14.5,-11.7,0],'Founder (Anda)':['sit',-5.5,-11.7,0]
 };
 const SPOTS={'diskusi':['stand',4,-7.5,0,'Di R. Diskusi'],'direktur':['stand',-14.5,-7.5,0,'Menghadap Direktur'],'founder':['stand',-5.5,-7.5,0,'Menghadap Founder'],'gudang':['stand',10,6.5,0,'Cek Gudang'],'produksi':['stand',-3,9,0,'Cek Produksi']};
 const DVC={'Procurement':0xe08a1e,'Product Development':0xd9468f,'Finance':0x3b6fd4,'Marketing':0x7c5cd6,'Produksi':0x1fa97a,'Quality Control':0x74b816,'Recovery':0xe04b4b,'Instalasi':0x0e9fb8,'Direktur':0x9a7415,'Founder':0xc9a227};
@@ -962,5 +1018,4 @@ window.O3={
  moveTo(name,spot){MOVE[name]=spot;if(lastS&&ready){sync(lastS);R.render(scene,cam)}},
  clearMove(name){delete MOVE[name];if(lastS&&ready){sync(lastS);R.render(scene,cam)}}};
 </script>
-<script src="agency-ops.js"></script>
 </body></html>
