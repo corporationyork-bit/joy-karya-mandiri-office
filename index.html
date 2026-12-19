@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#a67c1f">
 <link rel="apple-touch-icon" href="kantor-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JKM HQ">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <style>
@@ -68,8 +68,8 @@ footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;text-align:cente
 
 <script>
 const KEY='agencyHQ_v1',UNLOCK_K='agencyHQ_unlocked',TAB_K='agencyHQ_tab',$=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 const mk=(id,name,stage,o)=>Object.assign({id,name,stage,trend:7,turn:7,cost:0,price:0,qty:0,stock:0,notes:'',progress:0,qc:[0,0,0,0]},o||{});
 
@@ -114,37 +114,47 @@ function seed(){const A=[];let n=0;
   progress:c[4]==='produksi'?50:0,
   notes:`Kelompok: ${c[2]} | Paket: ${c[3]}`
  }));
- return {seq:40,agents:A,products:prods,rules:{minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true},
+ return {seq:40,updatedAt:Date.now(),agents:A,products:prods,rules:{minMargin:20,lowStock:10,lowEnergy:40,reserve:5000000,warehouseOn:true},
   ledger:[{id:1,t:Date.now(),type:'in',desc:'Modal awal operasional digital',amt:50000000}],sales:[],ideas:[],logs:[{t:Date.now(),div:'Direktur',msg:'Kantor digital Joy Karya Mandiri dibuka (27 kerangka produk digital siap)'}],note:'',
   systems:['Mesin Produksi','Aplikasi & Login','Database','Backup Data','Keamanan'].map(n=>({name:n,status:'OK',last:Date.now()}))}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?s:seed()}catch(e){return seed()}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.products?Object.assign(seed(),s):seed()}catch(e){return seed()}}
 let S=load(),TAB='ringkasan',LAST_AI=null,CHAT3D=[];
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const save=()=>{S.updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S))};
+
+function downloadJson(obj,filename){
+ const b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(b);
+ const a=document.createElement('a');
+ a.href=url;a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 
 // ===== CLOUD SYNC SUPABASE =====
 const SB_URL='https://qqqkvnzrzfwkqktwwxar.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxcWt2bnpyemZ3a3FrdHd3eGFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3ODU1MzMsImV4cCI6MjExMDM2MTUzM30.viwiJAeAe78A5Y_kxwcdxs86zChZd_RFSjow12PD3UU';
 const HQ_DOC_ID='joy_karya_mandiri';
-let syncTimer=null,cloudReady=false;
+let syncTimer=null,lastRemoteUpdated='';
 
 async function pullCloud(){
+  if(syncTimer)return;
   try{
     const r=await fetch(`${SB_URL}/rest/v1/hq_state?id=eq.${HQ_DOC_ID}&select=data,updated_at`,{
       headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`}
     });
     if(!r.ok)return;
     const rows=await r.json();
-    const remote=rows?.[0]?.data;
-    if(remote&&Array.isArray(remote.products)){
-      const localRaw=localStorage.getItem(KEY);
-      if(JSON.stringify(remote)!==localRaw){
-        S=Object.assign(seed(),remote);
-        localStorage.setItem(KEY,JSON.stringify(S));
-        applyLoginBg();
-        draw();
-      }
+    const row=rows?.[0];
+    const remote=row?.data;
+    if(!remote||!Array.isArray(remote.products))return;
+    const remoteTs=Date.parse(row.updated_at||'')||remote.updatedAt||0;
+    const localTs=S.updatedAt||0;
+    if(row.updated_at&&row.updated_at!==lastRemoteUpdated&&remoteTs>localTs){
+      lastRemoteUpdated=row.updated_at;
+      S=Object.assign(seed(),remote);
+      localStorage.setItem(KEY,JSON.stringify(S));
+      applyLoginBg();
+      draw();
     }
-    cloudReady=true;
   }catch(e){console.warn('Pull cloud gagal:',e)}
 }
 
@@ -152,6 +162,7 @@ function pushCloud(){
   clearTimeout(syncTimer);
   syncTimer=setTimeout(async()=>{
     try{
+      const nowIso=new Date().toISOString();
       const r=await fetch(`${SB_URL}/rest/v1/hq_state`,{
         method:'POST',
         headers:{
@@ -160,9 +171,10 @@ function pushCloud(){
           'Content-Type':'application/json',
           Prefer:'resolution=merge-duplicates'
         },
-        body:JSON.stringify({id:HQ_DOC_ID,data:S,updated_at:new Date().toISOString()})
+        body:JSON.stringify({id:HQ_DOC_ID,data:S,updated_at:nowIso})
       });
-      if(!r.ok)console.warn('Push cloud HTTP',r.status);
+      if(r.ok)lastRemoteUpdated=nowIso;
+      else console.warn('Push cloud HTTP',r.status);
     }catch(e){console.warn('Push cloud gagal:',e)}
     finally{syncTimer=null}
   },600);
@@ -245,8 +257,8 @@ V.finance=()=>{const inc=S.ledger.filter(l=>l.type==='in').reduce((a,l)=>a+l.amt
  <div class="card" style="margin-top:12px"><h3>Catat transaksi</h3><div class="grid"><select id="lt"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select><input id="ld" placeholder="Keterangan"><input id="la" type="number" placeholder="Jumlah (Rp)"></div><button class="b" onclick="addLedger()">Simpan</button></div>
  <div class="card"><h3>Buku kas</h3>${S.ledger.slice(0,25).map(l=>`<div class="row"><span>${esc(l.desc)}<br><span class="mut">${fmt(l.t)}</span></span><b style="color:${l.type==='in'?'#0f9d6b':'#d64545'}">${l.type==='in'?'+':'-'}${rp(l.amt)}</b></div>`).join('')}</div>`};
 
-V.produksi=()=>{const m=SY('Mesin Produksi'),ok=m.status==='OK';
- return `<h2>Produksi · Membangun Produk Digital</h2><div class="card">Mesin produksi: <span class="tag ${ok?'ok':'bad'}">${m.status}</span> ${ok?'':'<span class="mut">Produksi terjeda. Tunggu Instalasi memulihkan, lalu lanjut dari progres terakhir.</span>'}</div>
+V.produksi=()=>{const m=SY('Mesin Produksi'),ok=m&&m.status==='OK';
+ return `<h2>Produksi · Membangun Produk Digital</h2><div class="card">Mesin produksi: <span class="tag ${ok?'ok':'bad'}">${m?m.status:'OK'}</span> ${ok?'':'<span class="mut">Produksi terjeda. Tunggu Instalasi memulihkan, lalu lanjut dari progres terakhir.</span>'}</div>
  ${inS('produksi').map(p=>`<div class="card"><h3>${esc(p.name)}</h3><div class="mut">Target ${p.qty} unit · Biaya ${rp(p.cost*p.qty)}</div><div class="bar"><i style="width:${p.progress}%"></i></div><div>${p.progress}% ${!ok&&p.progress<100?'<span class="tag warn">Terjeda</span>':''}</div>
  <button class="b" ${ok?'':'disabled'} onclick="step(${p.id})">${p.progress?'Lanjutkan produksi +25%':'Mulai produksi +25%'}</button></div>`).join('')||'<div class="card">'+empty('Tidak ada order produksi.')+'</div>'}`};
 
@@ -272,15 +284,15 @@ V.gudang=()=>{
   </div>`).join('')||empty('Gudang kosong.')}</div>`;
 };
 
-V.marketing=()=>{const g=inS('gudang').filter(p=>p.stock>0),app=SY('Aplikasi & Login').status==='OK';
+V.marketing=()=>{const g=inS('gudang').filter(p=>p.stock>0),sysApp=SY('Aplikasi & Login'),app=sysApp&&sysApp.status==='OK';
  return `<h2>Marketing · Penjualan &amp; Ide Customer</h2>${app?'':'<div class="card"><span class="tag bad">Aplikasi gangguan</span> Penjualan ditutup sementara.</div>'}
  <div class="card"><h3>Catat penjualan</h3><select id="sp">${g.map(p=>`<option value="${p.id}">${esc(p.name)} · stok ${p.stock} · ${rp(p.price)}</option>`).join('')}</select><div class="grid"><input id="sq" type="number" min="1" value="1"><input id="sb" placeholder="Nama pembeli / klien"></div><button class="b g" ${app&&g.length?'':'disabled'} onclick="sell()">Jual</button></div>
  <div class="card"><h3>Ide produk dari kebutuhan customer</h3><input id="it" placeholder="Contoh: Customer butuh template laporan pajak UMKM"><input id="if" placeholder="Dari siapa / klien"><button class="b" onclick="addIdea()">Kirim ke Procurement</button></div>
  <div class="card"><h3>Riwayat penjualan</h3>${S.sales.slice(0,15).map(s=>`<div class="row"><span>${esc(s.name)} ×${s.qty}<br><span class="mut">${esc(s.buyer)} · ${fmt(s.t)}</span></span><b>${rp(s.total)}</b></div>`).join('')||empty('Belum ada penjualan.')}</div>`};
 
 V.recovery=()=>`<h2>Recovery · Kesehatan Agency</h2><div class="card"><button class="b" onclick="checkAll()">Cek rutin semua agency</button><button class="b w" onclick="dayTick()">Simulasi 1 hari kerja</button><div class="mut">Agency dengan energi di bawah ${RL().lowEnergy} sebaiknya diistirahatkan. Agency Recovery siaga akan menggantikan sementara.</div></div>
- <div class="card">${S.agents.map(a=>{const low=a.energy<RL().lowEnergy,subN=a.sub?AG(a.sub).name:'',forN=a.subFor?AG(a.subFor).name:'';
- return `<div class="row"><span><b>${esc(a.name)}</b> <span class="mut">${esc(a.div)}</span><div class="bar" style="width:140px"><i style="width:${a.energy}%;background:${low?'#d64545':'#0f9d6b'}"></i></div><span class="mut">Energi ${Math.round(a.energy)}${a.last?' · cek '+fmt(a.last):''}</span>${subN?`<br><span class="tag warn">Digantikan ${esc(subN)}</span>`:''}${forN?`<br><span class="tag warn">Menggantikan ${esc(forN)}</span>`:''}</span>
+ <div class="card">${S.agents.map(a=>{const low=a.energy<RL().lowEnergy,subAg=a.sub?AG(a.sub):null,forAg=a.subFor?AG(a.subFor):null;
+ return `<div class="row"><span><b>${esc(a.name)}</b> <span class="mut">${esc(a.div)}</span><div class="bar" style="width:140px"><i style="width:${a.energy}%;background:${low?'#d64545':'#0f9d6b'}"></i></div><span class="mut">Energi ${Math.round(a.energy)}${a.last?' · cek '+fmt(a.last):''}</span>${subAg?`<br><span class="tag warn">Digantikan ${esc(subAg.name)}</span>`:''}${forAg?`<br><span class="tag warn">Menggantikan ${esc(forAg.name)}</span>`:''}</span>
  <span><span class="tag ${a.status==='Istirahat'?'bad':a.status==='Bertugas'?'warn':'ok'}">${a.status==='Sehat'&&a.div==='Recovery'?'Siaga':a.status}</span> ${a.status==='Sehat'&&a.div!=='Recovery'&&a.div!=='Founder'?`<button class="b ${low?'r':'d'}" onclick="rest(${a.id})">Istirahatkan</button>`:''}${a.status==='Istirahat'?`<button class="b g" onclick="heal(${a.id})">Pulihkan</button>`:''}</span></div>`}).join('')}</div>`;
 
 V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
@@ -340,11 +352,11 @@ V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouse
  <div class="mut">Mengembalikan state ke data awal bawaan (27 kerangka produk digital). Backup dulu di tab Instalasi jika perlu.</div>
  <button class="b r" onclick="resetAll()">Reset ke data awal</button></div>`};
 
-V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Founder'),vs=['Atas','Ruang Kerja','Direktur','Founder','Diskusi','Recovery','Instalasi','Produksi','Gudang'];
+V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Founder'),vs=['Atas','Ruang Kerja','Direktur','Founder','Diskusi','Recovery','Instalasi','Produksi','Gudang'],mach=SY('Mesin Produksi');
  const ch=CHAT3D.map(m=>`<div class="msg ${m.u?'u':''}"><b>${esc(m.who)}:</b> ${esc(m.text)}</div>`).join('')||'<div class="mut">Pilih agency lalu ketik perintah atau pertanyaan (contoh: "istirahat", "ke ruang diskusi", "cek gudang", atau tanya strategi).</div>';
  return `<h2>Kantor 3D · Status Langsung</h2><div class="card"><div>${vs.map(v=>`<button class="b d" onclick="window.O3&&O3.view('${v}')">${v}</button>`).join('')}</div>
  <div class="grid" style="margin-top:8px"><select id="dg">${ag.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.div)})${a.status==='Istirahat'?' - istirahat':''}</option>`).join('')}</select>
- <div><button class="b r" onclick="rest(+$('dg').value)">Istirahatkan</button><button class="b g" onclick="heal(+$('dg').value)">Pulihkan</button><button class="b w" onclick="togSys('Mesin Produksi')">Mesin: ${SY('Mesin Produksi').status}</button></div></div></div>
+ <div><button class="b r" onclick="rest(+$('dg').value)">Istirahatkan</button><button class="b g" onclick="heal(+$('dg').value)">Pulihkan</button><button class="b w" onclick="togSys('Mesin Produksi')">Mesin: ${mach?mach.status:'OK'}</button></div></div></div>
  <div id="stage" style="height:56vh;border-radius:14px;overflow:hidden;background:#f5f1ea;touch-action:none"><p class="mut" style="padding:20px">Memuat kantor 3D...</p></div>
  <div class="card" style="margin-top:12px"><h3>Chat &amp; Perintah Agency (3D)</h3>
    <div id="chat3d" class="chatbox">${ch}</div>
@@ -359,35 +371,35 @@ V.kantor=()=>{const ag=S.agents.filter(a=>a.div!=='Founder'),vs=['Atas','Ruang K
 // ===== AKSI =====
 const done=()=>{save();pushCloud();draw()};
 function addRiset(){const n=$('rn').value.trim();if(!n)return alert('Isi nama produk');S.products.push(mk(uid(),n,'riset',{trend:+$('rt').value||5,turn:+$('ru').value||5}));log('Procurement','Riset baru: '+n);done()}
-function ideaToRiset(id){const i=S.ideas.find(x=>x.id==id);i.done=true;S.products.push(mk(uid(),i.text,'riset',{trend:6,turn:6}));log('Procurement','Ide customer dijadikan riset: '+i.text);done()}
-function toDev(id){const p=P(id);p.stage='dev';log('Procurement',p.name+' dikirim ke Product Development');done()}
+function ideaToRiset(id){const i=S.ideas.find(x=>x.id==id);if(!i)return;i.done=true;S.products.push(mk(uid(),i.text,'riset',{trend:6,turn:6}));log('Procurement','Ide customer dijadikan riset: '+i.text);done()}
+function toDev(id){const p=P(id);if(!p)return;p.stage='dev';log('Procurement',p.name+' dikirim ke Product Development');done()}
 function delP(id){S.products=S.products.filter(p=>p.id!=id);done()}
-function toFin(id){const p=P(id),c=+$('c'+id).value;if(!(c>0))return alert('Isi estimasi HPP');p.notes=$('n'+id).value;p.cost=c;p.stage='harga';log('Product Development',p.name+' disempurnakan, dikirim ke Finance');done()}
-function sug(id){const p=P(id),m=+$('m'+id).value||0,v=Math.round(p.cost*(1+m/100));$('s'+id).textContent=rp(v);$('h'+id).value=v}
-function setHarga(id){const p=P(id),h=+$('h'+id).value,q=+$('q'+id).value;if(!(h>p.cost))return alert('Harga harus di atas HPP');if(h<p.cost*(1+RL().minMargin/100))return alert('Margin di bawah batas peraturan ('+RL().minMargin+'%)');if(!(q>0))return alert('Isi jumlah produksi');
+function toFin(id){const p=P(id),c=+$('c'+id).value;if(!p)return;if(!(c>0))return alert('Isi estimasi HPP');p.notes=$('n'+id).value;p.cost=c;p.stage='harga';log('Product Development',p.name+' disempurnakan, dikirim ke Finance');done()}
+function sug(id){const p=P(id),m=+$('m'+id).value||0,v=Math.round(p.cost*(1+m/100));if(!p)return;$('s'+id).textContent=rp(v);$('h'+id).value=v}
+function setHarga(id){const p=P(id),h=+$('h'+id).value,q=+$('q'+id).value;if(!p)return;if(!(h>p.cost))return alert('Harga harus di atas HPP');if(h<p.cost*(1+RL().minMargin/100))return alert('Margin di bawah batas peraturan ('+RL().minMargin+'%)');if(!(q>0))return alert('Isi jumlah produksi');
  if(kas()-p.cost*q<RL().reserve)return alert('Kas tidak cukup. Biaya '+rp(p.cost*q)+', kas minimum yang dijaga '+rp(RL().reserve));p.price=h;p.qty=q;p.progress=0;p.stage='produksi';log('Finance',p.name+' harga '+rp(h)+', produksi '+q+' unit');done()}
 function addLedger(){const a=+$('la').value,d=$('ld').value.trim();if(!(a>0)||!d)return alert('Lengkapi data');money($('lt').value,d,a);log('Finance','Transaksi: '+d);done()}
-function step(id){const p=P(id);if(SY('Mesin Produksi').status!=='OK')return alert('Mesin produksi gangguan');p.progress=Math.min(100,p.progress+25);
+function step(id){const p=P(id),m=SY('Mesin Produksi');if(!p)return;if(!m||m.status!=='OK')return alert('Mesin produksi gangguan');p.progress=Math.min(100,p.progress+25);
  if(p.progress>=100){money('out','Biaya produksi '+p.name+' ×'+p.qty,p.cost*p.qty);p.stage='qc';p.qc=[0,0,0,0];log('Produksi',p.name+' selesai diproduksi, dikirim ke QC')}else log('Produksi',p.name+' progres '+p.progress+'%');done()}
-function qcTog(id,i,v){P(id).qc[i]=v?1:0;save();pushCloud();draw()}
-function release(id){const p=P(id);p.stock+=p.qty;p.stage='gudang';log('Quality Control',p.name+' lolos QC, masuk gudang ('+p.qty+' unit)');done()}
-function reject(id){const p=P(id);p.stage='produksi';p.progress=50;p.qc=[0,0,0,0];log('Quality Control',p.name+' ditolak, kembali ke produksi untuk perbaikan');done()}
+function qcTog(id,i,v){const p=P(id);if(!p)return;p.qc[i]=v?1:0;save();pushCloud();draw()}
+function release(id){const p=P(id);if(!p)return;p.stock+=p.qty;p.stage='gudang';log('Quality Control',p.name+' lolos QC, masuk gudang ('+p.qty+' unit)');done()}
+function reject(id){const p=P(id);if(!p)return;p.stage='produksi';p.progress=50;p.qc=[0,0,0,0];log('Quality Control',p.name+' ditolak, kembali ke produksi untuk perbaikan');done()}
 function togWarehouse(){const cur=RL(),next=cur.warehouseOn===false;S.rules=Object.assign({},cur,{warehouseOn:next});log('Direktur','Kelola Gudang diubah ke '+(next?'ON':'OFF'));done()}
 function viewProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;alert(`Detail Produk Gudang:\n\nNama: ${p.name}\nHarga: ${rp(p.price)}\nHPP: ${rp(p.cost)}\nStok: ${p.stock} unit\nDeskripsi: ${p.notes||'-'}`)}
-function dlProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`produk-${p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`;a.click();log('Gudang','Download data produk: '+p.name);save();pushCloud()}
+function dlProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p)return;downloadJson(p,`produk-${p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`);log('Gudang','Download data produk: '+p.name);save();pushCloud()}
 function delProd(id){if(RL().warehouseOn===false)return alert('Kelola Gudang sedang OFF');const p=P(id);if(!p||!confirm(`Hapus produk "${p.name}" dari gudang?`))return;S.products=S.products.filter(x=>x.id!=id);log('Gudang','Produk dihapus dari gudang: '+p.name);done()}
-function sell(){if(SY('Aplikasi & Login').status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value;if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
+function sell(){const m=SY('Aplikasi & Login');if(!m||m.status!=='OK')return alert('Aplikasi gangguan');const p=P($('sp').value),q=+$('sq').value;if(!p||!(q>0))return;if(q>p.stock)return alert('Stok hanya '+p.stock);
  p.stock-=q;const total=q*p.price;S.sales.unshift({t:Date.now(),name:p.name,qty:q,buyer:$('sb').value||'Umum',total});money('in','Penjualan '+p.name+' ×'+q,total);log('Marketing','Terjual '+p.name+' ×'+q);done()}
 function addIdea(){const t=$('it').value.trim();if(!t)return alert('Isi ide');S.ideas.push({id:uid(),text:t,from:$('if').value||'Customer',done:false});log('Marketing','Ide produk baru dikirim ke Procurement');done()}
 function checkAll(){const n=Date.now();let low=0;S.agents.forEach(a=>{a.last=n;if(a.energy<RL().lowEnergy&&a.status==='Sehat')low++});log('Recovery','Cek rutin selesai, '+low+' agency perlu istirahat');done();if(low)alert(low+' agency perlu istirahat')}
 function dayTick(){S.agents.forEach(a=>{a.energy=a.status==='Istirahat'?Math.min(100,a.energy+30):Math.max(0,a.energy-(10+Math.random()*20))});log('Recovery','Simulasi 1 hari kerja');done()}
-function rest(id){const a=AG(id),r=S.agents.find(x=>x.div==='Recovery'&&x.status==='Sehat'&&!x.subFor);if(!r)return alert('Tidak ada agency Recovery siaga');
- a.status='Istirahat';a.sub=r.id;r.status='Bertugas';r.subFor=a.id;log('Recovery',a.name+' istirahat, digantikan '+r.name);done()}
-function heal(id){const a=AG(id),r=a.sub?AG(a.sub):null;a.status='Sehat';a.energy=100;if(r){r.status='Sehat';r.subFor=null}a.sub=null;log('Recovery',a.name+' pulih dan kembali bertugas');done()}
-function togSys(n){const s=SY(n);s.status=s.status==='OK'?'Gangguan':'OK';s.last=Date.now();log('Instalasi',n+(s.status==='OK'?' dipulihkan'+(n==='Mesin Produksi'?', produksi dilanjutkan':''):' gangguan'+(n==='Mesin Produksi'?', produksi terjeda':'')));done()}
+function rest(id){const a=AG(id),r=S.agents.find(x=>x.div==='Recovery'&&x.status==='Sehat'&&!x.subFor);if(!a)return;if(!r)return alert('Tidak ada agency Recovery siaga');
+ a.status='Istirahat';a.sub=r.id;r.status='Bertugas';r.subFor=a.id;if(window.O3)O3.clearMove(a.name);log('Recovery',a.name+' istirahat, digantikan '+r.name);done()}
+function heal(id){const a=AG(id);if(!a)return;const r=a.sub?AG(a.sub):null;a.status='Sehat';a.energy=100;if(r){r.status='Sehat';r.subFor=null}a.sub=null;if(window.O3)O3.clearMove(a.name);log('Recovery',a.name+' pulih dan kembali bertugas');done()}
+function togSys(n){const s=SY(n);if(!s)return;s.status=s.status==='OK'?'Gangguan':'OK';s.last=Date.now();log('Instalasi',n+(s.status==='OK'?' dipulihkan'+(n==='Mesin Produksi'?', produksi dilanjutkan':''):' gangguan'+(n==='Mesin Produksi'?', produksi terjeda':'')));done()}
 function secCheck(){const bad=S.systems.filter(s=>s.status!=='OK');S.systems.forEach(s=>s.last=Date.now());log('Instalasi',bad.length?'Audit: '+bad.length+' sistem bermasalah':'Audit keamanan: tidak ada celah');done()}
-function backup(){const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-agency-'+Date.now()+'.json';a.click();log('Instalasi','Backup data diunduh');done()}
-function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.products)throw 0;S=d;log('Instalasi','Data dipulihkan dari backup');done()}catch(e){alert('File backup tidak valid')}};r.readAsText(f)}
+function backup(){downloadJson(S,'backup-agency-'+Date.now()+'.json');log('Instalasi','Backup data diunduh');done()}
+function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.products))throw 0;S=Object.assign(seed(),d);log('Instalasi','Data dipulihkan dari backup');done()}catch(e){alert('File backup tidak valid')}};r.readAsText(f)}
 function saveCfg(){const u=normURL($('cu').value);localStorage.setItem(CFGK,JSON.stringify({url:u,pass:$('cp').value}));$('cu').value=u;alert('Koneksi AI tersimpan:\n'+u)}
 function setBgPreset(val){localStorage.setItem(BGK,val);applyLoginBg();draw()}
 function uploadLoginBg(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{localStorage.setItem(BGK,r.result);applyLoginBg();draw();alert('Background login diperbarui')};r.readAsDataURL(f)}
@@ -430,26 +442,26 @@ async function send3D(){
  $('c3btn').disabled=true;
  try{
   const ctx={kas:kas(),produk:S.products.map(p=>({nama:p.name,tahap:p.stage,hpp:p.cost,harga:p.price,stok:p.stock})),sistem:S.systems.map(s=>s.name+': '+s.status)};
-  const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,task:msg,context:ctx})});
+  const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,provider:'auto',task:msg,context:ctx})});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error||('HTTP '+r.status))+hintHttp(r.status));
   pushChat(a.name,d.reply,false);
   S.ai=S.ai||[];S.ai.unshift({t:Date.now(),agent:a.name,task:msg,reply:d.reply});S.ai=S.ai.slice(0,20);save();pushCloud();
  }catch(e){pushChat('Sistem','Gagal menghubungi AI: '+e.message,false)}
- $('c3btn').disabled=false;
+ if($('c3btn'))$('c3btn').disabled=false;
 }
 
 async function askAgent(){const c=cfg();if(!c.url||!c.pass)return alert('Isi URL fungsi dan password di tab Pengaturan dulu');
- const a=AG(+$('ag').value),task=$('at').value.trim();if(!task)return alert('Tulis tugas dulu');
+ const a=AG(+$('ag').value),task=$('at').value.trim();if(!a)return;if(!task)return alert('Tulis tugas dulu');
  const ctx={kas:kas(),produk:S.products.map(p=>({nama:p.name,tahap:p.stage,hpp:p.cost,harga:p.price,stok:p.stock,tren:p.trend,perputaran:p.turn,catatan:p.notes})),sistem:S.systems.map(s=>s.name+': '+s.status)};
  $('ab').disabled=true;$('ao').textContent='Agency bekerja...';
- try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,task,context:ctx})});
+ try{const r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'application/json','x-office-pass':c.pass},body:JSON.stringify({agent:a.name,division:a.div,provider:'auto',task,context:ctx})});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error||('HTTP '+r.status))+hintHttp(r.status));
   $('ao').textContent=d.reply+'\n\n['+d.provider+' · '+d.model+']';
   LAST_AI={agent:a.name,div:a.div,task,reply:d.reply};
   const act=$('ai-actions');if(act)act.style.display='block';
   S.ai=S.ai||[];S.ai.unshift({t:Date.now(),agent:a.name,task,reply:d.reply});S.ai=S.ai.slice(0,20);log(a.div,a.name+' mengerjakan tugas AI');save();pushCloud()
  }catch(e){$('ao').textContent='Gagal: '+(e.message==='Failed to fetch'?'tidak bisa menghubungi fungsi (cek URL di Pengaturan, internet, atau fungsi belum di-deploy)':e.message)}
- $('ab').disabled=false}
+ if($('ab'))$('ab').disabled=false}
 function applyAI(kind){if(!LAST_AI)return alert('Belum ada usulan AI.');
  const{agent,task,reply}=LAST_AI;
  if(kind==='riset'){
@@ -776,10 +788,11 @@ function sync(S){lastS=S;const rest=S.agents.filter(a=>a.status==='Istirahat');
  S.agents.forEach((a,i)=>{if(!HOME[a.name])return;let t=tgt(a.name),sub=a.div,col=DVC[a.div];
   if(a.status==='Istirahat'){t={pose:'lie',x:BEDX[rest.indexOf(a)%3],z:-10.4,ry:0};sub='Istirahat';col=0x9ca3af}
   else if(MOVE[a.name]){const m=SPOTS[MOVE[a.name]];if(m){t={pose:m[0],x:m[1]+(i%3-1)*0.9,z:m[2],ry:m[3]};sub=m[4]}}
-  else if(a.status==='Bertugas'&&a.subFor){const o=S.agents.find(x=>x.id===a.subFor);t=tgt(o.name);sub='Pengganti '+o.name}
+  else if(a.status==='Bertugas'&&a.subFor){const o=S.agents.find(x=>x.id===a.subFor);if(o&&HOME[o.name]){t=tgt(o.name);sub='Pengganti '+o.name}}
   place(a.name,t,a.name,sub,col,i)});
- const down=S.systems.find(s=>s.name==='Mesin Produksi').status!=='OK';
- machMat.color.setHex(down?0xff2222:0xff7a00);machMat.emissive.setHex(down?0xff2222:0xff7a00);warn.visible=down;
+ const mach=S.systems.find(s=>s.name==='Mesin Produksi'),down=mach&&mach.status!=='OK';
+ if(machMat){machMat.color.setHex(down?0xff2222:0xff7a00);machMat.emissive.setHex(down?0xff2222:0xff7a00)}
+ if(warn)warn.visible=!!down;
  const tot=S.products.reduce((a,p)=>a+(p.stock||0),0);pall.forEach((g,i)=>{g.visible=tot>[0,19,39][i]})}
 
 function init(){
