@@ -6,7 +6,7 @@ const O=()=>{S.ops=S.ops||{q:[],brief:'',briefT:0,last:0};return S.ops};
 const pend=()=>O().q.filter(x=>x.s==='pending');
 const has=(ty,pid)=>O().q.some(x=>x.s==='pending'&&x.ty===ty&&x.pid===pid);
 const add=(ty,pid,ag,title,why)=>{if(has(ty,pid))return 0;O().q.unshift({id:uid(),ty,pid,ag,title,why,s:'pending',t:Date.now()});return 1};
-const hargaOf=p=>Math.ceil(p.cost*(1+Math.max(40,RL().minMargin)/100)/1000)*1000;
+const hargaOf=p=>(p.price>p.cost*(1+RL().minMargin/100))?p.price:Math.ceil(p.cost*(1+Math.max(40,RL().minMargin)/100)/1000)*1000;
 const machOK=()=>{const m=SY('Mesin Produksi');return m&&m.status==='OK'};
 
 // ===== DIREKTUR MENYUSUN USULAN (otomatis, berdasarkan data kantor) =====
