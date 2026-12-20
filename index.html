@@ -28,11 +28,17 @@ button.b,a.b{background:var(--pri);color:#fff;border:0;border-radius:10px;paddin
 button.g,a.g{background:var(--ok)}button.r,a.r{background:var(--bad)}button.w,a.w{background:#e6b64a;color:#2b2a28}button.d,a.d{background:#8a8578}
 button.link{background:none;border:0;color:var(--pri);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;padding:6px 4px}
 button:disabled{opacity:.45;cursor:not-allowed}
-.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
 .ok{background:#0f9d6b1f;color:#0b7a53}.bad{background:#d645451f;color:#b42b2b}.warn{background:#c98a101f;color:#96640a}
 .bar{height:8px;background:#ece6d8;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
 .row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
 .row:last-child{border:0}.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto;margin:0}
+.rec-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rec-row:last-child{border:0}
+.rec-info{flex:1 1 auto;min-width:0}
+.rec-info b,.rec-info .mut{display:block;overflow-wrap:anywhere}
+.rec-act{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.rec-act .b{margin:0;white-space:nowrap}
 .chatbox{max-height:220px;overflow-y:auto;background:#faf8f3;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
 .msg{margin-bottom:8px;font-size:13px;line-height:1.4}.msg b{color:var(--pri)}.msg.u b{color:#2b2a28}
 .mod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
@@ -97,7 +103,7 @@ footer{margin:28px auto 18px;max-width:1100px;padding:18px 16px;border-top:1px s
   <div class="footer-box">
     <div class="footer-title">Profil Kantor</div>
     <p class="footer-quote">
-      "Ubah uang menjadi sebuah aset dan Membangun ekosistem digital yang dapat membuat uang bekerja untuk Anda"
+      "Ubah uang menjadi sebuah aset dan Membangun ekosistem digital yang membuat uang bekerja untuk Anda"
     </p>
     <p class="footer-org">
       <strong>Joy Karya Mandiri - Usaha Jasa Digital</strong>
@@ -503,8 +509,8 @@ V.recovery=()=>{
  const ordered=[...S.agents].sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
  return `<h2>Recovery · Kesehatan Agency</h2><div class="card"><button class="b" onclick="checkAll()">Cek rutin semua agency</button><button class="b w" onclick="dayTick()">Simulasi 1 hari kerja</button><div class="mut">Agency dengan energi di bawah ${RL().lowEnergy} sebaiknya diistirahatkan. Agency Recovery siaga akan menggantikan sementara.</div></div>
  <div class="card">${ordered.map(a=>{const low=a.energy<RL().lowEnergy,subAg=a.sub?AG(a.sub):null,forAg=a.subFor?AG(a.subFor):null;
- return `<div class="row"><span><b>${esc(a.name)}</b> <span class="mut">${esc(a.div)} · ${esc(a.role||'')}</span><div class="bar" style="width:140px"><i style="width:${a.energy}%;background:${low?'#d64545':'#0f9d6b'}"></i></div><span class="mut">Energi ${Math.round(a.energy)}${a.last?' · cek '+fmt(a.last):''}</span>${subAg?`<br><span class="tag warn">Digantikan ${esc(subAg.name)}</span>`:''}${forAg?`<br><span class="tag warn">Menggantikan ${esc(forAg.name)}</span>`:''}</span>
- <span><span class="tag ${a.status==='Istirahat'?'bad':a.status==='Bertugas'?'warn':'ok'}">${a.status==='Sehat'&&a.div==='Recovery'?'Siaga':a.status}</span> ${a.status==='Sehat'&&a.div!=='Recovery'&&a.div!=='Founder'?`<button class="b ${low?'r':'d'}" onclick="rest(${a.id})">Istirahatkan</button>`:''}${a.status==='Istirahat'?`<button class="b g" onclick="heal(${a.id})">Pulihkan</button>`:''}</span></div>`}).join('')}</div>`;
+ return `<div class="rec-row"><div class="rec-info"><b>${esc(a.name)}</b><span class="mut">${esc(a.div)} · ${esc(a.role||'')}</span><div class="bar" style="width:100%;max-width:160px"><i style="width:${a.energy}%;background:${low?'#d64545':'#0f9d6b'}"></i></div><span class="mut">Energi ${Math.round(a.energy)}${a.last?' · cek '+fmt(a.last):''}</span>${subAg?`<span class="tag warn" style="margin-top:4px">Digantikan ${esc(subAg.name)}</span>`:''}${forAg?`<span class="tag warn" style="margin-top:4px">Menggantikan ${esc(forAg.name)}</span>`:''}</div>
+ <div class="rec-act"><span class="tag ${a.status==='Istirahat'?'bad':a.status==='Bertugas'?'warn':'ok'}">${a.status==='Sehat'&&a.div==='Recovery'?'Siaga':a.status}</span>${a.status==='Sehat'&&a.div!=='Recovery'&&a.div!=='Founder'?`<button class="b ${low?'r':'d'}" onclick="rest(${a.id})">Istirahatkan</button>`:''}${a.status==='Istirahat'?`<button class="b g" onclick="heal(${a.id})">Pulihkan</button>`:''}</div></div>`}).join('')}</div>`;
 };
 
 V.ai=()=>{const ag=S.agents.filter(a=>a.div!=='Founder');
