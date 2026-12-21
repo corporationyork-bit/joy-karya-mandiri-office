@@ -216,17 +216,22 @@ function copyText(txt,msg){
  alert(msg||'Tersalin');
 }
 
-// ===== CLOUD SYNC SUPABASE =====
-const SB_URL='https://qqqkvnzrzfwkqktwwxar.supabase.co';
-const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxcWt2bnpyemZ3a3FrdHd3eGFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3ODU1MzMsImV4cCI6MjExMDM2MTUzM30.viwiJAeAe78A5Y_kxwcdxs86zChZd_RFSjow12PD3UU';
+// ===== CLOUD SYNC SUPABASE (tanpa hardcode key) =====
+const SBK='agencyHQ_sb';
+const getSB=()=>{try{return JSON.parse(localStorage.getItem(SBK))||{}}catch(e){return{}}};
+const setSB=o=>localStorage.setItem(SBK,JSON.stringify(Object.assign(getSB(),o)));
+const SB_URL=()=>String(getSB().url||'').trim().replace(/\/+$/,'');
+const SB_KEY=()=>String(getSB().key||'').trim();
 const HQ_DOC_ID='joy_karya_mandiri';
 let syncTimer=null,lastRemoteUpdated='';
 
 async function pullCloud(){
   if(syncTimer)return;
+  const url=SB_URL(),key=SB_KEY();
+  if(!url||!key)return;
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/hq_state?id=eq.${HQ_DOC_ID}&select=data,updated_at`,{
-      headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`}
+    const r=await fetch(`${url}/rest/v1/hq_state?id=eq.${HQ_DOC_ID}&select=data,updated_at`,{
+      headers:{apikey:key,Authorization:`Bearer ${key}`}
     });
     if(!r.ok)return;
     const rows=await r.json();
@@ -246,15 +251,17 @@ async function pullCloud(){
 }
 
 function pushCloud(){
+  const url=SB_URL(),key=SB_KEY();
+  if(!url||!key)return;
   clearTimeout(syncTimer);
   syncTimer=setTimeout(async()=>{
     try{
       const nowIso=new Date().toISOString();
-      const r=await fetch(`${SB_URL}/rest/v1/hq_state`,{
+      const r=await fetch(`${url}/rest/v1/hq_state`,{
         method:'POST',
         headers:{
-          apikey:SB_KEY,
-          Authorization:`Bearer ${SB_KEY}`,
+          apikey:key,
+          Authorization:`Bearer ${key}`,
           'Content-Type':'application/json',
           Prefer:'resolution=merge-duplicates'
         },
@@ -265,6 +272,15 @@ function pushCloud(){
     }catch(e){console.warn('Push cloud gagal:',e)}
     finally{syncTimer=null}
   },600);
+}
+
+function saveSbCfg(){
+  const u=($('sbUrl')?.value||'').trim().replace(/\/+$/,'');
+  const k=($('sbKey')?.value||'').trim();
+  if(!u||!k)return alert('Isi URL project Supabase dan anon key');
+  setSB({url:u,key:k});
+  alert('Koneksi Supabase tersimpan di perangkat ini (tidak di-commit ke GitHub).');
+  pullCloud();
 }
 
 const normURL=u=>{u=(u||'').trim().replace(/\/+$/,'');if(!u)return u;if(!/^https?:\/\//.test(u))u='https://'+u;if(/\.supabase\.co$/.test(u))u+='/functions/v1/office-agent';else if(/\/functions\/v1$/.test(u))u+='/office-agent';return u};
@@ -577,7 +593,13 @@ V.set=()=>{const r=RL(),s=sec(),k=keyst(),c=cfg(),bg=getLoginBg(),wh=r.warehouse
    <div>${BG_PRESETS.map(p=>`<button class="b d" onclick="setBgPreset('${esc(p[0])}')">${esc(p[1])}</button>`).join('')}</div>
    <label class="b w" style="display:inline-block;margin-top:6px">Upload Gambar Background<input type="file" accept="image/*" hidden onchange="uploadLoginBg(this)"></label>
    <button class="b d" onclick="setBgPreset('#f6f3ee')">Reset Background</button>`)}
- ${acc('ai','Koneksi AI & API Key',k.server&&k.server.status==='valid'?'<span class="tag ok">OK</span>':'<span class="tag warn">Cek</span>',
+ ${acc('supabase','Cloud Supabase (sync data)',SB_URL()?'<span class="tag ok">Terisi</span>':'<span class="tag warn">Belum</span>',
+  `<div class="mut" style="margin-bottom:6px">Isi dari Dashboard Supabase → Project Settings → API. <b>Jangan pernah commit key ke GitHub.</b></div>
+   <input id="sbUrl" placeholder="https://xxxx.supabase.co" value="${esc(SB_URL())}">
+   <input id="sbKey" type="password" placeholder="anon public key" value="${esc(SB_KEY())}">
+   <button class="b" onclick="saveSbCfg()">Simpan koneksi Supabase</button>
+   <div class="mut">Data kantor disinkronkan ke tabel hq_state. Key hanya tersimpan di browser Anda.</div>`)}
+${acc('ai','Koneksi AI & API Key',k.server&&k.server.status==='valid'?'<span class="tag ok">OK</span>':'<span class="tag warn">Cek</span>',
   `<input id="cu" placeholder="URL fungsi, contoh https://abcd.supabase.co/functions/v1/office-agent" value="${esc(c.url||'')}"><input id="cp" type="password" placeholder="Password kantor (OFFICE_PASS)" value="${esc(c.pass||'')}">
    <button class="b" onclick="saveCfg()">Simpan koneksi</button><button class="b g" onclick="checkKeys()">Cek API key sekarang</button>
    ${kr('Server fungsi',k.server)}${kr('Gemini',k.gemini)}${kr('Groq',k.groq)}
@@ -1060,4 +1082,5 @@ window.O3={
  moveTo(name,spot){MOVE[name]=spot;if(lastS&&ready){sync(lastS);R.render(scene,cam)}},
  clearMove(name){delete MOVE[name];if(lastS&&ready){sync(lastS);R.render(scene,cam)}}};
 </script>
+  <script src="agency-ops.js"></script>
 </body></html>
