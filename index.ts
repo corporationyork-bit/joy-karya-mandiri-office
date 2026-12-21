@@ -1,3 +1,7 @@
+// Deploy sebagai Supabase Edge Function: office-agent (atau nama yang Anda pakai)
+// Secrets wajib: OFFICE_PASS, GEMINI_API_KEY, GROQ_API_KEY
+// Opsional: GEMINI_MODEL, GROQ_MODEL, ALLOWED_ORIGIN (contoh: https://corporationyork-bit.github.io)
+
 const baseCorsHeaders: Record<string, string> = {
   'Access-Control-Allow-Headers': 'content-type, x-office-pass',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -178,7 +182,7 @@ async function classifyKeyCheck(res: Response) {
     const parsed = JSON.parse(raw);
     detail = parsed?.error?.message || detail;
   } catch {
-    // Abaikan jika bukan JSON
+    // ignore
   }
 
   if (res.status === 429) return { status: 'limit', detail: 'Kuota atau limit tercapai' };
@@ -292,7 +296,7 @@ Deno.serve(async (req: Request) => {
   const sys = SYSTEM_PROMPT(agent, division);
   const ctxSafe = safeContextString(body.context);
   const taskSafe = task.slice(0, 2000);
-  const user = `Konteks kantor (JSON):\n${ctxSafe}\n\nTugas dari Founder:\n${taskSafe}`;
+  const user = `Konteks kantor (JSON):\n\( {ctxSafe}\n\nTugas dari Founder:\n \){taskSafe}`;
 
   const order = buildProviderOrder(division, body.provider);
   const errors: string[] = [];
