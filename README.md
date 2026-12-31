@@ -8,6 +8,10 @@ Dashboard agency dengan kantor 3D (Three.js) dan agency AI (Gemini + Groq lewat 
 2. Buka alamat Pages yang muncul.
 3. Data tersimpan di browser (localStorage) dan opsional disinkronkan ke Supabase.
 
+## PDF produk dan Gumroad
+
+Di **Gudang**, pilih **Unduh PDF** untuk membuat PDF berisi empat bagian produk. Font Unicode disertakan agar karakter di luar ASCII tidak hilang. Untuk menjualnya di Gumroad, lampirkan PDF secara manual di **Products → pilih produk → Content → Upload new file**. API Gumroad tidak menyediakan endpoint untuk mengunggah file produk; token API tidak mengubah batasan ini.
+
 ## Keamanan (wajib baca)
 
 - **Jangan pernah commit** Supabase anon key, service role, Gemini/Groq key, atau `OFFICE_PASS` ke GitHub.

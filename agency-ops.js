@@ -402,7 +402,7 @@ const docText=p=>(p.content||[]).map((s,i)=>okSec(s)?'## '+SEC[i].toUpperCase()+
 const NOISI='Isi produk ini belum ditulis AI. Autopilot akan mengisinya otomatis, atau tekan "Buat isi" di bagian Jelajah Produk (Gudang).';
 
 // ---- pustaka PDF (dimuat dari internet, sekali) ----
-let libP=null;
+let libP=null,fontP=null;
 function loadPdf(){
  if(window.jspdf)return Promise.resolve();
  if(libP)return libP;
@@ -412,14 +412,26 @@ function loadPdf(){
   document.head.appendChild(s)});
  return libP;
 }
+async function loadPdfFonts(doc){
+ if(!fontP)fontP=Promise.all(['DejaVuSans.ttf','DejaVuSans-Bold.ttf'].map(async name=>{
+  const r=await fetch('assets/fonts/'+name);
+  if(!r.ok)throw new Error('Font PDF tidak bisa dimuat: '+name);
+  const bytes=new Uint8Array(await r.arrayBuffer());let binary='';
+  for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+  return {name,data:btoa(binary)};
+ })).catch(e=>{fontP=null;throw e});
+ const [normal,bold]=await fontP;
+ doc.addFileToVFS(normal.name,normal.data);doc.addFont(normal.name,'DejaVuSans','normal');
+ doc.addFileToVFS(bold.name,bold.data);doc.addFont(bold.name,'DejaVuSans','bold');
+}
 setTimeout(()=>loadPdf().catch(()=>{}),3000);
 
-// ---- pembersih teks agar aman untuk font PDF standar ----
+// ---- normalisasi teks untuk font Unicode PDF ----
 const MAP={'→':'->','←':'<-','✓':'v','✔':'v','✅':'[v]','❌':'[x]','⚠':'!','★':'*','►':'>','▶':'>'};
 function clean(t){
  t=String(t==null?'':t).replace(/\r/g,'').replace(/\t/g,'    ');
  t=t.replace(/[→←✓✔✅❌⚠★►▶]/g,m=>MAP[m]||'').replace(/[\u2010\u2011]/g,'-').replace(/[\u00A0\u202F]/g,' ');
- return t.replace(/[^\n\u0020-\u00FF\u2018\u2019\u201C\u201D\u2013\u2014\u2022\u2026]/g,'');
+ return t.normalize('NFC');
 }
 const inline=s=>s.replace(/\*\*(.+?)\*\*/g,'$1').replace(/__(.+?)__/g,'$1').replace(/`([^`]+)`/g,'$1').replace(/(^|\s)\*(?!\s)([^*\n]+?)\*(?=\s|$|[.,;:!?])/g,'$1$2');
 
@@ -428,12 +440,13 @@ async function buildPdf(p){
  await loadPdf();
  const {jsPDF}=window.jspdf;
  const doc=new jsPDF({unit:'mm',format:'a4'});
+ await loadPdfFonts(doc);
  const W=210,H=297,M=20,CW=W-2*M,GOLD=[166,124,31],INK=[43,42,40],MUT=[125,118,104];
  const title=clean(p.name.replace(/^\[\d+\]\s*/,''));
  const grup=clean((p.notes||'').replace(/\s*\|\s*Paket:.*$/,'').replace(/^Kelompok:\s*/,''));
  const tgl=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  let y=M;
- const font=(st,sz,col)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...(col||INK))};
+ const font=(st,sz,col)=>{doc.setFont('DejaVuSans',st==='bold'?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(...(col||INK))};
  const room=h=>{if(y+h>H-M-6){doc.addPage();y=M}};
  const rule=(yy,col,w)=>{doc.setDrawColor(...(col||GOLD));doc.setLineWidth(w||0.6);doc.line(M,yy,W-M,yy)};
 
@@ -568,7 +581,7 @@ window.dlProd=id=>opsPdf(id);
 // ---- tombol di Gudang: Download -> Unduh PDF, Lihat -> Baca ----
 const vg=V.gudang;
 V.gudang=()=>vg().replace(/>Download<\/button>/g,'>Unduh PDF</button>').replace(/>Lihat<\/button>/g,'>Baca</button>')
- .replace(/(<h3>Jelajah Produk<\/h3>)/,'$1<div class="mut">Tombol Unduh PDF menyimpan produk sebagai file PDF (sampul, daftar isi, halaman bernomor). Buka dari notifikasi unduhan atau aplikasi Files.</div>');
+ .replace(/(<h3>Jelajah Produk<\/h3>)/,'$1<div class="mut">Unduh PDF menyimpan isi lengkap dengan font Unicode. Untuk menjualnya di Gumroad, unduh PDF lalu lampirkan manual di Gumroad → Products → pilih produk → Content → Upload new file. API Gumroad belum menyediakan upload file produk.</div>');
 
 // ---- produk tanpa isi lengkap tidak boleh dijual ----
 const origSell=window.sell;
