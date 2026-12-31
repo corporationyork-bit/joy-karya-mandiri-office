@@ -105,6 +105,12 @@ window.opsExec=exec;window.opsFinish=finish;window.opsAuto=auto;
 /* ===== TAHAP 2-4: AUTOPILOT. PRODUKSI PENUH AI -> QC AI TELITI -> RILIS OTOMATIS -> KOMPLAIN FOUNDER KE QC ===== */
 (()=>{
 const SEC=['Kerangka dan daftar isi','Isi bagian utama 1','Isi bagian utama 2 beserta contoh praktis','Penutup, checklist, bonus, dan deskripsi jual'];
+const BUYER_GUIDE=[
+ 'Petakan siapa pembeli yang paling terbantu, masalah yang diselesaikan, hasil kerja yang realistis, prasyarat, dan daftar isi. Gunakan nama serta catatan produk; jangan mengarang kutipan keluhan atau data pelanggan.',
+ 'Ajarkan solusi inti secara berurutan. Untuk setiap langkah sebutkan tujuan, tindakan konkret, alat atau input, contoh hasil, dan tanda bahwa langkah selesai.',
+ 'Tunjukkan satu contoh penerapan lengkap yang diberi label ilustrasi, variasi untuk kondisi berbeda, serta cara mendiagnosis dan mengatasi kendala umum.',
+ 'Sediakan checklist siap pakai, template atau contoh yang bisa disalin, FAQ yang menjawab keraguan pembeli, cara memeriksa hasil, batasan, dan langkah berikutnya.'
+];
 const BUSY={},PROD={},QCB={},REV={};let chain=Promise.resolve();
 const ops=()=>{S.ops=S.ops||{q:[],brief:'',briefT:0,last:0};return S.ops};
 const lang=()=>ops().lang||'id';
@@ -132,8 +138,8 @@ function writeTask(p,i){
  const bhs=lang()==='en'
   ?'Tulis isi produk dalam bahasa Inggris yang natural untuk pasar global. Setelah selesai, beri garis pemisah "--- TERJEMAHAN INDONESIA ---" lalu tulis terjemahan lengkapnya dalam bahasa Indonesia.'
   :'Tulis dalam bahasa Indonesia yang jelas.';
- const fb=(p.qcFeed&&p.qcFeed[i])?'\n\nPERBAIKI catatan berikut pada bagian ini: '+p.qcFeed[i]:'';
- return 'Anda tim Produksi Joy Karya Mandiri. Produk digital: "'+p.name+'". '+(p.notes||'')+'\nTulis BAGIAN '+(i+1)+' dari 4: '+SEC[i]+'. '+bhs+'\nSyarat: isi nyata dan langsung bisa dipakai pembeli, bukan sekadar rencana; tanpa basa-basi pembuka atau sapaan; minimal 400 kata; jangan mengarang fakta, data, atau klaim hasil; jangan menjanjikan hasil pasti.'+fb+(prev?'\n\nBagian sebelumnya (jaga konsistensi, jangan diulang):\n'+prev:'');
+ const fb=(p.qcFeed&&p.qcFeed[i])?'\n\nCATATAN KELUHAN PEMBELI / QC YANG WAJIB DITANGANI: '+p.qcFeed[i]:'';
+ return 'Anda tim Produksi Joy Karya Mandiri. Buat materi yang membantu pembeli menyelesaikan masalah nyata, bukan promosi kosong. Produk digital: "'+p.name+'". Catatan produk: '+(p.notes||'tidak ada')+'\nTulis BAGIAN '+(i+1)+' dari 4: '+SEC[i]+'. '+bhs+'\nFokus bagian ini: '+BUYER_GUIDE[i]+'\nSyarat: hubungkan tiap saran dengan masalah dan kebutuhan pembeli yang masuk akal dari nama serta catatan produk; berikan tindakan rinci, urutan, contoh, dan hasil yang bisa diperiksa. Sesuaikan bentuk solusi dengan jenis produknya (panduan, template, data, kode, atau aset). Jika konteks tidak cukup, nyatakan asumsi dan batasannya; jangan mengklaim sebagai keluhan pelanggan nyata, mengarang fakta/data, atau menjanjikan hasil pasti. Isi harus langsung bisa dipakai pembeli, bukan sekadar rencana; tanpa basa-basi pembuka atau sapaan; minimal 400 kata.'+fb+(prev?'\n\nBagian sebelumnya (jaga konsistensi, jangan diulang):\n'+prev:'');
 }
 // Menulis bagian kosong sampai bagian ke-upto. Mengembalikan Promise<true jika lengkap>
 function genUpTo(id,upto){
@@ -201,7 +207,7 @@ function autoCheck(p){
 }
 function qcTask(p,i){
  const kr=(p.content[0]||'').slice(0,1200);
- return 'Anda Vina, Quality Control Joy Karya Mandiri. Periksa BAGIAN '+(i+1)+' ("'+SEC[i]+'") produk digital "'+p.name+'" dengan teliti dan kritis. Cek: kelengkapan sesuai judul bagian; kebenaran dan kejelasan; bisa langsung dipakai pembeli; tidak terpotong; tidak ada kalimat yang bukan isi produk (mis. sapaan AI); tidak ada klaim mengarang, menyesatkan, atau janji hasil pasti; bahasa baik; konsisten dengan kerangka.\nBalas HANYA JSON valid tanpa teks lain: {"lulus":true atau false,"catatan":"1-2 kalimat","temuan":["masalah spesifik beserta kutipan singkat"]}. Jika ragu, lulus=false.'+(i>0?'\n\nKERANGKA PRODUK (konteks):\n'+kr:'')+'\n\nISI BAGIAN '+(i+1)+':\n'+(p.content[i]||'').slice(0,6500);
+ return 'Anda Vina, Quality Control Joy Karya Mandiri. Periksa BAGIAN '+(i+1)+' ("'+SEC[i]+'") produk digital "'+p.name+'" dengan teliti. Catatan produk: '+(p.notes||'tidak ada')+'\nNilai apakah bagian memenuhi tujuan ini: '+BUYER_GUIDE[i]+'\nKriteria wajib: sesuai kebutuhan pembeli yang tersirat dari produk; memberi langkah spesifik dan hasil yang bisa diperiksa; menyertakan contoh atau bahan siap pakai saat relevan; membantu pembeli mengatasi kendala, bukan hanya menjelaskan teori; konsisten dengan isi lain. Tolak isi generik, tidak relevan, tidak lengkap, atau yang mengarang keluhan pelanggan/fakta. Periksa juga keterbacaan, kelengkapan, tidak terpotong, bebas sapaan AI/placeholder, dan tanpa klaim menyesatkan atau janji hasil pasti.'+(p.qcFeed&&p.qcFeed[i]?'\nKeluhan/catatan yang harus dijawab: '+p.qcFeed[i]:'')+'\nBalas HANYA JSON valid tanpa teks lain: {"lulus":true atau false,"catatan":"1-2 kalimat","temuan":["masalah spesifik beserta kutipan singkat"]}. Jika ragu, lulus=false.'+(i>0?'\n\nKERANGKA PRODUK (konteks):\n'+kr:'')+'\n\nISI BAGIAN '+(i+1)+':\n'+(p.content[i]||'').slice(0,6500);
 }
 const failedSecs=p=>{const r=p.qcReport;if(!r||!r.secs||!r.secs.length)return [];return [0,1,2,3].filter(i=>!r.secs[i].lulus||r.auto.some(a=>a.i===i))};
 function setFeed(p,bad){p.qcFeed=p.qcFeed||['','','',''];const r=p.qcReport;
@@ -273,6 +279,15 @@ function reviseSections(id,idx){
  chain=job.catch(()=>{});
 }
 window.qcFix=id=>{const p=P(id);if(!p)return;const bad=failedSecs(p);if(!bad.length)return alert('Semua bagian lulus.');setFeed(p,bad);p.qcTry=0;reviseSections(id,bad)};
+window.opsImprove=id=>{
+ const p=P(id);if(!p||p.stage!=='gudang')return;
+ if(nOk(p)<4)return alert('Isi produk belum lengkap.');
+ if(!cfgOK())return alert(NOCFG);
+ if(p.revisi||REV[id])return alert('Produk ini sedang direvisi QC.');
+ if(!confirm('Tulis ulang keempat bagian "'+p.name+'" agar lebih berfokus pada masalah dan solusi pembeli? Stok dan harga tidak berubah.'))return;
+ p.qcFeed=BUYER_GUIDE.map(()=> 'Tulis ulang bagian ini agar menjawab kebutuhan pembeli dengan solusi spesifik, langkah berurutan, contoh yang bisa diterapkan, bahan siap pakai, dan cara mengatasi kendala. Jangan mengarang keluhan atau fakta pelanggan.');
+ p.qcTry=0;p.perhatian=false;reviseSections(id,[0,1,2,3]);
+};
 
 // Komplain Founder -> QC menentukan bagian yang direvisi -> revisi otomatis -> QC periksa ulang
 function complain(id,text){
@@ -390,7 +405,7 @@ V.gudang=()=>vg()+`<div class="card"><h3>Jelajah Produk</h3><button class="b g" 
  <div class="mut">Baca hasilnya. Kalau tidak sesuai, tekan <b>Komplain QC</b> dan tulis keluhan Anda. QC merevisi otomatis, lalu memeriksa ulang.</div>
  ${inS('gudang').map(p=>{const bz=BUSY[p.id]||REV[p.id]||p.revisi;return `<div class="row"><span><b>${esc(p.name)}</b><br><span class="mut">${nOk(p)}/4 bagian</span>
   ${bz?'<span class="tag warn">Sedang direvisi / ditulis AI</span>':p.perhatian?'<span class="tag bad">Butuh perhatian</span>':(p.qcReport&&p.qcReport.kesimpulan==='LAYAK')?'<span class="tag ok">Lulus QC AI</span>':''}</span>
-  <span>${nOk(p)?`<button class="b d" onclick="opsDoc(${p.id})">Baca</button>`:''}${nOk(p)>=4&&!bz?`<button class="b r" onclick="opsComplain(${p.id})">Komplain QC</button>`:''}${nOk(p)<4&&!bz?`<button class="b g" onclick="genAll(${p.id})">Buat isi</button>`:''}</span></div>`}).join('')||empty('Gudang kosong.')}</div>`;
+ <span>${nOk(p)?`<button class="b d" onclick="opsDoc(${p.id})">Baca</button>`:''}${nOk(p)>=4&&!bz?`<button class="b w" onclick="opsImprove(${p.id})">Tulis ulang untuk pembeli</button><button class="b r" onclick="opsComplain(${p.id})">Komplain QC</button>`:''}${nOk(p)<4&&!bz?`<button class="b g" onclick="genAll(${p.id})">Buat isi</button>`:''}</span></div>`}).join('')||empty('Gudang kosong.')}</div>`;
 })();
 
 /* ===== TAHAP 5: PRODUK DALAM BENTUK PDF PROFESIONAL + PEMBACA DALAM APLIKASI ===== */
@@ -569,7 +584,7 @@ window.opsDoc=id=>{
  const t=document.createElement('b');t.textContent=p.name;t.style.cssText='flex:1 1 100%;font-family:Georgia,serif;font-size:16px';
  const mk=(cls,txt,fn)=>{const b=document.createElement('button');b.className='b '+cls;b.textContent=txt;b.onclick=fn;return b};
  h.append(t,mk('g','Unduh PDF',()=>opsPdf(id)),mk('d','Salin',()=>copyText(text,'Isi produk disalin')));
- if(p.stage==='gudang')h.append(mk('r','Komplain ke QC',()=>{d.remove();opsComplain(id)}));
+ if(p.stage==='gudang')h.append(mk('w','Tulis ulang untuk pembeli',()=>{d.remove();opsImprove(id)}),mk('r','Komplain ke QC',()=>{d.remove();opsComplain(id)}));
  h.append(mk('d','Tutup',()=>d.remove()));
  const body=document.createElement('div');body.style.cssText='max-width:720px;margin:12px auto 40px;line-height:1.65;font-size:15px';
  body.innerHTML=mdHtml(text);
@@ -581,7 +596,7 @@ window.dlProd=id=>opsPdf(id);
 // ---- tombol di Gudang: Download -> Unduh PDF, Lihat -> Baca ----
 const vg=V.gudang;
 V.gudang=()=>vg().replace(/>Download<\/button>/g,'>Unduh PDF</button>').replace(/>Lihat<\/button>/g,'>Baca</button>')
- .replace(/(<h3>Jelajah Produk<\/h3>)/,'$1<div class="mut">Unduh PDF menyimpan isi lengkap dengan font Unicode. Untuk menjualnya di Gumroad, unduh PDF lalu lampirkan manual di Gumroad → Products → pilih produk → Content → Upload new file. API Gumroad belum menyediakan upload file produk.</div>');
+ .replace(/(<h3>Jelajah Produk<\/h3>)/,'$1<div class="mut">Gunakan <b>Tulis ulang untuk pembeli</b> pada produk lama untuk memperbarui seluruh isi dengan solusi konkret dan contoh praktis; harga dan stok tetap. Perlu koneksi AI. Unduh PDF menyimpan isi lengkap dengan font Unicode. Untuk menjual di Gumroad, lampirkan PDF manual melalui Products → pilih produk → Content → Upload new file; API Gumroad belum mendukung upload file produk.</div>');
 
 // ---- produk tanpa isi lengkap tidak boleh dijual ----
 const origSell=window.sell;

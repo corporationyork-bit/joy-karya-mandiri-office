@@ -10,7 +10,9 @@ Dashboard agency dengan kantor 3D (Three.js) dan agency AI (Gemini + Groq lewat 
 
 ## PDF produk dan Gumroad
 
-Di **Gudang**, pilih **Unduh PDF** untuk membuat PDF berisi empat bagian produk. Font Unicode disertakan agar karakter di luar ASCII tidak hilang. Untuk menjualnya di Gumroad, lampirkan PDF secara manual di **Products → pilih produk → Content → Upload new file**. API Gumroad tidak menyediakan endpoint untuk mengunggah file produk; token API tidak mengubah batasan ini.
+Di **Gudang**, pilih **Unduh PDF** untuk membuat PDF berisi empat bagian produk. Produksi dan QC AI diarahkan untuk memetakan kebutuhan pembeli, memberi langkah konkret, contoh, checklist, dan solusi kendala tanpa mengarang keluhan pelanggan. Untuk konten produk lama, gunakan **Tulis ulang untuk pembeli** per produk; tindakan ini menulis ulang empat bagian, menjalankan QC, dan tidak mengubah harga atau stok. Font Unicode disertakan agar karakter di luar ASCII tidak hilang.
+
+Untuk menjual PDF di Gumroad, lampirkan secara manual di **Products → pilih produk → Content → Upload new file**. API Gumroad tidak menyediakan endpoint untuk mengunggah file produk; token API tidak mengubah batasan ini.
 
 ## Keamanan (wajib baca)
 
